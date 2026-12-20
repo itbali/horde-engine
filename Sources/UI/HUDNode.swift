@@ -148,6 +148,12 @@ final class HUDNode: SKNode {
         reloadFill.position = CGPoint(x: weaponLeft + Layout.reloadX, y: top(Layout.reloadCenterY))
         reloadFill.zPosition = 1
         reloadFill.alpha = 0.35
+        // Игра только с оружием ближнего боя (топоры, мечи): патронов нет — полоска не нужна
+        if GameContent.current.weapons.allSatisfy({ $0.melee != nil }) {
+            weaponBar.isHidden = true
+            ammoLabel.isHidden = true
+            reloadFill.alpha = 0
+        }
         reloadFill.isHidden = true
         addChild(reloadFill)
         weaponSlotsLeft = weaponLeft

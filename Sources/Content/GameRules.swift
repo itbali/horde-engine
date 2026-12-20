@@ -205,6 +205,14 @@ struct GameRules: Decodable {
         let elites: IntRange
         /// Обычных врагов перед боссом дня
         let bossWarmup: Int
+        /// Названия и описания особых правил дня под игру (ключи перевода): `{"glassCannon": {"title", "details"}}`.
+        /// Незаданное — общие слова движка (GLASS CANNON, SWARM, ELITE HUNT, RUSH)
+        let ruleTexts: [String: RuleText]?
+
+        struct RuleText: Decodable {
+            let title: String
+            let details: String
+        }
 
         /// N — доля `share` того, что успеет выйти, кратно `roundTo`, в пределах `min`…`max`
         struct Kill: Decodable {

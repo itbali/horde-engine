@@ -17,7 +17,11 @@ struct DailyChallenge: Equatable {
         /// Враги на четверть быстрее
         case rush
 
+        /// Текст правила из пакета игры (`rules.json` → `daily.ruleTexts`), иначе общий движка
+        private var packText: GameRules.Daily.RuleText? { GameContent.current.rules.daily.ruleTexts?[rawValue] }
+
         var title: String {
+            if let text = packText { return L(text.title) }
             switch self {
             case .glassCannon: return L("GLASS CANNON")
             case .swarm: return L("SWARM")
@@ -27,6 +31,7 @@ struct DailyChallenge: Equatable {
         }
 
         var details: String {
+            if let text = packText { return L(text.details) }
             switch self {
             case .glassCannon: return L("Half health, double damage")
             case .swarm: return L("Enemies come in double packs")
