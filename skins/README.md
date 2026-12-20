@@ -197,8 +197,10 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 1. `skin.json` → `"ads": {"enabled": true, "units": {"revive", "doubleCoins", "chest", "interstitial"},
    "interstitial": {"skipFirstSessions": 1, "everyRuns": 3, "minSeconds": 150, "afterRewardedSeconds": 60},
    "chest": {"cooldownHours": 4, "coinsBase": 200, "coinsPerWave": 10, "item": true}, "reviveHealth": 0.5,
-   "reviveShield": 3, "removeAdsProduct": "<id покупки>"}`. Незаданное — по своду. В отладочной сборке всегда тестовые
-   блоки Google (свою настоящую рекламу нажимать нельзя — AdMob блокирует аккаунт).
+   "reviveShield": 3, "reviveInDaily": false, "removeAdsProduct": "<id покупки>"}`. Незаданное — по своду
+   (`reviveInDaily` — возрождение за видео и в задании дня). В отладочной сборке всегда тестовые блоки Google, в
+   остальных — если в Info.plist `AdsTestUnits` = YES (сборка для своего телефона): свою настоящую рекламу нажимать
+   нельзя — AdMob блокирует аккаунт.
 2. `project.yml`: пакет `https://github.com/googleads/swift-package-manager-google-mobile-ads` (продукт
    `GoogleMobileAds`, окно согласия UMP приходит с ним), в `info` — `GADApplicationIdentifier` (ID приложения AdMob)
    и `SKAdNetworkItems` (`cstr6suwn9.skadnetwork` у Google; при медиации — списки сетей).

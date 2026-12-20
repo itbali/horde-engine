@@ -15,6 +15,8 @@ struct AdConfig: Decodable, Equatable {
     var reviveHealth: Double = 0.5
     /// Неуязвимость после возрождения, с
     var reviveShield: Double = 3
+    /// Возрождение за видео и в задании дня (по умолчанию — нет: испытание с одной жизнью)
+    var reviveInDaily = false
     /// ID покупки «Убрать рекламу» в App Store Connect (non-consumable); nil — покупки нет
     var removeAdsProduct: String?
 
@@ -77,11 +79,12 @@ struct AdConfig: Decodable, Equatable {
         chest = try c.decodeIfPresent(Chest.self, forKey: .chest) ?? Chest()
         reviveHealth = try c.decodeIfPresent(Double.self, forKey: .reviveHealth) ?? 0.5
         reviveShield = try c.decodeIfPresent(Double.self, forKey: .reviveShield) ?? 3
+        reviveInDaily = try c.decodeIfPresent(Bool.self, forKey: .reviveInDaily) ?? false
         removeAdsProduct = try c.decodeIfPresent(String.self, forKey: .removeAdsProduct)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case enabled, units, interstitial, chest, reviveHealth, reviveShield, removeAdsProduct
+        case enabled, units, interstitial, chest, reviveHealth, reviveShield, reviveInDaily, removeAdsProduct
     }
 }
 

@@ -58,6 +58,9 @@ final class AdsTests: XCTestCase {
         XCTAssertTrue(p.canOfferRevive(revivedThisRun: false, daily: false))
         XCTAssertFalse(p.canOfferRevive(revivedThisRun: true, daily: false), "раз за забег")
         XCTAssertFalse(p.canOfferRevive(revivedThisRun: false, daily: true), "не в задании дня")
+        var inDaily = config(); inDaily.reviveInDaily = true
+        XCTAssertTrue(AdPolicy(config: inDaily).canOfferRevive(revivedThisRun: false, daily: true), "пакет разрешил и в задании дня")
+        XCTAssertFalse(AdPolicy(config: inDaily).canOfferRevive(revivedThisRun: true, daily: true), "но всё равно раз за забег")
         XCTAssertTrue(p.canOfferDoubleCoins(runCoins: 10, doubled: false))
         XCTAssertFalse(p.canOfferDoubleCoins(runCoins: 0, doubled: false))
         XCTAssertFalse(p.canOfferDoubleCoins(runCoins: 10, doubled: true))

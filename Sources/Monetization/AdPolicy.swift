@@ -29,7 +29,7 @@ struct AdPolicy: Equatable {
 
     /// Возрождение: раз за забег, не в задании дня (там своё испытание)
     func canOfferRevive(revivedThisRun: Bool, daily: Bool) -> Bool {
-        config.enabled && !revivedThisRun && !daily
+        config.enabled && !revivedThisRun && (!daily || config.reviveInDaily)
     }
 
     /// ×2 монеты в итогах: были монеты и ещё не удваивали
