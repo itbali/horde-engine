@@ -488,7 +488,7 @@ final class GameScene: SKScene {
             }
             let near = enemies.filter { hypot($0.position.x - player.position.x, $0.position.y - player.position.y) < 400 }.count
             let s = player.stats
-            print("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
+            Self.benchLog("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
         }
         if Self.benchSeconds != nil, elapsed < Self.benchSeconds!, player.weapon.isReloading { benchReloadSeconds += dt }
         #endif
@@ -729,6 +729,21 @@ final class GameScene: SKScene {
         guard let i = args.firstIndex(of: "-demoBench"), i + 1 < args.count else { return nil }
         return TimeInterval(args[i + 1])
     }()
+
+    /// Строка замера — в консоль и в `Documents/bench.log` (вывод `print` из симулятора не всегда виден)
+    static func benchLog(_ line: String) {
+        print(line)
+        guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let url = dir.appendingPathComponent("bench.log")
+        let data = Data((line + "\n").utf8)
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(data)
+            try? handle.close()
+        } else {
+            try? data.write(to: url)
+        }
+    }
     #endif
 
     static var demoScreen: String? {
@@ -2857,7 +2872,7 @@ final class GameScene: SKScene {
         guard state != .gameOver, state != .dying, !dailyWon else { return }
         #if DEBUG
         if Self.benchSeconds != nil {
-            print("BENCHDEATH t=\(Int(elapsed)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
+            Self.benchLog("BENCHDEATH t=\(Int(elapsed)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
         }
         #endif
         // Сначала герой падает (кадры смерти), потом — экран поражения
