@@ -71,6 +71,19 @@ enum Ads {
         #endif
     }
 
+    /// Тестовые блоки Google вместо своих: в отладке и в сборке для своего телефона (Info.plist `AdsTestUnits` = YES,
+    /// напр. из настройки сборки `ADS_TEST_UNITS=YES`) — свою настоящую рекламу смотреть и нажимать нельзя
+    static var useTestUnits: Bool {
+        #if DEBUG
+        return true
+        #else
+        let value = Bundle.main.object(forInfoDictionaryKey: "AdsTestUnits")
+        if let flag = value as? Bool { return flag }
+        if let text = value as? String { return ["YES", "TRUE", "1"].contains(text.uppercased()) }
+        return false
+        #endif
+    }
+
     /// Запуск при появлении окна игры (окно согласия ЕС показывается поверх него)
     static func start(from viewController: UIViewController?) {
         guard enabled else { return }
@@ -79,11 +92,8 @@ enum Ads {
         Store.shared.start()
         var units: [AdPlacement: String] = [:]
         for p in AdPlacement.allCases {
-            #if DEBUG
-            if p.unit(policy.config.units) != nil { units[p] = p.testUnit }
-            #else
-            if let unit = p.unit(policy.config.units) { units[p] = unit }
-            #endif
+            guard let unit = p.unit(policy.config.units) else { continue }
+            units[p] = useTestUnits ? p.testUnit : unit
         }
         provider.start(units: units, from: viewController) { ok in
             ready = ok
