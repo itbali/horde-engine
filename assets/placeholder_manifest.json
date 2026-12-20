@@ -1,0 +1,8711 @@
+{
+"Resources/Assets.xcassets/AppIcon.appiconset/icon_1024.png": {
+"h": 1024,
+"opaque": true,
+"w": 1024
+},
+"assets/abilities/airstrike.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/abilities/barricade.webp": {
+"h": 448,
+"opaque": false,
+"w": 488
+},
+"assets/abilities/battle_shout.webp": {
+"h": 688,
+"opaque": false,
+"w": 688
+},
+"assets/abilities/cluster_grenade.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/abilities/dash.webp": {
+"h": 400,
+"opaque": false,
+"w": 400
+},
+"assets/abilities/emp.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/abilities/freeze.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/abilities/grenade.webp": {
+"h": 400,
+"opaque": false,
+"w": 400
+},
+"assets/abilities/ground_slam.webp": {
+"h": 591,
+"opaque": false,
+"w": 591
+},
+"assets/abilities/landmine.webp": {
+"h": 485,
+"opaque": false,
+"w": 514
+},
+"assets/abilities/medkit.webp": {
+"h": 400,
+"opaque": false,
+"w": 400
+},
+"assets/abilities/poison_cloud.webp": {
+"h": 520,
+"opaque": false,
+"w": 507
+},
+"assets/abilities/stimulation_vial.webp": {
+"h": 344,
+"opaque": false,
+"w": 323
+},
+"assets/abilities/trap_mine.webp": {
+"h": 688,
+"opaque": false,
+"w": 688
+},
+"assets/abilities/turret.webp": {
+"h": 483,
+"opaque": false,
+"w": 512
+},
+"assets/backgrounds/bg_courtyard.webp": {
+"h": 512,
+"opaque": true,
+"pack": true,
+"w": 512
+},
+"assets/backgrounds/bg_marsh.webp": {
+"h": 512,
+"opaque": true,
+"pack": true,
+"w": 512
+},
+"assets/backgrounds/bg_meadow.webp": {
+"h": 512,
+"opaque": true,
+"pack": true,
+"w": 512
+},
+"assets/backgrounds/bg_quarry.webp": {
+"h": 512,
+"opaque": true,
+"pack": true,
+"w": 512
+},
+"assets/buffs/adrenaline.webp": {
+"h": 344,
+"opaque": false,
+"w": 323
+},
+"assets/buffs/armor_broken.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/bleed.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/blind.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/buffs/burn.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/defence.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/fragile.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/frozen.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/hd_adrenaline.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/buffs/hd_bleed.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/hd_defence.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/hd_fragile.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/hd_inaccuracy.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/hd_infinitive_ammo.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/hd_poison.webp": {
+"h": 355,
+"opaque": false,
+"w": 355
+},
+"assets/buffs/hd_regeneration.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/buffs/hd_root.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/buffs/hd_unstoppable.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/buffs/hd_vampirism.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/hd_weakness.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/inaccuracy.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/infinitive_ammo.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/poison.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/regeneration.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/root.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/silence.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/buffs/slow.webp": {
+"h": 711,
+"opaque": false,
+"w": 711
+},
+"assets/buffs/stun.webp": {
+"h": 338,
+"opaque": false,
+"w": 338
+},
+"assets/buffs/unstoppable.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/vampirism.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/weakness.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/buffs/weapon_jam.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/characters/boss_beetle_lord/attack_01.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/attack_02.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/attack_03.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/attack_04.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_01.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_02.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_03.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_04.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_05.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_06.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_07.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord/walk_08.webp": {
+"h": 433,
+"opaque": false,
+"pack": true,
+"w": 319
+},
+"assets/characters/boss_beetle_lord_death/death_01.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_02.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_03.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_04.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_05.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_06.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_07.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_death/death_08.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 403
+},
+"assets/characters/boss_beetle_lord_skill/prepare_01.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/prepare_02.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/prepare_03.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/prepare_04.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/skill_01.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/skill_02.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/skill_03.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_beetle_lord_skill/skill_04.webp": {
+"h": 428,
+"opaque": false,
+"pack": true,
+"w": 371
+},
+"assets/characters/boss_bramble_knight/attack_01.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/attack_02.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/attack_03.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/attack_04.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_01.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_02.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_03.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_04.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_05.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_06.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_07.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight/walk_08.webp": {
+"h": 510,
+"opaque": false,
+"pack": true,
+"w": 428
+},
+"assets/characters/boss_bramble_knight_death/death_01.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_02.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_03.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_04.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_05.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_06.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_07.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_death/death_08.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 468
+},
+"assets/characters/boss_bramble_knight_skill/prepare_01.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/prepare_02.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/prepare_03.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/prepare_04.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/skill_01.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/skill_02.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/skill_03.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_bramble_knight_skill/skill_04.webp": {
+"h": 431,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_clockwork/attack_01.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/attack_02.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/attack_03.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/attack_04.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_01.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_02.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_03.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_04.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_05.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_06.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_07.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork/walk_08.webp": {
+"h": 411,
+"opaque": false,
+"pack": true,
+"w": 365
+},
+"assets/characters/boss_clockwork_death/death_01.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_02.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_03.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_04.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_05.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_06.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_07.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_death/death_08.webp": {
+"h": 420,
+"opaque": false,
+"pack": true,
+"w": 425
+},
+"assets/characters/boss_clockwork_skill/prepare_01.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/prepare_02.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/prepare_03.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/prepare_04.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/skill_01.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/skill_02.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/skill_03.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_clockwork_skill/skill_04.webp": {
+"h": 470,
+"opaque": false,
+"pack": true,
+"w": 395
+},
+"assets/characters/boss_den_mother/attack_01.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/attack_02.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/attack_03.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/attack_04.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_01.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_02.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_03.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_04.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_05.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_06.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_07.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother/walk_08.webp": {
+"h": 410,
+"opaque": false,
+"pack": true,
+"w": 362
+},
+"assets/characters/boss_den_mother_death/death_01.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_02.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_03.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_04.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_05.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_06.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_07.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_death/death_08.webp": {
+"h": 406,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/characters/boss_den_mother_skill/prepare_01.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/prepare_02.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/prepare_03.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/prepare_04.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/skill_01.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/skill_02.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/skill_03.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_den_mother_skill/skill_04.webp": {
+"h": 430,
+"opaque": false,
+"pack": true,
+"w": 368
+},
+"assets/characters/boss_magma_golem/attack_01.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/attack_02.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/attack_03.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/attack_04.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_01.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_02.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_03.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_04.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_05.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_06.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_07.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem/walk_08.webp": {
+"h": 416,
+"opaque": false,
+"pack": true,
+"w": 346
+},
+"assets/characters/boss_magma_golem_death/death_01.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_02.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_03.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_04.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_05.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_06.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_07.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_death/death_08.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 437
+},
+"assets/characters/boss_magma_golem_skill/prepare_01.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/prepare_02.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/prepare_03.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/prepare_04.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/skill_01.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/skill_02.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/skill_03.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_magma_golem_skill/skill_04.webp": {
+"h": 448,
+"opaque": false,
+"pack": true,
+"w": 410
+},
+"assets/characters/boss_marsh_sage/attack_01.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/attack_02.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/attack_03.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/attack_04.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_01.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_02.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_03.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_04.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_05.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_06.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_07.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage/walk_08.webp": {
+"h": 465,
+"opaque": false,
+"pack": true,
+"w": 393
+},
+"assets/characters/boss_marsh_sage_death/death_01.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_02.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_03.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_04.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_05.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_06.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_07.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_death/death_08.webp": {
+"h": 403,
+"opaque": false,
+"pack": true,
+"w": 398
+},
+"assets/characters/boss_marsh_sage_skill/prepare_01.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/prepare_02.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/prepare_03.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/prepare_04.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/skill_01.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/skill_02.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/skill_03.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_marsh_sage_skill/skill_04.webp": {
+"h": 480,
+"opaque": false,
+"pack": true,
+"w": 357
+},
+"assets/characters/boss_mirage/attack_01.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/attack_02.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/attack_03.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/attack_04.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_01.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_02.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_03.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_04.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_05.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_06.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_07.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage/walk_08.webp": {
+"h": 454,
+"opaque": false,
+"pack": true,
+"w": 356
+},
+"assets/characters/boss_mirage_death/death_01.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_02.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_03.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_04.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_05.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_06.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_07.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_death/death_08.webp": {
+"h": 436,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/boss_mirage_skill/prepare_01.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/prepare_02.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/prepare_03.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/prepare_04.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/skill_01.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/skill_02.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/skill_03.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_mirage_skill/skill_04.webp": {
+"h": 452,
+"opaque": false,
+"pack": true,
+"w": 419
+},
+"assets/characters/boss_prism_golem/attack_01.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/attack_02.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/attack_03.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/attack_04.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_01.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_02.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_03.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_04.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_05.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_06.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_07.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem/walk_08.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 373
+},
+"assets/characters/boss_prism_golem_death/death_01.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_02.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_03.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_04.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_05.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_06.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_07.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_death/death_08.webp": {
+"h": 402,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/characters/boss_prism_golem_skill/prepare_01.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/prepare_02.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/prepare_03.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/prepare_04.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/skill_01.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/skill_02.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/skill_03.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_prism_golem_skill/skill_04.webp": {
+"h": 419,
+"opaque": false,
+"pack": true,
+"w": 364
+},
+"assets/characters/boss_ram_golem/attack_01.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/attack_02.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/attack_03.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/attack_04.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_01.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_02.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_03.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_04.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_05.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_06.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_07.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem/walk_08.webp": {
+"h": 417,
+"opaque": false,
+"pack": true,
+"w": 453
+},
+"assets/characters/boss_ram_golem_death/death_01.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_02.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_03.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_04.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_05.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_06.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_07.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_death/death_08.webp": {
+"h": 414,
+"opaque": false,
+"pack": true,
+"w": 480
+},
+"assets/characters/boss_ram_golem_skill/prepare_01.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/prepare_02.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/prepare_03.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/prepare_04.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/skill_01.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/skill_02.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/skill_03.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_ram_golem_skill/skill_04.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 420
+},
+"assets/characters/boss_shield_warden/attack_01.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/attack_02.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/attack_03.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/attack_04.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_01.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_02.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_03.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_04.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_05.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_06.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_07.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden/walk_08.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 431
+},
+"assets/characters/boss_shield_warden_death/death_01.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_02.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_03.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_04.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_05.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_06.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_07.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_death/death_08.webp": {
+"h": 415,
+"opaque": false,
+"pack": true,
+"w": 500
+},
+"assets/characters/boss_shield_warden_skill/prepare_01.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/prepare_02.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/prepare_03.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/prepare_04.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/skill_01.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/skill_02.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/skill_03.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_shield_warden_skill/skill_04.webp": {
+"h": 429,
+"opaque": false,
+"pack": true,
+"w": 485
+},
+"assets/characters/boss_slime_queen/attack_01.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/attack_02.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/attack_03.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/attack_04.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_01.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_02.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_03.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_04.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_05.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_06.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_07.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen/walk_08.webp": {
+"h": 427,
+"opaque": false,
+"pack": true,
+"w": 455
+},
+"assets/characters/boss_slime_queen_death/death_01.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_02.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_03.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_04.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_05.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_06.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_07.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_death/death_08.webp": {
+"h": 455,
+"opaque": false,
+"pack": true,
+"w": 461
+},
+"assets/characters/boss_slime_queen_skill/prepare_01.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/prepare_02.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/prepare_03.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/prepare_04.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/skill_01.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/skill_02.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/skill_03.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_slime_queen_skill/skill_04.webp": {
+"h": 442,
+"opaque": false,
+"pack": true,
+"w": 467
+},
+"assets/characters/boss_storm_titan/attack_01.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/attack_02.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/attack_03.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/attack_04.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_01.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_02.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_03.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_04.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_05.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_06.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_07.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan/walk_08.webp": {
+"h": 457,
+"opaque": false,
+"pack": true,
+"w": 429
+},
+"assets/characters/boss_storm_titan_death/death_01.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_02.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_03.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_04.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_05.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_06.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_07.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_death/death_08.webp": {
+"h": 425,
+"opaque": false,
+"pack": true,
+"w": 442
+},
+"assets/characters/boss_storm_titan_skill/prepare_01.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/prepare_02.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/prepare_03.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/prepare_04.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/skill_01.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/skill_02.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/skill_03.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_storm_titan_skill/skill_04.webp": {
+"h": 466,
+"opaque": false,
+"pack": true,
+"w": 469
+},
+"assets/characters/boss_thorn_beast/attack_01.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/attack_02.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/attack_03.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/attack_04.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_01.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_02.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_03.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_04.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_05.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_06.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_07.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast/walk_08.webp": {
+"h": 490,
+"opaque": false,
+"pack": true,
+"w": 483
+},
+"assets/characters/boss_thorn_beast_death/death_01.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_02.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_03.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_04.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_05.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_06.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_07.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_death/death_08.webp": {
+"h": 469,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/boss_thorn_beast_skill/prepare_01.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/prepare_02.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/prepare_03.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/prepare_04.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/skill_01.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/skill_02.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/skill_03.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_thorn_beast_skill/skill_04.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 566
+},
+"assets/characters/boss_toadstool/attack_01.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/attack_02.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/attack_03.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/attack_04.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_01.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_02.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_03.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_04.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_05.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_06.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_07.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool/walk_08.webp": {
+"h": 484,
+"opaque": false,
+"pack": true,
+"w": 497
+},
+"assets/characters/boss_toadstool_death/death_01.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_02.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_03.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_04.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_05.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_06.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_07.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_death/death_08.webp": {
+"h": 438,
+"opaque": false,
+"pack": true,
+"w": 474
+},
+"assets/characters/boss_toadstool_skill/prepare_01.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/prepare_02.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/prepare_03.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/prepare_04.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/skill_01.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/skill_02.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/skill_03.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/boss_toadstool_skill/skill_04.webp": {
+"h": 450,
+"opaque": false,
+"pack": true,
+"w": 471
+},
+"assets/characters/enemy_bog_toad/attack_01.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/attack_02.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/attack_03.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/attack_04.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_01.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_02.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_03.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_04.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_05.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_06.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_07.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad/walk_08.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 179
+},
+"assets/characters/enemy_bog_toad_death/death_01.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/enemy_bog_toad_death/death_02.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/enemy_bog_toad_death/death_03.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/enemy_bog_toad_death/death_04.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/enemy_bog_toad_death/death_05.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/enemy_bog_toad_death/death_06.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 366
+},
+"assets/characters/enemy_bomb_beetle/attack_01.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/attack_02.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/attack_03.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/attack_04.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_01.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_02.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_03.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_04.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_05.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_06.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_07.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_bomb_beetle/walk_08.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 224
+},
+"assets/characters/enemy_boulder/attack_01.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/attack_02.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/attack_03.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/attack_04.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_01.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_02.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_03.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_04.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_05.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_06.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_07.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder/walk_08.webp": {
+"h": 239,
+"opaque": false,
+"pack": true,
+"w": 210
+},
+"assets/characters/enemy_boulder_death/death_01.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 414
+},
+"assets/characters/enemy_boulder_death/death_02.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 414
+},
+"assets/characters/enemy_boulder_death/death_03.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 414
+},
+"assets/characters/enemy_boulder_death/death_04.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 414
+},
+"assets/characters/enemy_boulder_death/death_05.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 414
+},
+"assets/characters/enemy_boulder_death/death_06.webp": {
+"h": 218,
+"opaque": false,
+"pack": true,
+"w": 414
+},
+"assets/characters/enemy_emberling/attack_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/attack_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/attack_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/attack_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_05.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_06.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_07.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling/walk_08.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 185
+},
+"assets/characters/enemy_emberling_death/death_01.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_emberling_death/death_02.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_emberling_death/death_03.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_emberling_death/death_04.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_emberling_death/death_05.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_emberling_death/death_06.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_emberling_ice/attack_01.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/attack_02.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/attack_03.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/attack_04.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_01.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_02.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_03.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_04.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_05.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_06.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_07.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_ice/walk_08.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 156
+},
+"assets/characters/enemy_emberling_poison/attack_01.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/attack_02.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/attack_03.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/attack_04.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_01.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_02.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_03.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_04.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_05.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_06.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_07.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_emberling_poison/walk_08.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 171
+},
+"assets/characters/enemy_hopper/attack_01.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/attack_02.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/attack_03.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/attack_04.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_01.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_02.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_03.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_04.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_05.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_06.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_07.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper/walk_08.webp": {
+"h": 264,
+"opaque": false,
+"pack": true,
+"w": 215
+},
+"assets/characters/enemy_hopper_death/death_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_hopper_death/death_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_hopper_death/death_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_hopper_death/death_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_hopper_death/death_05.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_hopper_death/death_06.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_howler/attack_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/attack_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/attack_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/attack_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_05.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_06.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_07.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler/walk_08.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 195
+},
+"assets/characters/enemy_howler_death/death_01.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_howler_death/death_02.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_howler_death/death_03.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_howler_death/death_04.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_howler_death/death_05.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_howler_death/death_06.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_icicle/attack_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/attack_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/attack_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/attack_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_05.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_06.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_07.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle/walk_08.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 158
+},
+"assets/characters/enemy_icicle_death/death_01.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/enemy_icicle_death/death_02.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/enemy_icicle_death/death_03.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/enemy_icicle_death/death_04.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/enemy_icicle_death/death_05.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/enemy_icicle_death/death_06.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/enemy_icicle_fire/attack_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/attack_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/attack_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/attack_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_05.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_06.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_07.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_fire/walk_08.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 138
+},
+"assets/characters/enemy_icicle_poison/attack_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/attack_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/attack_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/attack_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_05.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_06.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_07.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_icicle_poison/walk_08.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_jelly/attack_01.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/attack_02.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/attack_03.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/attack_04.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_01.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_02.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_03.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_04.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_05.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_06.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_07.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly/walk_08.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 208
+},
+"assets/characters/enemy_jelly_death/death_01.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_jelly_death/death_02.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_jelly_death/death_03.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_jelly_death/death_04.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_jelly_death/death_05.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_jelly_death/death_06.webp": {
+"h": 208,
+"opaque": false,
+"pack": true,
+"w": 327
+},
+"assets/characters/enemy_lobber/attack_01.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/attack_02.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/attack_03.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/attack_04.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_01.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_02.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_03.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_04.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_05.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_06.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_07.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber/walk_08.webp": {
+"h": 216,
+"opaque": false,
+"pack": true,
+"w": 200
+},
+"assets/characters/enemy_lobber_death/death_01.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 445
+},
+"assets/characters/enemy_lobber_death/death_02.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 445
+},
+"assets/characters/enemy_lobber_death/death_03.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 445
+},
+"assets/characters/enemy_lobber_death/death_04.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 445
+},
+"assets/characters/enemy_lobber_death/death_05.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 445
+},
+"assets/characters/enemy_lobber_death/death_06.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 445
+},
+"assets/characters/enemy_mender/attack_01.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/attack_02.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/attack_03.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/attack_04.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_01.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_02.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_03.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_04.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_05.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_06.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_07.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender/walk_08.webp": {
+"h": 232,
+"opaque": false,
+"pack": true,
+"w": 207
+},
+"assets/characters/enemy_mender_death/death_01.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 355
+},
+"assets/characters/enemy_mender_death/death_02.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 355
+},
+"assets/characters/enemy_mender_death/death_03.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 355
+},
+"assets/characters/enemy_mender_death/death_04.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 355
+},
+"assets/characters/enemy_mender_death/death_05.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 355
+},
+"assets/characters/enemy_mender_death/death_06.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 355
+},
+"assets/characters/enemy_mite/attack_01.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/attack_02.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/attack_03.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/attack_04.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_01.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_02.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_03.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_04.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_05.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_06.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_07.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite/walk_08.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 234
+},
+"assets/characters/enemy_mite_death/death_01.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 426
+},
+"assets/characters/enemy_mite_death/death_02.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 426
+},
+"assets/characters/enemy_mite_death/death_03.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 426
+},
+"assets/characters/enemy_mite_death/death_04.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 426
+},
+"assets/characters/enemy_mite_death/death_05.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 426
+},
+"assets/characters/enemy_mite_death/death_06.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 426
+},
+"assets/characters/enemy_mole/attack_01.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/attack_02.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/attack_03.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/attack_04.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_01.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_02.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_03.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_04.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_05.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_06.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_07.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole/walk_08.webp": {
+"h": 226,
+"opaque": false,
+"pack": true,
+"w": 206
+},
+"assets/characters/enemy_mole_death/death_01.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 312
+},
+"assets/characters/enemy_mole_death/death_02.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 312
+},
+"assets/characters/enemy_mole_death/death_03.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 312
+},
+"assets/characters/enemy_mole_death/death_04.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 312
+},
+"assets/characters/enemy_mole_death/death_05.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 312
+},
+"assets/characters/enemy_mole_death/death_06.webp": {
+"h": 209,
+"opaque": false,
+"pack": true,
+"w": 312
+},
+"assets/characters/enemy_prism/attack_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/attack_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/attack_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/attack_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_05.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_06.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_07.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism/walk_08.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 177
+},
+"assets/characters/enemy_prism_death/death_01.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_prism_death/death_02.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_prism_death/death_03.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_prism_death/death_04.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_prism_death/death_05.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_prism_death/death_06.webp": {
+"h": 217,
+"opaque": false,
+"pack": true,
+"w": 402
+},
+"assets/characters/enemy_pup/attack_01.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/attack_02.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/attack_03.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/attack_04.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_01.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_02.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_03.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_04.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_05.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_06.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_07.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_pup/walk_08.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 377
+},
+"assets/characters/enemy_quickling/attack_01.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/attack_02.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/attack_03.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/attack_04.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_01.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_02.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_03.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_04.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_05.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_06.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_07.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling/walk_08.webp": {
+"h": 228,
+"opaque": false,
+"pack": true,
+"w": 278
+},
+"assets/characters/enemy_quickling_death/death_01.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 399
+},
+"assets/characters/enemy_quickling_death/death_02.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 399
+},
+"assets/characters/enemy_quickling_death/death_03.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 399
+},
+"assets/characters/enemy_quickling_death/death_04.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 399
+},
+"assets/characters/enemy_quickling_death/death_05.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 399
+},
+"assets/characters/enemy_quickling_death/death_06.webp": {
+"h": 221,
+"opaque": false,
+"pack": true,
+"w": 399
+},
+"assets/characters/enemy_shellback/attack_01.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/attack_02.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/attack_03.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/attack_04.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_01.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_02.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_03.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_04.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_05.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_06.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_07.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback/walk_08.webp": {
+"h": 213,
+"opaque": false,
+"pack": true,
+"w": 203
+},
+"assets/characters/enemy_shellback_death/death_01.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 370
+},
+"assets/characters/enemy_shellback_death/death_02.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 370
+},
+"assets/characters/enemy_shellback_death/death_03.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 370
+},
+"assets/characters/enemy_shellback_death/death_04.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 370
+},
+"assets/characters/enemy_shellback_death/death_05.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 370
+},
+"assets/characters/enemy_shellback_death/death_06.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 370
+},
+"assets/characters/enemy_shield_crab/attack_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/attack_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/attack_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/attack_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_05.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_06.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_07.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab/walk_08.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 178
+},
+"assets/characters/enemy_shield_crab_death/death_01.webp": {
+"h": 210,
+"opaque": false,
+"pack": true,
+"w": 342
+},
+"assets/characters/enemy_shield_crab_death/death_02.webp": {
+"h": 210,
+"opaque": false,
+"pack": true,
+"w": 342
+},
+"assets/characters/enemy_shield_crab_death/death_03.webp": {
+"h": 210,
+"opaque": false,
+"pack": true,
+"w": 342
+},
+"assets/characters/enemy_shield_crab_death/death_04.webp": {
+"h": 210,
+"opaque": false,
+"pack": true,
+"w": 342
+},
+"assets/characters/enemy_shield_crab_death/death_05.webp": {
+"h": 210,
+"opaque": false,
+"pack": true,
+"w": 342
+},
+"assets/characters/enemy_shield_crab_death/death_06.webp": {
+"h": 210,
+"opaque": false,
+"pack": true,
+"w": 342
+},
+"assets/characters/enemy_slime/attack_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/attack_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/attack_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/attack_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_05.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_06.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_07.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime/walk_08.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/characters/enemy_slime_death/death_01.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 509
+},
+"assets/characters/enemy_slime_death/death_02.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 509
+},
+"assets/characters/enemy_slime_death/death_03.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 509
+},
+"assets/characters/enemy_slime_death/death_04.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 509
+},
+"assets/characters/enemy_slime_death/death_05.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 509
+},
+"assets/characters/enemy_slime_death/death_06.webp": {
+"h": 223,
+"opaque": false,
+"pack": true,
+"w": 509
+},
+"assets/characters/enemy_slime_fire/attack_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/attack_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/attack_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/attack_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_01.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_02.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_03.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_04.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_05.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_06.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_07.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_fire/walk_08.webp": {
+"h": 212,
+"opaque": false,
+"pack": true,
+"w": 147
+},
+"assets/characters/enemy_slime_ice/attack_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/attack_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/attack_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/attack_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_01.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_02.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_03.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_04.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_05.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_06.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_07.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_ice/walk_08.webp": {
+"h": 211,
+"opaque": false,
+"pack": true,
+"w": 167
+},
+"assets/characters/enemy_slime_poison/attack_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/attack_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/attack_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/attack_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_01.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_02.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_03.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_04.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_05.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_06.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_07.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_slime_poison/walk_08.webp": {
+"h": 214,
+"opaque": false,
+"pack": true,
+"w": 160
+},
+"assets/characters/enemy_spore/attack_01.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/attack_02.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/attack_03.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/attack_04.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_01.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_02.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_03.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_04.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_05.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_06.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_07.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore/walk_08.webp": {
+"h": 222,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/characters/enemy_spore_death/death_01.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_spore_death/death_02.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_spore_death/death_03.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_spore_death/death_04.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_spore_death/death_05.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_spore_death/death_06.webp": {
+"h": 215,
+"opaque": false,
+"pack": true,
+"w": 351
+},
+"assets/characters/enemy_wisp/attack_01.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/attack_02.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/attack_03.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/attack_04.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_01.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_02.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_03.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_04.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_05.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_06.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_07.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp/walk_08.webp": {
+"h": 236,
+"opaque": false,
+"pack": true,
+"w": 192
+},
+"assets/characters/enemy_wisp_death/death_01.webp": {
+"h": 220,
+"opaque": false,
+"pack": true,
+"w": 443
+},
+"assets/characters/enemy_wisp_death/death_02.webp": {
+"h": 220,
+"opaque": false,
+"pack": true,
+"w": 443
+},
+"assets/characters/enemy_wisp_death/death_03.webp": {
+"h": 220,
+"opaque": false,
+"pack": true,
+"w": 443
+},
+"assets/characters/enemy_wisp_death/death_04.webp": {
+"h": 220,
+"opaque": false,
+"pack": true,
+"w": 443
+},
+"assets/characters/enemy_wisp_death/death_05.webp": {
+"h": 220,
+"opaque": false,
+"pack": true,
+"w": 443
+},
+"assets/characters/enemy_wisp_death/death_06.webp": {
+"h": 220,
+"opaque": false,
+"pack": true,
+"w": 443
+},
+"assets/characters/herbalist/idle_01.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/idle_02.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/idle_03.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/idle_04.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/idle_05.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/idle_06.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_01.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_02.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_03.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_04.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_05.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_06.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_07.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist/run_08.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 273
+},
+"assets/characters/herbalist_damage/idle_01.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/idle_02.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/idle_03.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/idle_04.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/idle_05.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/idle_06.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_01.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_02.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_03.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_04.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_05.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_06.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_07.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_damage/run_08.webp": {
+"h": 334,
+"opaque": false,
+"pack": true,
+"w": 274
+},
+"assets/characters/herbalist_death/death_01.webp": {
+"h": 319,
+"opaque": false,
+"pack": true,
+"w": 473
+},
+"assets/characters/herbalist_death/death_02.webp": {
+"h": 319,
+"opaque": false,
+"pack": true,
+"w": 473
+},
+"assets/characters/herbalist_death/death_03.webp": {
+"h": 319,
+"opaque": false,
+"pack": true,
+"w": 473
+},
+"assets/characters/herbalist_death/death_04.webp": {
+"h": 319,
+"opaque": false,
+"pack": true,
+"w": 473
+},
+"assets/characters/herbalist_death/death_05.webp": {
+"h": 319,
+"opaque": false,
+"pack": true,
+"w": 473
+},
+"assets/characters/herbalist_death/death_06.webp": {
+"h": 319,
+"opaque": false,
+"pack": true,
+"w": 473
+},
+"assets/characters/hero/idle_01.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/idle_02.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/idle_03.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/idle_04.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/idle_05.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/idle_06.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_01.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_02.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_03.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_04.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_05.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_06.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_07.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero/run_08.webp": {
+"h": 333,
+"opaque": false,
+"w": 220
+},
+"assets/characters/hero_damage/idle_01.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/idle_02.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/idle_03.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/idle_04.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/idle_05.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/idle_06.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_01.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_02.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_03.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_04.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_05.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_06.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_07.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_damage/run_08.webp": {
+"h": 333,
+"opaque": false,
+"w": 219
+},
+"assets/characters/hero_death/death_01.webp": {
+"h": 319,
+"opaque": false,
+"w": 478
+},
+"assets/characters/hero_death/death_02.webp": {
+"h": 319,
+"opaque": false,
+"w": 478
+},
+"assets/characters/hero_death/death_03.webp": {
+"h": 319,
+"opaque": false,
+"w": 478
+},
+"assets/characters/hero_death/death_04.webp": {
+"h": 319,
+"opaque": false,
+"w": 478
+},
+"assets/characters/hero_death/death_05.webp": {
+"h": 319,
+"opaque": false,
+"w": 478
+},
+"assets/characters/hero_death/death_06.webp": {
+"h": 319,
+"opaque": false,
+"w": 478
+},
+"assets/characters/knight/idle_01.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/idle_02.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/idle_03.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/idle_04.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/idle_05.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/idle_06.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_01.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_02.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_03.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_04.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_05.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_06.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_07.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight/run_08.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/idle_01.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/idle_02.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/idle_03.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/idle_04.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/idle_05.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/idle_06.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_01.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_02.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_03.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_04.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_05.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_06.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_07.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_damage/run_08.webp": {
+"h": 330,
+"opaque": false,
+"pack": true,
+"w": 218
+},
+"assets/characters/knight_death/death_01.webp": {
+"h": 313,
+"opaque": false,
+"pack": true,
+"w": 499
+},
+"assets/characters/knight_death/death_02.webp": {
+"h": 313,
+"opaque": false,
+"pack": true,
+"w": 499
+},
+"assets/characters/knight_death/death_03.webp": {
+"h": 313,
+"opaque": false,
+"pack": true,
+"w": 499
+},
+"assets/characters/knight_death/death_04.webp": {
+"h": 313,
+"opaque": false,
+"pack": true,
+"w": 499
+},
+"assets/characters/knight_death/death_05.webp": {
+"h": 313,
+"opaque": false,
+"pack": true,
+"w": 499
+},
+"assets/characters/knight_death/death_06.webp": {
+"h": 313,
+"opaque": false,
+"pack": true,
+"w": 499
+},
+"assets/characters/tinker/idle_01.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/idle_02.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/idle_03.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/idle_04.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/idle_05.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/idle_06.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_01.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_02.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_03.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_04.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_05.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_06.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_07.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker/run_08.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 221
+},
+"assets/characters/tinker_damage/idle_01.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/idle_02.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/idle_03.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/idle_04.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/idle_05.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/idle_06.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_01.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_02.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_03.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_04.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_05.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_06.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_07.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_damage/run_08.webp": {
+"h": 333,
+"opaque": false,
+"pack": true,
+"w": 222
+},
+"assets/characters/tinker_death/death_01.webp": {
+"h": 316,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/tinker_death/death_02.webp": {
+"h": 316,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/tinker_death/death_03.webp": {
+"h": 316,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/tinker_death/death_04.webp": {
+"h": 316,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/tinker_death/death_05.webp": {
+"h": 316,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/characters/tinker_death/death_06.webp": {
+"h": 316,
+"opaque": false,
+"pack": true,
+"w": 504
+},
+"assets/classes/herbalist_icon.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/classes/herbalist_icon_damage.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/classes/knight_icon.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/classes/knight_icon_damage.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/classes/spec_artificer.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_barkskin.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_bastion.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_breaker.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_bulwark.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_charger.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_distiller.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_duelist.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_finisher.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_fortifier.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_mechanic.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_overclocker.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_quickstep.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_sporebearer.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_trailblazer.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_trapper.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_venomist.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/spec_wildheart.webp": {
+"h": 384,
+"opaque": false,
+"pack": true,
+"w": 384
+},
+"assets/classes/tinker_icon.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/classes/tinker_icon_damage.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 430
+},
+"assets/cover.webp": {
+"h": 894,
+"opaque": true,
+"w": 1600
+},
+"assets/effects/acid/fly_01.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/fly_02.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/fly_03.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/fly_04.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/splash_01.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/splash_02.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/splash_03.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/acid/splash_04.webp": {
+"h": 260,
+"opaque": false,
+"w": 302
+},
+"assets/effects/aura_elite/play_01.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/effects/aura_shout/play_01.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/effects/aura_stim/play_01.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/effects/bolt_amber/fly_01.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/fly_02.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/fly_03.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/fly_04.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/splash_01.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/splash_02.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/splash_03.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_amber/splash_04.webp": {
+"h": 140,
+"opaque": false,
+"pack": true,
+"w": 134
+},
+"assets/effects/bolt_violet/fly_01.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/fly_02.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/fly_03.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/fly_04.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/splash_01.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/splash_02.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/splash_03.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/bolt_violet/splash_04.webp": {
+"h": 122,
+"opaque": false,
+"pack": true,
+"w": 166
+},
+"assets/effects/crystal_burst/play_01.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_02.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_03.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_04.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_05.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_06.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_07.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/crystal_burst/play_08.webp": {
+"h": 324,
+"opaque": false,
+"pack": true,
+"w": 306
+},
+"assets/effects/emp/play_01.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_02.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_03.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_04.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_05.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_06.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_07.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/emp/play_08.webp": {
+"h": 318,
+"opaque": false,
+"w": 320
+},
+"assets/effects/explosion/play_01.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_02.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_03.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_04.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_05.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_06.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_07.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion/play_08.webp": {
+"h": 284,
+"opaque": false,
+"w": 300
+},
+"assets/effects/explosion_acid/play_01.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_02.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_03.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_04.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_05.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_06.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_07.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/explosion_acid/play_08.webp": {
+"h": 284,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/flame/play_01.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_02.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_03.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_04.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_05.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_06.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_07.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/flame/play_08.webp": {
+"h": 230,
+"opaque": false,
+"w": 340
+},
+"assets/effects/heal/play_01.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_02.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_03.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_04.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_05.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_06.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_07.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/heal/play_08.webp": {
+"h": 278,
+"opaque": false,
+"w": 244
+},
+"assets/effects/hits/impact_01.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/impact_02.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/impact_03.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/impact_04.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/muzzle_01.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/muzzle_02.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/muzzle_03.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hits/muzzle_04.webp": {
+"h": 240,
+"opaque": false,
+"w": 284
+},
+"assets/effects/hive_birth/play_01.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_02.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_03.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_04.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_05.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_06.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_07.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/hive_birth/play_08.webp": {
+"h": 136,
+"opaque": false,
+"pack": true,
+"w": 162
+},
+"assets/effects/ice_burst/play_01.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_02.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_03.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_04.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_05.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_06.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_07.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_burst/play_08.webp": {
+"h": 324,
+"opaque": false,
+"w": 306
+},
+"assets/effects/ice_shard/fly_01.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shard/fly_02.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shard/fly_03.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shard/impact_01.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shard/impact_02.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shard/impact_03.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shard/impact_04.webp": {
+"h": 266,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/ice_shatter/play_01.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/ice_shatter/play_02.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/ice_shatter/play_03.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/ice_shatter/play_04.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/ice_shatter/play_05.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/ice_shatter/play_06.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/ice_shatter/play_07.webp": {
+"h": 274,
+"opaque": false,
+"w": 270
+},
+"assets/effects/loot_glow/play_01.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/effects/missile/play_01.webp": {
+"h": 444,
+"opaque": false,
+"w": 130
+},
+"assets/effects/missile/play_02.webp": {
+"h": 444,
+"opaque": false,
+"w": 130
+},
+"assets/effects/missile/play_03.webp": {
+"h": 444,
+"opaque": false,
+"w": 130
+},
+"assets/effects/missile/play_04.webp": {
+"h": 444,
+"opaque": false,
+"w": 130
+},
+"assets/effects/ordnance/bolt_01.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/bolt_02.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/bolt_03.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/bolt_04.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/grenade_01.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/grenade_02.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/grenade_03.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/ordnance/grenade_04.webp": {
+"h": 140,
+"opaque": false,
+"w": 328
+},
+"assets/effects/plasma_orb/fly_01.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/plasma_orb/fly_02.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/plasma_orb/fly_03.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/plasma_orb/impact_01.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/plasma_orb/impact_02.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/plasma_orb/impact_03.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/plasma_orb/impact_04.webp": {
+"h": 276,
+"opaque": false,
+"pack": true,
+"w": 286
+},
+"assets/effects/poison_cloud/play_01.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_02.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_03.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_04.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_05.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_06.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_07.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/poison_cloud/play_08.webp": {
+"h": 308,
+"opaque": false,
+"w": 274
+},
+"assets/effects/rail_slug/fly_01.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/fly_02.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/fly_03.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/fly_04.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/impact_01.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/impact_02.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/impact_03.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/rail_slug/impact_04.webp": {
+"h": 302,
+"opaque": false,
+"pack": true,
+"w": 316
+},
+"assets/effects/shockwave/play_01.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_02.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_03.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_04.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_05.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_06.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_07.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave/play_08.webp": {
+"h": 314,
+"opaque": false,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_01.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_02.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_03.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_04.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_05.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_06.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_07.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_orange/play_08.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_01.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_02.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_03.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_04.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_05.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_06.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_07.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/shockwave_red/play_08.webp": {
+"h": 314,
+"opaque": false,
+"pack": true,
+"w": 300
+},
+"assets/effects/spectral_mist/burst_01.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/burst_02.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/burst_03.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/burst_04.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/loop_01.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/loop_02.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/loop_03.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/spectral_mist/loop_04.webp": {
+"h": 156,
+"opaque": false,
+"w": 146
+},
+"assets/effects/splat/play_01.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_02.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_03.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_04.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_05.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_06.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_07.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/splat/play_08.webp": {
+"h": 312,
+"opaque": false,
+"w": 334
+},
+"assets/effects/telegraph_airstrike/play_01.webp": {
+"h": 512,
+"opaque": false,
+"w": 512
+},
+"assets/effects/telegraph_arrow/play_01.webp": {
+"h": 512,
+"opaque": false,
+"pack": true,
+"w": 111
+},
+"assets/effects/telegraph_ember/play_01.webp": {
+"h": 512,
+"opaque": false,
+"pack": true,
+"w": 512
+},
+"assets/effects/telegraph_prism/play_01.webp": {
+"h": 512,
+"opaque": false,
+"pack": true,
+"w": 512
+},
+"assets/effects/telegraph_ring/play_01.webp": {
+"h": 512,
+"opaque": false,
+"pack": true,
+"w": 512
+},
+"assets/effects/telegraph_storm/play_01.webp": {
+"h": 512,
+"opaque": false,
+"pack": true,
+"w": 512
+},
+"assets/effects/telegraph_target/play_01.webp": {
+"h": 512,
+"opaque": false,
+"pack": true,
+"w": 512
+},
+"assets/effects/tesla_bolt/fly_01.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/fly_02.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/fly_03.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/fly_04.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/impact_01.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/impact_02.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/impact_03.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/effects/tesla_bolt/impact_04.webp": {
+"h": 312,
+"opaque": false,
+"w": 322
+},
+"assets/enemies/bog_toad.webp": {
+"h": 734,
+"opaque": false,
+"pack": true,
+"w": 734
+},
+"assets/enemies/bomb_beetle.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_beetle_lord.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_bramble_knight.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_clockwork.webp": {
+"h": 1422,
+"opaque": false,
+"pack": true,
+"w": 1422
+},
+"assets/enemies/boss_den_mother.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_magma_golem.webp": {
+"h": 734,
+"opaque": false,
+"pack": true,
+"w": 734
+},
+"assets/enemies/boss_marsh_sage.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_mirage.webp": {
+"h": 1536,
+"opaque": false,
+"pack": true,
+"w": 1024
+},
+"assets/enemies/boss_prism_golem.webp": {
+"h": 711,
+"opaque": false,
+"pack": true,
+"w": 711
+},
+"assets/enemies/boss_ram_golem.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_shield_warden.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_slime_queen.webp": {
+"h": 1422,
+"opaque": false,
+"pack": true,
+"w": 1422
+},
+"assets/enemies/boss_storm_titan.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/boss_thorn_beast.webp": {
+"h": 711,
+"opaque": false,
+"pack": true,
+"w": 711
+},
+"assets/enemies/boss_toadstool.webp": {
+"h": 1536,
+"opaque": false,
+"pack": true,
+"w": 1024
+},
+"assets/enemies/boulder.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/emberling.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/enemies/emberling_frozen.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/enemies/emberling_ice.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/enemies/emberling_poison.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/enemies/hopper.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/howler.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/icicle.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/icicle_fire.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/icicle_poison.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/jelly.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/lobber.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/enemies/mender.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/mite.webp": {
+"h": 560,
+"opaque": false,
+"pack": true,
+"w": 560
+},
+"assets/enemies/mole.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/prism.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/enemies/pup.webp": {
+"h": 560,
+"opaque": false,
+"pack": true,
+"w": 560
+},
+"assets/enemies/quickling.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/shellback.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/shield_crab.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/slime.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/slime_fire.webp": {
+"h": 560,
+"opaque": false,
+"pack": true,
+"w": 560
+},
+"assets/enemies/slime_frozen.webp": {
+"h": 560,
+"opaque": false,
+"pack": true,
+"w": 560
+},
+"assets/enemies/slime_ice.webp": {
+"h": 560,
+"opaque": false,
+"pack": true,
+"w": 560
+},
+"assets/enemies/slime_poison.webp": {
+"h": 560,
+"opaque": false,
+"pack": true,
+"w": 560
+},
+"assets/enemies/spore.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/enemies/wisp.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/hud/ammo_icon.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/hud/bagpack.webp": {
+"h": 497,
+"opaque": false,
+"w": 502
+},
+"assets/hud/button_bg.webp": {
+"h": 289,
+"opaque": false,
+"w": 862
+},
+"assets/hud/coin_icon.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/hud/coins_bar.webp": {
+"h": 250,
+"opaque": false,
+"w": 1000
+},
+"assets/hud/doll_mannequin.webp": {
+"h": 134,
+"opaque": false,
+"w": 67
+},
+"assets/hud/health_bar.webp": {
+"h": 237,
+"opaque": false,
+"w": 1024
+},
+"assets/hud/hp_icon.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/hud/item_card.webp": {
+"h": 966,
+"opaque": false,
+"w": 954
+},
+"assets/hud/settings.webp": {
+"h": 497,
+"opaque": false,
+"w": 502
+},
+"assets/hud/skill_bg.webp": {
+"h": 497,
+"opaque": false,
+"w": 502
+},
+"assets/hud/slot_armor.webp": {
+"h": 51,
+"opaque": false,
+"w": 52
+},
+"assets/hud/slot_boots.webp": {
+"h": 46,
+"opaque": false,
+"w": 62
+},
+"assets/hud/slot_frame.webp": {
+"h": 80,
+"opaque": false,
+"w": 80
+},
+"assets/hud/slot_gloves.webp": {
+"h": 46,
+"opaque": false,
+"w": 58
+},
+"assets/hud/slot_helmet.webp": {
+"h": 50,
+"opaque": false,
+"w": 50
+},
+"assets/hud/slot_weaponMod.webp": {
+"h": 30,
+"opaque": false,
+"w": 60
+},
+"assets/hud/wave_counter.webp": {
+"h": 347,
+"opaque": false,
+"w": 718
+},
+"assets/hud/weapon_bar.webp": {
+"h": 250,
+"opaque": false,
+"w": 1000
+},
+"assets/icon.icns": {
+"derived": true
+},
+"assets/icon.ico": {
+"derived": true
+},
+"assets/icon.png": {
+"h": 640,
+"opaque": true,
+"w": 640
+},
+"assets/items/armor_chainmail.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/armor_dragonscale.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/armor_herbalist.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/armor_knight.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/armor_padded_vest.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/armor_tinker.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/armor_wanderer.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/boots_herbalist.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/boots_knight.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/boots_soft_boots.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/boots_swift_boots.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/boots_tinker.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/boots_wanderer.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/gloves_archer_bracers.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/gloves_herbalist.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/gloves_knight.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/gloves_tinker.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/gloves_wanderer.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/gloves_work_gloves.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/helmet_feathered_hat.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/helmet_herbalist.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/helmet_knight.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/helmet_leather_cap.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/helmet_owl_helm.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/helmet_tinker.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/helmet_wanderer.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/mod_fletching.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/mod_long_string.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/items/mod_sunstone.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/items/mod_whetstone.webp": {
+"h": 338,
+"opaque": false,
+"pack": true,
+"w": 338
+},
+"assets/main_menu/armory_bg.webp": {
+"h": 472,
+"opaque": true,
+"w": 1024
+},
+"assets/main_menu/armory_bg_ipad.webp": {
+"h": 1024,
+"opaque": true,
+"w": 765
+},
+"assets/main_menu/armory_blank.webp": {
+"h": 37,
+"opaque": false,
+"w": 37
+},
+"assets/main_menu/background.webp": {
+"h": 189,
+"opaque": true,
+"w": 410
+},
+"assets/main_menu/background_ipad.webp": {
+"h": 410,
+"opaque": true,
+"w": 306
+},
+"assets/main_menu/checkbox_container.webp": {
+"h": 250,
+"opaque": false,
+"w": 245
+},
+"assets/main_menu/new_game_blank.webp": {
+"h": 37,
+"opaque": false,
+"w": 39
+},
+"assets/main_menu/quick_play_blank.webp": {
+"h": 37,
+"opaque": false,
+"w": 40
+},
+"assets/main_menu/settings_blank.webp": {
+"h": 34,
+"opaque": false,
+"w": 34
+},
+"assets/main_menu/settings_scroll_bar.webp": {
+"h": 250,
+"opaque": false,
+"w": 1000
+},
+"assets/main_menu/settings_scroll_button.webp": {
+"h": 117,
+"opaque": false,
+"w": 120
+},
+"assets/main_menu/wave_selector.webp": {
+"h": 422,
+"opaque": false,
+"w": 591
+},
+"assets/main_menu/weapon_card.webp": {
+"h": 201,
+"opaque": false,
+"w": 1024
+},
+"assets/main_menu/window_flash.webp": {
+"h": 189,
+"opaque": false,
+"w": 410
+},
+"assets/main_menu/window_flash_ipad.webp": {
+"h": 410,
+"opaque": false,
+"w": 306
+},
+"assets/music/boss_theme.mp3": {
+"seconds": 216.92
+},
+"assets/music/main_game_theme.mp3": {
+"seconds": 345.0
+},
+"assets/music/menu_theme.mp3": {
+"seconds": 341.24
+},
+"assets/obstacles/forge.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/fountain.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/geode.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/hay_bale.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/hedge.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/mossy_rock.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/oak.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/ore_cart.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/statue.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/stump.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/willow.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles/windmill.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_01.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_02.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_03.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_04.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_05.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_06.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_07.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_08.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_09.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/geode/loop_10.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/stone/loop_01.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_02.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_03.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_04.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_05.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_06.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_07.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_08.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/stone/loop_09.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/obstacles_anim/windmill/loop_01.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/windmill/loop_02.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/windmill/loop_03.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/windmill/loop_04.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/windmill/loop_05.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/obstacles_anim/windmill/loop_06.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/player.webp": {
+"h": 580,
+"opaque": false,
+"w": 370
+},
+"assets/player_damage.webp": {
+"h": 580,
+"opaque": false,
+"w": 370
+},
+"assets/props/banner.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/buff_chest.webp": {
+"h": 1404,
+"opaque": false,
+"w": 1404
+},
+"assets/props/buff_chest_open.webp": {
+"h": 702,
+"opaque": false,
+"w": 702
+},
+"assets/props/bush.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/props/campfire.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/crate.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/props/ember_pile.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/firefly_jar.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/flowers.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/glowworm.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/lantern.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/lilypad.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/loot_chest.webp": {
+"h": 677,
+"opaque": false,
+"w": 677
+},
+"assets/props/pinwheel.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/reeds.webp": {
+"h": 688,
+"opaque": false,
+"pack": true,
+"w": 688
+},
+"assets/props/stone.webp": {
+"h": 800,
+"opaque": false,
+"pack": true,
+"w": 800
+},
+"assets/sfx/ability.wav": {
+"seconds": 0.3
+},
+"assets/sfx/boss_death.wav": {
+"seconds": 1.2
+},
+"assets/sfx/boss_death_beetle_lord.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_clockwork.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_magma_golem.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_mirage.wav": {
+"pack": true,
+"seconds": 2.8
+},
+"assets/sfx/boss_death_prism_golem.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_ram_golem.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_slime_queen.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_storm_titan.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_thorn_beast.wav": {
+"pack": true,
+"seconds": 2.5
+},
+"assets/sfx/boss_death_toadstool.wav": {
+"pack": true,
+"seconds": 2.8
+},
+"assets/sfx/boss_roar.wav": {
+"seconds": 0.9
+},
+"assets/sfx/boss_roar_1.wav": {
+"pack": true,
+"seconds": 2.44
+},
+"assets/sfx/boss_roar_2.wav": {
+"pack": true,
+"seconds": 2.0
+},
+"assets/sfx/enemy_roar_1.wav": {
+"pack": true,
+"seconds": 2.16
+},
+"assets/sfx/enemy_roar_2.wav": {
+"pack": true,
+"seconds": 2.0
+},
+"assets/sfx/enemy_roar_3.wav": {
+"pack": true,
+"seconds": 2.0
+},
+"assets/sfx/explosion.wav": {
+"seconds": 0.7
+},
+"assets/sfx/hurt.wav": {
+"seconds": 0.15
+},
+"assets/sfx/levelup.wav": {
+"seconds": 0.52
+},
+"assets/sfx/pickup_coin.wav": {
+"seconds": 0.15
+},
+"assets/sfx/pickup_item.wav": {
+"seconds": 0.23
+},
+"assets/sfx/reload.wav": {
+"seconds": 0.15
+},
+"assets/sfx/shot.mp3": {
+"seconds": 1.88
+},
+"assets/sfx/shot_energy.wav": {
+"seconds": 0.2
+},
+"assets/sfx/shot_flame.wav": {
+"seconds": 0.25
+},
+"assets/sfx/shot_heavy.wav": {
+"seconds": 0.3
+},
+"assets/sfx/shot_launcher.wav": {
+"seconds": 0.18
+},
+"assets/sfx/shot_light.wav": {
+"seconds": 0.12
+},
+"assets/skills/agility.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"assets/skills/big_quiver.webp": {
+"h": 280,
+"opaque": false,
+"pack": true,
+"w": 280
+},
+"assets/skills/bulls_eye.webp": {
+"h": 344,
+"opaque": false,
+"pack": true,
+"w": 344
+},
+"assets/skills/dash_vertical.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/skills/deadly_precision.webp": {
+"h": 344,
+"opaque": false,
+"pack": true,
+"w": 344
+},
+"assets/skills/dodge.webp": {
+"h": 280,
+"opaque": false,
+"pack": true,
+"w": 280
+},
+"assets/skills/eagle_view.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/skills/endurance.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"assets/skills/greed.webp": {
+"h": 250,
+"opaque": false,
+"pack": true,
+"w": 250
+},
+"assets/skills/jump.webp": {
+"h": 344,
+"opaque": false,
+"w": 344
+},
+"assets/skills/magnetism.webp": {
+"h": 250,
+"opaque": false,
+"pack": true,
+"w": 250
+},
+"assets/skills/nimble_fingers.webp": {
+"h": 280,
+"opaque": false,
+"pack": true,
+"w": 280
+},
+"assets/skills/power.webp": {
+"h": 250,
+"opaque": false,
+"pack": true,
+"w": 250
+},
+"assets/skills/quick_hands.webp": {
+"h": 280,
+"opaque": false,
+"pack": true,
+"w": 280
+},
+"assets/skills/shift_dash.webp": {
+"h": 512,
+"opaque": true,
+"w": 512
+},
+"assets/skills/vitality.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"assets/support/ammo_box.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/support/credit_crate.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/support/medkit.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/support/weapon_mod.webp": {
+"h": 800,
+"opaque": false,
+"w": 800
+},
+"assets/ui_icons/book.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/calendar.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/check.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/chest.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/coins.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/crown.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/flame.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/globe.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/golden_enemy.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/lock.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/medal.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/perk_brutal_strikes.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_chain.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_dash_trap.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_flurry.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_gold_fever.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_heavy_blows.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_keen_eye.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_piercing.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_quick_dash.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_second_wind.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_thick_skin.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/perk_vitality.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/skull.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_armor.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_crit.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_critdmg.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_damage.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_dodge.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_firerate.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_hp.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/stat_speed.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/swords.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/target.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/tasks.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/ui_icons/trophy.webp": {
+"h": 96,
+"opaque": false,
+"w": 96
+},
+"assets/weapons/boomerang.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/crossbow.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/ember_staff.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/frost_wand.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 594
+},
+"assets/weapons/longbow.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"assets/weapons/moon_orb.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/pot_thrower.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/seed_spreader.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"assets/weapons/sling.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"assets/weapons/spark_wand.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 594
+},
+"assets/weapons/sun_lance.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/sword.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 891
+},
+"assets/weapons/thorn_bow.webp": {
+"h": 594,
+"opaque": false,
+"pack": true,
+"w": 594
+},
+"assets/weapons/triple_bow.webp": {
+"h": 400,
+"opaque": false,
+"pack": true,
+"w": 400
+},
+"skins/night/cover.webp": {
+"h": 894,
+"opaque": true,
+"w": 1600
+},
+"skins/night/main_menu/background.webp": {
+"h": 189,
+"opaque": true,
+"w": 410
+},
+"skins/night/main_menu/background_ipad.webp": {
+"h": 410,
+"opaque": true,
+"w": 306
+},
+"skins/night/music/menu_theme.mp3": {
+"seconds": 90.0
+},
+"skins/night/sfx/shot.wav": {
+"seconds": 2.35
+}
+}

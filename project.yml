@@ -1,0 +1,96 @@
+# Horde Engine — движок 2D-игр «волны врагов» на SpriteKit и демо-приложение с оформлением-заглушкой.
+# Своя игра — отдельный репозиторий с движком-подмодулем и пакетом skins/<id> (skins/README.md, scripts/kit/new_game.py).
+name: HordeEngine
+options:
+  bundleIdPrefix: dev.hordeengine
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  HordeEngine:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+      # Папка ассетов подключается folder reference — структура каталогов
+      # сохраняется в бандле, .webp грузятся через AssetStore
+      - path: assets
+        type: folder
+        buildPhase: resources
+    # Скины (skins/<id>/: картинки, звуки, шрифты, skin.json поверх assets/) копирует скрипт, а не folder
+    # reference: в Debug — все (переключение `-skin <id>`), в Release — только GAME_SKIN, лишние в App Store не едут
+    postCompileScripts:
+      - name: Copy skins
+        basedOnDependencyAnalysis: false
+        script: |
+          DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/skins"
+          rm -rf "$DST"; mkdir -p "$DST"
+          for dir in "$SRCROOT"/skins/*/; do
+            id=$(basename "$dir")
+            if [ "$CONFIGURATION" = "Debug" ] || [ "$id" = "$GAME_SKIN" ]; then /bin/cp -R "$dir" "$DST/$id"; fi
+          done
+          if [ "$GAME_SKIN" != "base" ] && [ ! -d "$DST/$GAME_SKIN" ]; then
+            echo "error: GAME_SKIN=$GAME_SKIN, а папки skins/$GAME_SKIN нет"; exit 1
+          fi
+    info:
+      path: Resources/Info.plist
+      properties:
+        # Имя на экране; игра на движке задаёт своё в своём project.yml
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        # Оформление сборки: папка skins/<id> поверх assets/ (Sources/Skin/Skin.swift); base — сам assets/ (демо-игра)
+        GameSkin: $(GAME_SKIN)
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Шифрования, кроме системного HTTPS, нет — без вопроса об экспорте при каждой загрузке (как в 2.0.1)
+        ITSAppUsesNonExemptEncryption: false
+        # Языки игры (assets/i18n, Sources/Core/Localization.swift): система видит, что игра их поддерживает
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru, es, de, pt]
+        UILaunchScreen: {}
+        # Одна сцена, окно создаёт SceneDelegate (iOS 27 требует жизненный цикл UIScene)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIStatusBarHidden: true
+        UIRequiresFullScreen: true
+        # Как в 2.0.1: iPhone — только горизонтально, iPad — вертикально
+        # (фоны main_menu/*_ipad; вёрстка экранов подстраивается под портрет)
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APP_DISPLAY_NAME: Horde Engine
+        # Модуль движка: тесты и игры импортируют HordeEngine (у игры цель своя, имя модуля — это)
+        PRODUCT_MODULE_NAME: HordeEngine
+        # Скин сборки: base — демо-игра движка (assets/); другой — `xcodebuild … GAME_SKIN=<id>` (skins/README.md)
+        GAME_SKIN: base
+        # Скрипт «Copy skins» пишет в бандл — песочница скриптов Xcode этого не даёт
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.9"
+        INFOPLIST_KEY_UIStatusBarHidden: true
+    scheme:
+      testTargets:
+        - HordeEngineTests
+
+  # Модульные тесты движка: логика, экономика, раскладка экранов на 5 языках, снимки чисел (golden)
+  HordeEngineTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: HordeEngine
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/HordeEngine.app/HordeEngine"
+        BUNDLE_LOADER: "$(TEST_HOST)"

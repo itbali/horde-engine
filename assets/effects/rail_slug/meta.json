@@ -1,0 +1,13 @@
+{
+  "fps": 18,
+  "loop": false,
+  "size": [
+    316,
+    302
+  ],
+  "animations": {
+    "fly": 4,
+    "impact": 4
+  },
+  "source": "placeholder"
+}

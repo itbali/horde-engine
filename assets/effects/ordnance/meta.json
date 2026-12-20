@@ -1,0 +1,13 @@
+{
+  "fps": 12,
+  "loop": false,
+  "size": [
+    328,
+    140
+  ],
+  "animations": {
+    "bolt": 4,
+    "grenade": 4
+  },
+  "source": "placeholder"
+}

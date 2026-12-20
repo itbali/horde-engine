@@ -1,0 +1,9 @@
+.DS_Store
+*.xcodeproj/
+DerivedData/
+build/
+.worktrees/
+.claude/worktrees/
+xcuserdata/
+__pycache__/
+Resources/Info.plist

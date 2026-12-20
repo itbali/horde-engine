@@ -1,0 +1,22 @@
+{
+  "_comment": "Оформление базы (Skin): поверх умолчаний движка. Советы заставки загрузки — про демо-игру (ключи перевода); скин skins/<id>/skin.json берёт их, если не задал свои.",
+  "loading": {
+    "tips": [
+      "Dash makes you invulnerable for a short time",
+      "Upgrade your weapons in the Armory between runs",
+      "Boss waves appear every 10 waves",
+      "Boulders crumble into mites when they break",
+      "Bomb beetles deal area damage — keep your distance!",
+      "Pick up coins to upgrade your loadout",
+      "Classes unlock after defeating the first boss",
+      "Use abilities wisely — they're consumable!",
+      "Shellbacks take reduced damage",
+      "Each map brings new kinds of enemies",
+      "The Triple Bow looses three arrows at once",
+      "Howlers can stun you — watch out!",
+      "Wisps are semi-transparent and hard to see",
+      "Higher waves give more coins per kill",
+      "Buy skills in the Armory, equip them in your loadout"
+    ]
+  }
+}

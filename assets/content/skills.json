@@ -1,0 +1,18 @@
+{
+  "_comment": "Навыки-расходники оружейной (вкладка НАВЫКИ): id — блок поведения движка (AbilityType), у демо-игры — все, кроме рывка. Цена, запас, класс requiredClass (нет поля — навык для всех), кулдаун в секундах. Порядок — порядок карточек. Названия и описания — ключи переводов.",
+  "skills": [
+    {"id": "medkit", "name": "Healing Herb", "description": "Restore HP instantly", "cost": 50, "maxCount": 10, "cooldown": 90},
+    {"id": "grenade", "name": "Bomb", "description": "AOE explosion damage", "cost": 75, "maxCount": 10, "cooldown": 15},
+    {"id": "emp", "name": "Thunderclap", "description": "Stun nearby enemies", "cost": 100, "maxCount": 5, "cooldown": 45},
+    {"id": "freeze", "name": "Frost Nova", "description": "Freeze zone around you", "cost": 120, "maxCount": 5, "cooldown": 30},
+    {"id": "turret", "name": "Sentry Totem", "description": "Deploy auto turret", "cost": 150, "maxCount": 5, "cooldown": 60},
+    {"id": "airstrike", "name": "Meteor", "description": "Massive AOE damage", "cost": 250, "maxCount": 3, "cooldown": 120},
+    {"id": "cluster_grenade", "name": "Cluster Bomb", "description": "Bombs that scatter into more bombs", "cost": 140, "maxCount": 5, "cooldown": 20},
+    {"id": "stimulation_vial", "name": "Haste Tonic", "description": "Brief burst of speed and fire rate", "cost": 90, "maxCount": 5, "cooldown": 30},
+    {"id": "battle_shout", "name": "Battle Cry", "description": "Rally yourself for ten seconds", "cost": 90, "maxCount": 5, "cooldown": 30},
+    {"id": "poison_cloud", "name": "Spore Cloud", "description": "Poison area over time", "cost": 80, "maxCount": 5, "requiredClass": "herbalist", "cooldown": 20},
+    {"id": "ground_slam", "name": "Ground Slam", "description": "Knockback shockwave", "cost": 90, "maxCount": 5, "requiredClass": "knight", "cooldown": 25},
+    {"id": "trap_mine", "name": "Snare Trap", "description": "Proximity trap", "cost": 60, "maxCount": 10, "requiredClass": "tinker", "cooldown": 15},
+    {"id": "barricade", "name": "Barricade", "description": "Blocks the enemies' path", "cost": 100, "maxCount": 5, "requiredClass": "tinker", "cooldown": 30}
+  ]
+}

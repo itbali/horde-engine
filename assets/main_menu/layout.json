@@ -1,0 +1,433 @@
+{
+ "_comment": "Раскладка главного меню (MenuLayout.swift): phone — телефон горизонтально, pad — iPad портретом. at — доли рамки от левого верхнего угла (frame: background — картинка фона, screen — экран), offset — сдвиг в точках (y вверх). art: нарисованная кнопка main_menu/<image>, height — доля высоты фона, caption — надпись (center/width/size — доли кнопки). button: плашка с заголовком, size и fontSize в точках. label: строка рекорда, height — кегль в долях высоты фона. action по умолчанию = id; hidden — убрать; debugOnly — только в отладке. Это координаты 2.0.1: снятые со скриншота iPhone и поставленные на пульт iPad.",
+ "phone": {
+  "background": "background",
+  "elements": [
+   {
+    "id": "quick_play",
+    "kind": "art",
+    "image": "quick_play_blank",
+    "at": [
+     0.6424,
+     0.5098
+    ],
+    "height": 0.1883720930232558,
+    "caption": {
+     "text": "QUICK PLAY",
+     "center": [
+      0.53,
+      0.14
+     ],
+     "width": 0.78,
+     "size": 0.1,
+     "palette": "menu.caption",
+     "color": [
+      0.78,
+      0.76,
+      0.76
+     ]
+    }
+   },
+   {
+    "id": "armory",
+    "kind": "art",
+    "image": "armory_blank",
+    "at": [
+     0.7446,
+     0.51
+    ],
+    "height": 0.19534883720930232,
+    "caption": {
+     "text": "ARMORY",
+     "center": [
+      0.49,
+      0.5
+     ],
+     "width": 0.6,
+     "size": 0.15,
+     "palette": "menu.armory",
+     "color": [
+      0.88,
+      0.93,
+      0.98
+     ],
+     "bold": true
+    }
+   },
+   {
+    "id": "new_game",
+    "kind": "art",
+    "image": "new_game_blank",
+    "at": [
+     0.6429,
+     0.7333
+    ],
+    "height": 0.19697674418604652,
+    "caption": {
+     "text": "NEW GAME",
+     "center": [
+      0.5,
+      0.18
+     ],
+     "width": 0.6,
+     "size": 0.1,
+     "palette": "menu.caption",
+     "color": [
+      0.78,
+      0.76,
+      0.76
+     ]
+    }
+   },
+   {
+    "id": "settings",
+    "kind": "art",
+    "image": "settings_blank",
+    "at": [
+     0.745,
+     0.7342
+    ],
+    "height": 0.20162790697674418,
+    "caption": {
+     "text": "SETTINGS",
+     "center": [
+      0.45,
+      0.14
+     ],
+     "width": 0.62,
+     "size": 0.11,
+     "palette": "menu.caption",
+     "color": [
+      0.78,
+      0.76,
+      0.76
+     ]
+    }
+   },
+   {
+    "id": "best",
+    "kind": "label",
+    "at": [
+     0.6936,
+     0.8988
+    ],
+    "height": 0.022325581395348838
+   },
+   {
+    "id": "records",
+    "kind": "button",
+    "title": "RECORDS",
+    "icon": "trophy",
+    "frame": "screen",
+    "at": [
+     0,
+     1
+    ],
+    "offset": [
+     96,
+     76
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "daily",
+    "kind": "button",
+    "title": "DAILY",
+    "icon": "calendar",
+    "frame": "screen",
+    "at": [
+     0,
+     1
+    ],
+    "offset": [
+     258,
+     76
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "tasks",
+    "kind": "button",
+    "title": "TASKS",
+    "icon": "tasks",
+    "frame": "screen",
+    "at": [
+     0,
+     1
+    ],
+    "offset": [
+     96,
+     32
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "collection",
+    "kind": "button",
+    "title": "COLLECTION",
+    "icon": "book",
+    "frame": "screen",
+    "at": [
+     0,
+     1
+    ],
+    "offset": [
+     258,
+     32
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "sandbox",
+    "kind": "button",
+    "title": "SANDBOX",
+    "frame": "screen",
+    "at": [
+     0,
+     1
+    ],
+    "offset": [
+     96,
+     120
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12,
+    "debugOnly": true
+   }
+  ]
+ },
+ "pad": {
+  "background": "background_ipad",
+  "elements": [
+   {
+    "id": "quick_play",
+    "kind": "art",
+    "image": "quick_play_blank",
+    "at": [
+     0.6274509803921569,
+     0.220703125
+    ],
+    "height": 0.078125,
+    "caption": {
+     "text": "QUICK PLAY",
+     "center": [
+      0.53,
+      0.14
+     ],
+     "width": 0.78,
+     "size": 0.1,
+     "palette": "menu.caption",
+     "color": [
+      0.78,
+      0.76,
+      0.76
+     ]
+    }
+   },
+   {
+    "id": "armory",
+    "kind": "art",
+    "image": "armory_blank",
+    "at": [
+     0.7581699346405228,
+     0.220703125
+    ],
+    "height": 0.078125,
+    "caption": {
+     "text": "ARMORY",
+     "center": [
+      0.49,
+      0.5
+     ],
+     "width": 0.6,
+     "size": 0.15,
+     "palette": "menu.armory",
+     "color": [
+      0.88,
+      0.93,
+      0.98
+     ],
+     "bold": true
+    }
+   },
+   {
+    "id": "new_game",
+    "kind": "art",
+    "image": "new_game_blank",
+    "at": [
+     0.6274509803921569,
+     0.310546875
+    ],
+    "height": 0.078125,
+    "caption": {
+     "text": "NEW GAME",
+     "center": [
+      0.5,
+      0.18
+     ],
+     "width": 0.6,
+     "size": 0.1,
+     "palette": "menu.caption",
+     "color": [
+      0.78,
+      0.76,
+      0.76
+     ]
+    }
+   },
+   {
+    "id": "settings",
+    "kind": "art",
+    "image": "settings_blank",
+    "at": [
+     0.7581699346405228,
+     0.310546875
+    ],
+    "height": 0.078125,
+    "caption": {
+     "text": "SETTINGS",
+     "center": [
+      0.45,
+      0.14
+     ],
+     "width": 0.62,
+     "size": 0.11,
+     "palette": "menu.caption",
+     "color": [
+      0.78,
+      0.76,
+      0.76
+     ]
+    }
+   },
+   {
+    "id": "best",
+    "kind": "label",
+    "at": [
+     0.6928104575163399,
+     0.373046875
+    ],
+    "height": 0.01025390625
+   },
+   {
+    "id": "records",
+    "kind": "button",
+    "title": "RECORDS",
+    "icon": "trophy",
+    "frame": "background",
+    "at": [
+     0.5,
+     0.419921875
+    ],
+    "offset": [
+     -82,
+     -30
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "daily",
+    "kind": "button",
+    "title": "DAILY",
+    "icon": "calendar",
+    "frame": "background",
+    "at": [
+     0.5,
+     0.419921875
+    ],
+    "offset": [
+     80,
+     -30
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "tasks",
+    "kind": "button",
+    "title": "TASKS",
+    "icon": "tasks",
+    "frame": "background",
+    "at": [
+     0.5,
+     0.419921875
+    ],
+    "offset": [
+     -82,
+     -74
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "collection",
+    "kind": "button",
+    "title": "COLLECTION",
+    "icon": "book",
+    "frame": "background",
+    "at": [
+     0.5,
+     0.419921875
+    ],
+    "offset": [
+     80,
+     -74
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "sandbox",
+    "kind": "button",
+    "title": "SANDBOX",
+    "frame": "background",
+    "at": [
+     0.5,
+     0.419921875
+    ],
+    "offset": [
+     -82,
+     14
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12,
+    "debugOnly": true
+   }
+  ]
+ }
+}

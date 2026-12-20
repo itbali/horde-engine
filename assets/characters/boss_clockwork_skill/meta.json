@@ -1,0 +1,16 @@
+{
+  "canvas": [
+    395,
+    470
+  ],
+  "anchor": [
+    0.5,
+    0.0110803324099723
+  ],
+  "character_height_px": 400,
+  "animations": {
+    "prepare": 4,
+    "skill": 4
+  },
+  "source": "placeholder"
+}

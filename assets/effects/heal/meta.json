@@ -1,0 +1,12 @@
+{
+  "fps": 12,
+  "loop": false,
+  "size": [
+    244,
+    278
+  ],
+  "animations": {
+    "play": 8
+  },
+  "source": "placeholder"
+}

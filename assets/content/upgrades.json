@@ -1,0 +1,145 @@
+{
+ "_comment": "Апгрейды Арсенала (вкладка UPGRADES) и баффы сундука. id апгрейда — блок эффекта движка (UpgradeDef.effects: vitality — +HP, agility — скорость, endurance — откат рывка, magnetism — подбор, greed — монеты, dodge, ballistics — урон, trigger_happy — темп, sleight_hand — перезарядка, deep_pockets — магазин, crit_damage, crit_chance); effectPerLevel — сила за уровень; цена уровня L — floor(baseCost × costMultiplier^L). Порядок — порядок карточек. Чего нет в списке — нет на экране и не действует. chestBuffs — что выпадает из сундука (PlayerBuff: adrenaline, defence, regeneration, unstoppable, vampirism, infinitive_ammo). Числа — как у первой игры на движке (2.0.1).",
+ "upgrades": [
+  {
+   "id": "vitality",
+   "name": "Vitality",
+   "description": "+10 Max HP",
+   "icon": "vitality",
+   "maxLevel": 10,
+   "baseCost": 100.0,
+   "costMultiplier": 1.5,
+   "effectPerLevel": 10.0,
+   "_note": "maxHp += 10·L"
+  },
+  {
+   "id": "agility",
+   "name": "Agility",
+   "description": "+5% Speed",
+   "icon": "agility",
+   "maxLevel": 5,
+   "baseCost": 150.0,
+   "costMultiplier": 2.0,
+   "effectPerLevel": 0.05,
+   "_note": "speed ×(1 + 0.05·L)"
+  },
+  {
+   "id": "endurance",
+   "name": "Endurance",
+   "description": "-10% Dash CD",
+   "icon": "endurance",
+   "maxLevel": 5,
+   "baseCost": 120.0,
+   "costMultiplier": 1.8,
+   "effectPerLevel": 0.1,
+   "_note": "КД рывка ×(1 − 0.1·L)"
+  },
+  {
+   "id": "magnetism",
+   "name": "Magnetism",
+   "description": "+20% Pickup",
+   "icon": "magnetism",
+   "maxLevel": 5,
+   "baseCost": 80.0,
+   "costMultiplier": 1.5,
+   "effectPerLevel": 0.2,
+   "_note": "радиус подбора ×(1 + 0.2·L)"
+  },
+  {
+   "id": "greed",
+   "name": "Greed",
+   "description": "+10% Coins",
+   "icon": "greed",
+   "maxLevel": 10,
+   "baseCost": 200.0,
+   "costMultiplier": 1.5,
+   "effectPerLevel": 0.1,
+   "_note": "все монеты ×(1 + 0.1·L), включая продажу предметов"
+  },
+  {
+   "id": "dodge",
+   "name": "Dodge",
+   "description": "+5% Dodge",
+   "icon": "dodge",
+   "maxLevel": 10,
+   "baseCost": 180.0,
+   "costMultiplier": 1.7,
+   "effectPerLevel": 0.05,
+   "_note": "шанс уворота +0.05·L (полный уворот)"
+  },
+  {
+   "id": "ballistics",
+   "name": "Power",
+   "description": "+10% Damage",
+   "icon": "power",
+   "maxLevel": 99,
+   "baseCost": 250.0,
+   "costMultiplier": 1.2,
+   "effectPerLevel": 0.1,
+   "_note": "множитель урона +0.1·L"
+  },
+  {
+   "id": "trigger_happy",
+   "name": "Quick Hands",
+   "description": "+5% Attack Speed",
+   "icon": "quick_hands",
+   "maxLevel": 10,
+   "baseCost": 200.0,
+   "costMultiplier": 1.5,
+   "effectPerLevel": 0.05,
+   "_note": "множитель скорострельности +0.05·L (задержка = base / mult)"
+  },
+  {
+   "id": "sleight_hand",
+   "name": "Nimble Fingers",
+   "description": "-10% Reload",
+   "icon": "nimble_fingers",
+   "maxLevel": 5,
+   "baseCost": 180.0,
+   "costMultiplier": 1.6,
+   "effectPerLevel": 0.1,
+   "_note": "множитель скорости перезарядки +0.1·L (время = base / mult). maxLevel 5 — из TS"
+  },
+  {
+   "id": "deep_pockets",
+   "name": "Big Quiver",
+   "description": "+10% Ammo",
+   "icon": "big_quiver",
+   "maxLevel": 5,
+   "baseCost": 150.0,
+   "costMultiplier": 1.5,
+   "effectPerLevel": 0.1,
+   "_note": "магазин ×(1 + 0.1·L). maxLevel 5 — из TS"
+  },
+  {
+   "id": "crit_damage",
+   "name": "Deadly Precision",
+   "description": "+5% Crit DMG",
+   "icon": "deadly_precision",
+   "maxLevel": 10,
+   "baseCost": 220.0,
+   "costMultiplier": 1.6,
+   "effectPerLevel": 0.05,
+   "_note": "бонус крит-урона +0.05·L (база 0.5, множитель крита = 1 + critDamage). maxLevel 10 — из TS"
+  },
+  {
+   "id": "crit_chance",
+   "name": "Bull's Eye",
+   "description": "+5% Crit",
+   "icon": "bulls_eye",
+   "maxLevel": 5,
+   "baseCost": 250.0,
+   "costMultiplier": 1.8,
+   "effectPerLevel": 0.05,
+   "_note": "крит-шанс +0.05·L (база 0.15). maxLevel 5 — из TS"
+  }
+ ],
+ "chestBuffs": [
+  "adrenaline",
+  "defence",
+  "regeneration",
+  "unstoppable",
+  "vampirism",
+  "infinitive_ammo"
+ ]
+}

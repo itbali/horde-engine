@@ -1,0 +1,250 @@
+enemies=slime,quickling,howler,spore,mite,boulder,bomb_beetle,wisp,shellback,lobber,prism,emberling,bog_toad,pup,hopper,shield_crab,mole,jelly,mender,icicle
+enemy slime: hp=3 speed=158.4000 dmg=10 h=92.4000 range=50.8200 cd=1.0000 armor=0 weight=60.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy slime: unlock=1 summonOnly=false ranged=false coins=10 taken=1.0000 contact=- weights=60.0000,60.0000,60.0000,60.0000,60.0000,60.0000,60.0000
+enemy slime: elements=fire,ice,frozen,poison
+enemy slime: name=SLIME first=1 about=A wobbly green blob. Slow, but there are always more of them.
+entity slime: stop=40.6560 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=50.8200 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special slime: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy quickling: hp=2 speed=396.0000 dmg=5 h=85.8000 range=47.1900 cd=1.0000 armor=0 weight=25.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy quickling: unlock=3 summonOnly=false ranged=false coins=10 taken=1.0000 contact=- weights=25.0000,25.0000,25.0000,25.0000,25.0000,25.0000,25.0000
+enemy quickling: elements=
+enemy quickling: name=QUICKLING first=3 about=A tiny slime that races across the garden in seconds.
+entity quickling: stop=37.7520 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=47.1900 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special quickling: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy howler: hp=4 speed=118.8000 dmg=15 h=92.4000 range=50.8200 cd=1.0000 armor=0 weight=2.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy howler: unlock=12 summonOnly=false ranged=true coins=20 taken=1.0000 contact=- weights=2.0000,2.0000,2.2000,4.0000,6.0000,8.0000,8.0000
+enemy howler: elements=
+enemy howler: name=HOWLER first=12 about=Howls up close and stuns you for half a second.
+entity howler: stop=178.2000 retreat=138.6000 collide=11 alpha=1.0000 shield=false meleeRange=50.8200 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special howler: 40:scream/3.5000 90:scream/3.5000 120:scream/3.5000 145:scream/3.5000 160:scream/3.5000 175:scream/3.5000 185:scream/3.5000 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy spore: hp=4 speed=118.8000 dmg=15 h=92.4000 range=50.8200 cd=1.0000 armor=0 weight=2.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy spore: unlock=10 summonOnly=false ranged=true coins=20 taken=1.0000 contact=- weights=2.0000,2.0000,2.2000,4.0000,6.0000,8.0000,8.0000
+enemy spore: elements=
+enemy spore: name=SPORE CAP first=10 about=A mushroom that spits sticky spores from a distance.
+entity spore: stop=300.0000 retreat=220.0000 collide=11 alpha=1.0000 shield=false meleeRange=50.8200 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special spore: 40:spit/2.0000 90:spit/2.0000 120:spit/2.0000 145:spit/2.0000 160:spit/2.0000 175:spit/2.0000 185:spit/2.0000 200:spit/2.0000 250:spit/2.0000 300:spit/2.0000 360:spit/2.0000 420:spit/2.0000 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy mite: hp=1 speed=264.0000 dmg=5 h=85.8000 range=47.1900 cd=1.0000 armor=0 weight=18.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy mite: unlock=6 summonOnly=false ranged=false coins=10 taken=1.0000 contact=- weights=18.0000,18.0000,18.0000,18.0000,18.0000,18.0000,18.0000
+enemy mite: elements=
+enemy mite: name=MITE first=6 about=Weak alone, but always comes in packs.
+entity mite: stop=37.7520 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=47.1900 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special mite: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy boulder: hp=15 speed=79.2000 dmg=25 h=132.0000 range=72.6000 cd=1.0000 armor=0 weight=8.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy boulder: unlock=5 summonOnly=false ranged=false coins=30 taken=1.0000 contact=- weights=8.0000,8.0000,8.0000,8.0000,8.0000,8.0000,8.0000
+enemy boulder: elements=
+enemy boulder: name=BOULDER first=5 about=A slow rolling stone that hits hard. Crumbles into three mites when it breaks.
+entity boulder: stop=58.0800 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=72.6000 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special boulder: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy bomb_beetle: hp=5 speed=237.6000 dmg=30 h=99.0000 range=54.4500 cd=1.0000 armor=0 weight=5.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy bomb_beetle: unlock=7 summonOnly=false ranged=false coins=10 taken=1.0000 contact=- weights=5.0000,5.0000,5.0000,5.0000,5.0000,5.0000,5.0000
+enemy bomb_beetle: elements=
+enemy bomb_beetle: name=BOMB BEETLE first=7 about=Runs at you and pops. The blast can't be dodged and slows you down.
+entity bomb_beetle: stop=43.5600 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=54.4500 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special bomb_beetle: 40:none/0.1000 90:none/0.1000 120:none/0.1000 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy wisp: hp=4 speed=184.8000 dmg=15 h=92.4000 range=50.8200 cd=1.0000 armor=0 weight=3.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=true
+enemy wisp: unlock=61 summonOnly=false ranged=false coins=10 taken=1.0000 contact=frozen/1.0000/0.3000 weights=3.0000,3.0000,3.0000,3.0000,3.0000,3.0000,3.0000
+enemy wisp: elements=
+enemy wisp: name=WISP first=61 about=Drifts through walls and crowds. Its touch can freeze you.
+entity wisp: stop=40.6560 retreat=0.0000 collide=0 alpha=0.6500 shield=false meleeRange=50.8200 meleeCd=1.0000 explodes=false inflicts=frozen/1.0000 chance=0.3000 aim=1.0000 slowable=true
+special wisp: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy shellback: hp=8 speed=118.8000 dmg=18 h=112.2000 range=61.7100 cd=1.0000 armor=0 weight=6.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy shellback: unlock=9 summonOnly=false ranged=false coins=10 taken=0.5000 contact=- weights=6.0000,6.0000,6.0000,6.0000,6.0000,6.0000,6.0000
+enemy shellback: elements=
+enemy shellback: name=SHELLBACK first=9 about=Its shell halves all damage it takes.
+entity shellback: stop=49.3680 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=61.7100 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special shellback: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy lobber: hp=10 speed=85.8000 dmg=28 h=112.2000 range=61.7100 cd=1.0000 armor=0 weight=2.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy lobber: unlock=51 summonOnly=false ranged=true coins=10 taken=1.0000 contact=- weights=2.0000,2.0000,2.2000,4.0000,6.0000,8.0000,8.0000
+enemy lobber: elements=
+enemy lobber: name=LOBBER first=51 about=Keeps its distance and lobs seed bombs. Get out of the marked circle.
+entity lobber: stop=280.0000 retreat=190.0000 collide=11 alpha=1.0000 shield=false meleeRange=61.7100 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special lobber: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:grenade/4.5000 185:grenade/4.5000 200:grenade/4.5000 250:grenade/4.5000 300:grenade/4.5000 360:grenade/4.5000 420:grenade/4.5000 470:grenade/4.5000 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy prism: hp=9 speed=92.4000 dmg=25 h=105.6000 range=58.0800 cd=1.0000 armor=0 weight=2.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy prism: unlock=81 summonOnly=false ranged=true coins=10 taken=1.0000 contact=- weights=2.0000,2.0000,2.2000,4.0000,6.0000,8.0000,8.0000
+enemy prism: elements=
+enemy prism: name=PRISM first=81 about=Charges a beam: the aim line blinks, then it fires and slows you.
+entity prism: stop=46.4640 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=58.0800 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special prism: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:laser/5.0000 175:laser/5.0000 185:laser/5.0000 200:laser/5.0000 250:laser/5.0000 300:laser/5.0000 360:laser/5.0000 420:laser/5.0000 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy emberling: hp=7 speed=105.6000 dmg=22 h=99.0000 range=54.4500 cd=1.0000 armor=0 weight=3.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy emberling: unlock=41 summonOnly=false ranged=true coins=10 taken=1.0000 contact=burn/3.0000/0.5000 weights=3.0000,3.0000,3.3000,6.0000,9.0000,12.0000,12.0000
+enemy emberling: elements=ice,frozen,poison
+enemy emberling: name=EMBERLING first=41 about=Breathes fire in front of itself and sets you ablaze.
+entity emberling: stop=43.5600 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=54.4500 meleeCd=1.0000 explodes=false inflicts=burn/3.0000 chance=0.5000 aim=1.0000 slowable=true
+special emberling: 40:flame/3.2000 90:flame/3.2000 120:flame/3.2000 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy bog_toad: hp=6 speed=132.0000 dmg=20 h=99.0000 range=54.4500 cd=1.0000 armor=0 weight=4.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy bog_toad: unlock=31 summonOnly=false ranged=true coins=10 taken=1.0000 contact=poison/3.0000/0.5000 weights=4.0000,4.0000,4.4000,8.0000,12.0000,16.0000,16.0000
+enemy bog_toad: elements=
+enemy bog_toad: name=BOG TOAD first=31 about=Poisons on touch and leaves a toxic cloud when it dies.
+entity bog_toad: stop=43.5600 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=54.4500 meleeCd=1.0000 explodes=false inflicts=poison/3.0000 chance=0.5000 aim=1.0000 slowable=true
+special bog_toad: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy pup: hp=1 speed=303.6000 dmg=4 h=58.0800 range=31.9440 cd=1.0000 armor=0 weight=0.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy pup: unlock=9223372036854775807 summonOnly=true ranged=false coins=2 taken=1.0000 contact=- weights=0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+enemy pup: elements=
+enemy pup: name=PUP first=15 about=Comes with the Den Mother. Dies from one hit, but never alone.
+entity pup: stop=25.5552 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=31.9440 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special pup: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy hopper: hp=4 speed=184.8000 dmg=14 h=92.4000 range=50.8200 cd=1.0000 armor=0 weight=4.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy hopper: unlock=15 summonOnly=false ranged=true coins=10 taken=1.0000 contact=- weights=4.0000,4.0000,4.4000,8.0000,12.0000,16.0000,16.0000
+enemy hopper: elements=
+enemy hopper: name=HOPPER first=15 about=Crouches, then leaps onto the marked spot. Step out of the circle.
+entity hopper: stop=40.6560 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=50.8200 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special hopper: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:leap/4.5000 175:leap/4.5000 185:leap/4.5000 200:leap/4.5000 250:leap/4.5000 300:leap/4.5000 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy shield_crab: hp=10 speed=105.6000 dmg=18 h=108.2400 range=59.5320 cd=1.0000 armor=0 weight=3.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy shield_crab: unlock=25 summonOnly=false ranged=false coins=10 taken=1.0000 contact=- weights=3.0000,3.0000,3.0000,3.0000,3.0000,3.0000,3.0000
+enemy shield_crab: elements=
+enemy shield_crab: name=SHIELD CRAB first=25 about=Its claw shield stops most shots from the front. Get around it; explosions go past it.
+entity shield_crab: stop=47.6256 retreat=0.0000 collide=11 alpha=1.0000 shield=true meleeRange=59.5320 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special shield_crab: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy mole: hp=7 speed=132.0000 dmg=20 h=97.6800 range=53.7240 cd=1.0000 armor=0 weight=3.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy mole: unlock=35 summonOnly=false ranged=true coins=10 taken=1.0000 contact=- weights=3.0000,3.0000,3.3000,6.0000,9.0000,12.0000,12.0000
+enemy mole: elements=
+enemy mole: name=MOLE first=35 about=Digs in and tunnels toward you. When the ring appears, move away.
+entity mole: stop=42.9792 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=53.7240 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special mole: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:burrow/7.0000 250:burrow/7.0000 300:burrow/7.0000 360:burrow/7.0000 420:burrow/7.0000 470:burrow/7.0000 520:burrow/7.0000 600:burrow/7.0000 690:burrow/7.0000 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy jelly: hp=8 speed=105.6000 dmg=18 h=118.8000 range=65.3400 cd=1.0000 armor=0 weight=3.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy jelly: unlock=20 summonOnly=false ranged=false coins=10 taken=1.0000 contact=- weights=3.0000,3.0000,3.0000,3.0000,3.0000,3.0000,3.0000
+enemy jelly: elements=
+enemy jelly: name=JELLY first=20 about=Splits into two smaller copies when it dies, and those split again. Keep your distance.
+entity jelly: stop=52.2720 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=65.3400 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=1.0000 slowable=true
+special jelly: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+enemy mender: hp=7 speed=112.2000 dmg=12 h=100.3200 range=55.1760 cd=1.0000 armor=0 weight=2.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy mender: unlock=45 summonOnly=false ranged=true coins=10 taken=1.0000 contact=- weights=2.0000,2.0000,2.2000,4.0000,6.0000,8.0000,8.0000
+enemy mender: elements=
+enemy mender: name=MENDER first=45 about=Hides behind the others and patches up the fallen. Take it out first.
+entity mender: stop=330.0000 retreat=250.0000 collide=11 alpha=1.0000 shield=false meleeRange=55.1760 meleeCd=1.0000 explodes=false inflicts=- chance=1.0000 aim=0.6000 slowable=true
+special mender: 40:raise/8.0000 90:raise/8.0000 120:raise/8.0000 145:raise/8.0000 160:raise/8.0000 175:raise/8.0000 185:raise/8.0000 200:raise/8.0000 250:raise/8.0000 300:raise/8.0000 360:raise/8.0000 420:raise/8.0000 470:raise/8.0000 520:raise/8.0000 600:raise/8.0000 690:raise/8.0000 750:raise/8.0000 850:raise/8.0000 950:none/0.2500
+enemy icicle: hp=8 speed=125.4000 dmg=16 h=102.9600 range=56.6280 cd=1.0000 armor=0 weight=3.0000 unlockTime=0.0000 pack=1...1 explodes=false ethereal=false
+enemy icicle: unlock=55 summonOnly=false ranged=false coins=10 taken=1.0000 contact=slow/2.0000/1.0000 weights=3.0000,3.0000,3.0000,3.0000,3.0000,3.0000,3.0000
+enemy icicle: elements=fire,poison
+enemy icicle: name=ICICLE first=55 about=Its hit slows you. Leaves slippery ice where it melts.
+entity icicle: stop=45.3024 retreat=0.0000 collide=11 alpha=1.0000 shield=false meleeRange=56.6280 meleeCd=1.0000 explodes=false inflicts=slow/2.0000 chance=1.0000 aim=1.0000 slowable=false
+special icicle: 40:none/0.2500 90:none/0.2500 120:none/0.2500 145:none/0.2500 160:none/0.2500 175:none/0.2500 185:none/0.2500 200:none/0.2500 250:none/0.2500 300:none/0.2500 360:none/0.2500 420:none/0.2500 470:none/0.2500 520:none/0.2500 600:none/0.2500 690:none/0.2500 750:none/0.2500 850:none/0.2500 950:none/0.2500
+bosses=ram_golem,thorn_beast,clockwork,prism_golem,slime_queen,beetle_lord,magma_golem,toadstool,mirage,storm_titan,bramble_knight,den_mother,shield_warden,marsh_sage
+rotation=ram_golem,beetle_lord,storm_titan,toadstool,magma_golem,clockwork,mirage,slime_queen,prism_golem,thorn_beast
+miniRotation=bramble_knight,den_mother,shield_warden,marsh_sage
+forWave=ram_golem,beetle_lord,storm_titan,toadstool,magma_golem,clockwork,mirage,slime_queen,prism_golem,thorn_beast,ram_golem,beetle_lord,storm_titan,toadstool,magma_golem,clockwork,mirage,slime_queen,prism_golem,thorn_beast,ram_golem,beetle_lord
+miniForWave=bramble_knight,den_mother,shield_warden,marsh_sage,bramble_knight,den_mother,shield_warden,marsh_sage,bramble_knight,den_mother,shield_warden,marsh_sage,bramble_knight,den_mother,shield_warden,marsh_sage,bramble_knight,den_mother,shield_warden,marsh_sage,bramble_knight,den_mother
+boss ram_golem: mini=false name=RAM GOLEM hp=200 speed=264.0000 dmg=35 h=290.4000 summons=- ethereal=false inflicts=- tele=arrow/ring
+boss ram_golem: miniHP=60,60,90,120,150,180,210,330,60,60
+boss ram_golem: first=10 about=Lowers its horns and charges along the arrow. Step aside.
+bossEntity ram_golem: maxHP=218 stop=101.6400 retreat=0.0000 speed=264.0000 shield=false
+boss thorn_beast: mini=false name=THORN BEAST hp=1500 speed=303.6000 dmg=80 h=290.4000 summons=quicklingx3/10.0000 ethereal=false inflicts=- tele=thorn_beast/ring
+boss thorn_beast: miniHP=60,60,90,120,150,180,210,330,60,60
+boss thorn_beast: first=100 about=Leaps onto the marked spot and calls in the pack.
+bossEntity thorn_beast: maxHP=1635 stop=101.6400 retreat=0.0000 speed=303.6000 shield=false
+boss clockwork: mini=false name=CLOCKWORK GOLEM hp=800 speed=283.8000 dmg=50 h=250.8000 summons=- ethereal=false inflicts=- tele=clockwork/target
+boss clockwork: miniHP=60,60,90,120,150,180,210,330,60,60
+boss clockwork: first=60 about=Fires nonstop and scorches the marked spot with a beam.
+bossEntity clockwork: maxHP=872 stop=87.7800 retreat=0.0000 speed=283.8000 shield=false
+boss prism_golem: mini=false name=PRISM GOLEM hp=1000 speed=283.8000 dmg=55 h=290.4000 summons=- ethereal=false inflicts=slow/3.0000 tele=prism_golem/prism
+boss prism_golem: miniHP=60,60,90,120,150,180,210,330,60,60
+boss prism_golem: first=90 about=Charges a crystal pulse that hits a huge area and slows.
+bossEntity prism_golem: maxHP=1090 stop=101.6400 retreat=0.0000 speed=283.8000 shield=false
+boss slime_queen: mini=false name=SLIME QUEEN hp=1200 speed=0.0000 dmg=30 h=264.0000 summons=mitex3/2.5000 ethereal=false inflicts=- tele=slime_queen/slime_queen
+boss slime_queen: miniHP=60,60,90,120,150,180,210,330,60,60
+boss slime_queen: first=80 about=Sits in place and keeps budding new mites.
+bossEntity slime_queen: maxHP=1308 stop=92.4000 retreat=0.0000 speed=0.0000 shield=false
+boss beetle_lord: mini=false name=BEETLE LORD hp=140 speed=244.2000 dmg=25 h=290.4000 summons=- ethereal=false inflicts=- tele=beetle_lord/beetle_lord
+boss beetle_lord: miniHP=60,60,90,120,150,180,210,330,60,60
+boss beetle_lord: first=20 about=Calls in a swarm at 75%, 50% and 25% health.
+bossEntity beetle_lord: maxHP=153 stop=101.6400 retreat=0.0000 speed=244.2000 shield=false
+boss magma_golem: mini=false name=MAGMA GOLEM hp=600 speed=283.8000 dmg=60 h=264.0000 summons=- ethereal=false inflicts=burn/5.0000 tele=magma_golem/ember
+boss magma_golem: miniHP=60,60,90,120,150,180,210,330,60,60
+boss magma_golem: first=50 about=Heats up and bursts in a ring of fire that sets you burning.
+bossEntity magma_golem: maxHP=654 stop=92.4000 retreat=0.0000 speed=283.8000 shield=false
+boss toadstool: mini=false name=TOADSTOOL hp=500 speed=297.0000 dmg=40 h=237.6000 summons=- ethereal=false inflicts=poison/8.0000 tele=toadstool/toadstool
+boss toadstool: miniHP=60,60,90,120,150,180,210,330,60,60
+boss toadstool: first=40 about=Puffs out a wave of poison spores every three seconds.
+bossEntity toadstool: maxHP=545 stop=83.1600 retreat=0.0000 speed=297.0000 shield=false
+boss mirage: mini=false name=MIRAGE hp=300 speed=290.4000 dmg=45 h=211.2000 summons=- ethereal=true inflicts=- tele=mirage/mirage
+boss mirage: miniHP=60,60,90,120,150,180,210,330,60,60
+boss mirage: first=70 about=Fades out every few seconds: untouchable and faster while faded.
+bossEntity mirage: maxHP=327 stop=73.9200 retreat=0.0000 speed=290.4000 shield=false
+boss storm_titan: mini=false name=STORM TITAN hp=400 speed=277.2000 dmg=45 h=303.6000 summons=- ethereal=false inflicts=slow/3.0000 tele=storm_titan/storm
+boss storm_titan: miniHP=60,60,90,120,150,180,210,330,60,60
+boss storm_titan: first=30 about=Throws bolts from afar; up close it slams the ground and stuns.
+bossEntity storm_titan: maxHP=436 stop=106.2600 retreat=0.0000 speed=277.2000 shield=false
+boss bramble_knight: mini=true name=BRAMBLE KNIGHT hp=60 speed=198.0000 dmg=22 h=198.0000 summons=- ethereal=false inflicts=- tele=arrow/ring
+boss bramble_knight: miniHP=60,60,90,120,150,180,210,330,60,60
+boss bramble_knight: first=5 about=Mini-boss. Dashes along the arrow with a thorny blade and swings around itself up close.
+bossEntity bramble_knight: maxHP=103 stop=69.3000 retreat=0.0000 speed=198.0000 shield=false
+boss den_mother: mini=true name=DEN MOTHER hp=34 speed=79.2000 dmg=18 h=198.0000 summons=pupx2/5.0000 ethereal=false inflicts=- tele=arrow/ring
+boss den_mother: miniHP=32,32,34,35,36,38,39,45,32,32
+boss den_mother: first=15 about=Mini-boss. Slow and stout; keeps letting pups loose and sends a whole litter when wounded.
+bossEntity den_mother: maxHP=39 stop=69.3000 retreat=0.0000 speed=79.2000 shield=false
+boss shield_warden: mini=true name=SHIELD WARDEN hp=80 speed=125.4000 dmg=22 h=204.6000 summons=shield_crabx2/9.0000 ethereal=false inflicts=- tele=arrow/storm
+boss shield_warden: miniHP=41,41,43,45,47,49,50,58,41,41
+boss shield_warden: first=25 about=Mini-boss. Hides behind a tower shield and calls for help; the shield is down while it shouts.
+bossEntity shield_warden: maxHP=49 stop=71.6100 retreat=0.0000 speed=125.4000 shield=true
+boss marsh_sage: mini=true name=MARSH SAGE hp=60 speed=165.0000 dmg=16 h=198.0000 summons=- ethereal=false inflicts=- tele=target/target
+boss marsh_sage: miniHP=28,28,29,30,31,32,34,38,28,28
+boss marsh_sage: first=35 about=Mini-boss. Keeps away, sends homing wisps, poisons the marked spot and vanishes when you get close.
+bossEntity marsh_sage: maxHP=31 stop=190.0000 retreat=130.0000 speed=165.0000 shield=false
+bestiary=slime,quickling,boulder,mite,bomb_beetle,shellback,spore,howler,hopper,pup,jelly,shield_crab,bog_toad,mole,emberling,mender,lobber,icicle,wisp,prism,boss_bramble_knight,boss_den_mother,boss_shield_warden,boss_marsh_sage,boss_ram_golem,boss_beetle_lord,boss_storm_titan,boss_toadstool,boss_magma_golem,boss_clockwork,boss_mirage,boss_slime_queen,boss_prism_golem,boss_thorn_beast
+weapons=sling,seed_spreader,longbow,triple_bow,crossbow,pot_thrower,ember_staff,frost_wand,moon_orb,thorn_bow,sun_lance,spark_wand,boomerang,sword
+armoryOrder=sling,seed_spreader,thorn_bow,longbow,triple_bow,sword,boomerang,ember_staff,sun_lance,crossbow,pot_thrower,moon_orb,spark_wand,frost_wand
+weapon sling: dmg=1 interval=0.2200 mag=12 reload=2.2500 speed=950.4000 range=1056.0000 pellets=1 spread=2.0000 pierce=0 aoe=0.0000 color=0.9500,0.9500,0.9500,1.0000
+weapon sling: chain=0 burst=1 price=0 rpm=272 name=Sling status=- frozen=0.0000 sound=shot_light icon=sling
+weapon sling: look=-
+weapon seed_spreader: dmg=1 interval=0.6000 mag=6 reload=3.0000 speed=792.0000 range=528.0000 pellets=5 spread=15.0000 pierce=1 aoe=0.0000 color=1.0000,0.8500,0.5000,1.0000
+weapon seed_spreader: chain=0 burst=1 price=22500 rpm=100 name=Seed Spreader status=- frozen=0.0000 sound=shot_heavy icon=seed_spreader
+weapon seed_spreader: look=-
+weapon longbow: dmg=3 interval=0.4000 mag=20 reload=4.5000 speed=1584.0000 range=1848.0000 pellets=1 spread=0.0000 pierce=0 aoe=0.0000 color=1.0000,0.9500,0.7000,1.0000
+weapon longbow: chain=0 burst=1 price=6250 rpm=150 name=Longbow status=- frozen=0.0000 sound=shot_light icon=longbow
+weapon longbow: look=ordnance/bolt/nil/48.0000/false/explosion.play/true
+weapon triple_bow: dmg=2 interval=0.1400 mag=24 reload=3.3000 speed=1267.2000 range=1320.0000 pellets=1 spread=3.0000 pierce=0 aoe=0.0000 color=0.9500,1.0000,0.8000,1.0000
+weapon triple_bow: chain=0 burst=3 price=10000 rpm=428 name=Triple Bow status=- frozen=0.0000 sound=shot_light icon=triple_bow
+weapon triple_bow: look=-
+weapon crossbow: dmg=5 interval=0.7000 mag=6 reload=3.3000 speed=1425.6000 range=1584.0000 pellets=1 spread=1.0000 pierce=2 aoe=0.0000 color=0.7500,0.6000,0.4000,1.0000
+weapon crossbow: chain=0 burst=1 price=13500 rpm=85 name=Crossbow status=- frozen=0.0000 sound=shot_launcher icon=crossbow
+weapon crossbow: look=ordnance/bolt/nil/56.0000/false/explosion.play/true
+weapon pot_thrower: dmg=6 interval=0.8000 mag=5 reload=3.9000 speed=712.8000 range=792.0000 pellets=1 spread=4.0000 pierce=0 aoe=178.2000 color=0.6000,0.8000,0.4000,1.0000
+weapon pot_thrower: chain=0 burst=1 price=33750 rpm=75 name=Pot Thrower status=- frozen=0.0000 sound=shot_launcher icon=pot_thrower
+weapon pot_thrower: look=ordnance/grenade/nil/36.0000/false/explosion.play/true
+weapon ember_staff: dmg=1 interval=0.0700 mag=100 reload=4.5000 speed=475.2000 range=396.0000 pellets=1 spread=20.0000 pierce=0 aoe=0.0000 color=1.0000,0.5000,0.1000,1.0000
+weapon ember_staff: chain=0 burst=1 price=18750 rpm=857 name=Ember Staff status=burn/0.3500/3.0000 frozen=0.0000 sound=shot_flame icon=ember_staff
+weapon ember_staff: look=flame/play//70.0000/true/explosion.play/false
+weapon frost_wand: dmg=4 interval=0.6000 mag=8 reload=4.2000 speed=792.0000 range=1254.0000 pellets=1 spread=2.0000 pierce=2 aoe=0.0000 color=0.5500,0.8500,1.0000,1.0000
+weapon frost_wand: chain=0 burst=1 price=21000 rpm=100 name=Frost Wand status=slow/1.0000/2.5000 frozen=0.2000 sound=shot_energy icon=frost_wand
+weapon frost_wand: look=ice_shard/fly/impact/62.0000/false/explosion.play/true
+weapon moon_orb: dmg=4 interval=0.3000 mag=18 reload=3.9000 speed=1108.8000 range=1320.0000 pellets=1 spread=3.0000 pierce=0 aoe=0.0000 color=0.5000,1.0000,0.9000,1.0000
+weapon moon_orb: chain=0 burst=1 price=24000 rpm=200 name=Moon Orb status=- frozen=0.0000 sound=shot_energy icon=moon_orb
+weapon moon_orb: look=plasma_orb/fly/impact/62.0000/false/explosion.play/true
+weapon thorn_bow: dmg=1 interval=0.1400 mag=30 reload=3.7500 speed=1108.8000 range=924.0000 pellets=1 spread=5.0000 pierce=0 aoe=0.0000 color=0.5500,0.9500,0.3500,1.0000
+weapon thorn_bow: chain=0 burst=1 price=15000 rpm=428 name=Thorn Bow status=poison/0.3000/4.0000 frozen=0.0000 sound=shot_light icon=thorn_bow
+weapon thorn_bow: look=acid/fly/splash/34.0000/false/explosion.play/true
+weapon sun_lance: dmg=8 interval=0.9000 mag=4 reload=5.2500 speed=2376.0000 range=2640.0000 pellets=1 spread=0.0000 pierce=0 aoe=178.2000 color=1.0000,0.9000,0.5000,1.0000
+weapon sun_lance: chain=0 burst=1 price=37500 rpm=66 name=Sun Lance status=- frozen=0.0000 sound=shot_energy icon=sun_lance
+weapon sun_lance: look=rail_slug/fly/impact/130.0000/false/rail_slug.impact/true
+weapon spark_wand: dmg=3 interval=0.3500 mag=20 reload=3.7500 speed=950.4000 range=1122.0000 pellets=1 spread=4.0000 pierce=0 aoe=0.0000 color=0.6000,0.9000,1.0000,1.0000
+weapon spark_wand: chain=2 burst=1 price=28500 rpm=171 name=Spark Wand status=stun/0.2500/0.8000 frozen=0.0000 sound=shot_energy icon=spark_wand
+weapon spark_wand: look=tesla_bolt/fly/impact/68.0000/false/explosion.play/true
+weapon boomerang: dmg=3 interval=0.5000 mag=6 reload=2.0000 speed=871.2000 range=924.0000 pellets=1 spread=2.0000 pierce=1 aoe=0.0000 color=0.8500,0.6500,0.3500,1.0000
+weapon boomerang: chain=0 burst=1 price=12000 rpm=120 name=Boomerang status=- frozen=0.0000 sound=shot_heavy icon=boomerang
+weapon boomerang: look=ordnance/grenade/nil/40.0000/false/explosion.play/true
+weapon sword: dmg=3 interval=0.4200 mag=1 reload=0.5000 speed=0.0000 range=118.8000 pellets=1 spread=0.0000 pierce=0 aoe=0.0000 color=0.9000,0.9500,1.0000,1.0000
+weapon sword: chain=0 burst=1 price=9000 rpm=142 name=Sword status=- frozen=0.0000 sound=shot_heavy icon=sword
+weapon sword: look=-
+biome meadow: obstacles=hedge/3.0000/0.4000,oak/2.0000/0.6000,windmill/1.0000/0.4500 props=bush/3.0000/0.2000,stone/2.0000/0.1600,flowers/3.0000/0.3000,crate/1.0000/0.1200
+biome marsh: obstacles=willow/3.0000/0.5000,mossy_rock/3.0000/0.4000,stump/2.0000/0.3000 props=lilypad/4.0000/0.1500,reeds/3.0000/0.4500,firefly_jar/2.0000/0.2000,glowworm/2.0000/0.1200
+biome quarry: obstacles=geode/3.0000/0.4000,forge/2.0000/0.5000,ore_cart/2.0000/0.4000 props=lantern/3.0000/0.2000,pinwheel/2.0000/0.1500,ember_pile/2.0000/0.3000,crate/1.0000/0.1200
+biome courtyard: obstacles=statue/2.0000/0.4500,fountain/1.0000/0.5000,hay_bale/3.0000/0.3000 props=banner/3.0000/0.3000,campfire/2.0000/0.3000,crate/1.0000/0.1200
+biomeByWave=meadow,meadow,meadow,meadow,marsh,marsh,marsh,quarry,quarry,quarry,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard
+biomeDaily=courtyard,meadow,marsh,quarry
+classes=knight,tinker,herbalist
+class knight: skin=knight ring=1.0000,0.5500,0.1000,1.0000 name=KNIGHT
+class tinker: skin=tinker ring=0.2000,0.7500,1.0000,1.0000 name=TINKER
+class herbalist: skin=herbalist ring=0.3500,0.9000,0.3000,1.0000 name=HERBALIST
+skill medkit: cost=50 max=10 class=- cd=90.0000 name=Healing Herb desc=Restore HP instantly
+skill grenade: cost=75 max=10 class=- cd=15.0000 name=Bomb desc=AOE explosion damage
+skill emp: cost=100 max=5 class=- cd=45.0000 name=Thunderclap desc=Stun nearby enemies
+skill freeze: cost=120 max=5 class=- cd=30.0000 name=Frost Nova desc=Freeze zone around you
+skill turret: cost=150 max=5 class=- cd=60.0000 name=Sentry Totem desc=Deploy auto turret
+skill airstrike: cost=250 max=3 class=- cd=120.0000 name=Meteor desc=Massive AOE damage
+skill cluster_grenade: cost=140 max=5 class=- cd=20.0000 name=Cluster Bomb desc=Bombs that scatter into more bombs
+skill stimulation_vial: cost=90 max=5 class=- cd=30.0000 name=Haste Tonic desc=Brief burst of speed and fire rate
+skill battle_shout: cost=90 max=5 class=- cd=30.0000 name=Battle Cry desc=Rally yourself for ten seconds
+skill poison_cloud: cost=80 max=5 class=herbalist cd=20.0000 name=Spore Cloud desc=Poison area over time
+skill ground_slam: cost=90 max=5 class=knight cd=25.0000 name=Ground Slam desc=Knockback shockwave
+skill trap_mine: cost=60 max=10 class=tinker cd=15.0000 name=Snare Trap desc=Proximity trap
+skill barricade: cost=100 max=5 class=tinker cd=30.0000 name=Barricade desc=Blocks the enemies' path

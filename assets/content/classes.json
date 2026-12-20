@@ -1,0 +1,439 @@
+{
+ "_comment": "Классы демо-игры (выбор после первого босса): рыцарь — удар оземь, мастер — ловушка, стена и тотем, травница — облако спор. id хранится в сохранении (selectedClass, classKills, specChoices «<класс>_30», «<класс>_100_<ветка>») — у вышедшей игры не переименовывать. title/card/name/description/skillNote/perks — ключи переводов. ring — цвет класса. Кадры героя — characters/<skin, по умолчанию id>. passive — бонусы класса: maxHp, armor, damage, magazine (прибавки), speedMult, pickupMult, minionDurationMult, statusDurationMult (множители), regen (HP/с). Особые правила: startSkill — навык при выборе класса, barricadeMult — прочность стены, buffDurationMult — длительность баффов сундука, stimSeconds — тоник (по умолчанию 8 с). perks — мастерство класса (уровень → эффект). specs — развилки 30-й и 100-й волны: stats — поля ItemStats, skill — изменения классового навыка (SkillMod), parent — из какой ветки 30-й растёт 100-я. Числа — как у первой игры на движке.",
+ "classes": [
+  {
+   "id": "knight",
+   "title": "KNIGHT",
+   "ring": [
+    1.0,
+    0.55,
+    0.1
+   ],
+   "card": [
+    "+50 Max HP, +10 armor",
+    "+10% damage, +10% ammo"
+   ],
+   "passive": {
+    "maxHp": 50,
+    "armor": 10,
+    "damage": 0.1,
+    "magazine": 0.1
+   },
+   "perks": [
+    {
+     "level": 3,
+     "title": "Steady Hand",
+     "details": "+10% crit chance",
+     "effect": {
+      "critChance": 0.1
+     }
+    },
+    {
+     "level": 6,
+     "title": "Last Stand",
+     "details": "+30% damage below 30% health",
+     "effect": {
+      "lastStand": true
+     }
+    },
+    {
+     "level": 9,
+     "title": "Veteran",
+     "details": "Shots pierce one more enemy",
+     "effect": {
+      "extraPierce": 1
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "charger",
+     "tier": 30,
+     "name": "Charger",
+     "description": "Faster swings, faster reload.",
+     "stats": {
+      "fireRate": 0.15,
+      "magazineSize": 0.2,
+      "reloadSpeed": 0.3
+     },
+     "skillNote": "Slam reloads and gives 4 s of frenzy.",
+     "skill": {
+      "slamReload": true,
+      "slamFrenzy": 4
+     }
+    },
+    {
+     "id": "duelist",
+     "tier": 30,
+     "name": "Duelist",
+     "description": "Every strike counts.",
+     "stats": {
+      "damage": 0.05,
+      "critChance": 0.1,
+      "critDamage": 0.45
+     },
+     "skillNote": "Slammed enemies take +40% damage for 5 s.",
+     "skill": {
+      "slamExpose": 0.4
+     }
+    },
+    {
+     "id": "bulwark",
+     "tier": 100,
+     "parent": "charger",
+     "name": "Bulwark",
+     "description": "Walks through the crowd.",
+     "stats": {
+      "armor": 20,
+      "maxHp": 50
+     },
+     "skillNote": "After a slam you take half damage for 4 s.",
+     "skill": {
+      "slamGuard": 4
+     }
+    },
+    {
+     "id": "trailblazer",
+     "tier": 100,
+     "parent": "charger",
+     "name": "Trailblazer",
+     "description": "First into the fray.",
+     "stats": {
+      "fireRate": 0.15,
+      "armor": 15,
+      "speed": 25
+     },
+     "skillNote": "Slam strikes twice.",
+     "skill": {
+      "slamAftershock": true
+     }
+    },
+    {
+     "id": "breaker",
+     "tier": 100,
+     "parent": "duelist",
+     "name": "Breaker",
+     "description": "More damage, skills ready sooner.",
+     "stats": {
+      "damage": 0.25,
+      "cooldownReduction": 0.3
+     },
+     "skillNote": "Slam: radius +30%, triple damage.",
+     "skill": {
+      "slamRadius": 0.3,
+      "slamDamage": 2
+     }
+    },
+    {
+     "id": "finisher",
+     "tier": 100,
+     "parent": "duelist",
+     "name": "Finisher",
+     "description": "No one gets back up.",
+     "stats": {
+      "critChance": 0.05,
+      "reloadSpeed": 0.3,
+      "armor": 15,
+      "maxHp": 25
+     },
+     "skillNote": "Slam finishes enemies below 25% health.",
+     "skill": {
+      "slamExecute": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "id": "tinker",
+   "title": "TINKER",
+   "ring": [
+    0.2,
+    0.75,
+    1.0
+   ],
+   "card": [
+    "Totems last 50% longer",
+    "+50% pickup range",
+    "+10 armor, +10% speed"
+   ],
+   "passive": {
+    "minionDurationMult": 1.5,
+    "pickupMult": 1.5,
+    "armor": 10,
+    "speedMult": 1.1
+   },
+   "startSkill": "turret",
+   "barricadeMult": 1.2,
+   "perks": [
+    {
+     "level": 3,
+     "title": "Overclock",
+     "details": "+15% attack speed",
+     "effect": {
+      "fireRateMult": 1.15
+     }
+    },
+    {
+     "level": 6,
+     "title": "Magnet Pockets",
+     "details": "+50% pickup range",
+     "effect": {
+      "pickupMult": 1.5
+     }
+    },
+    {
+     "level": 9,
+     "title": "Reinforced",
+     "details": "+20 armor",
+     "effect": {
+      "armor": 20
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "mechanic",
+     "tier": 30,
+     "name": "Mechanic",
+     "description": "Totems and traps do the work.",
+     "stats": {
+      "armor": 10,
+      "cooldownReduction": 0.25,
+      "minionDamage": 0.6
+     },
+     "skillNote": "Traps re-arm once. The wall repairs itself.",
+     "skill": {
+      "mineRearm": 1,
+      "wallRepair": 0.02
+     }
+    },
+    {
+     "id": "artificer",
+     "tier": 30,
+     "name": "Artificer",
+     "description": "A tuned weapon beats any gadget.",
+     "stats": {
+      "damage": 0.12,
+      "magazineSize": 0.3,
+      "reloadSpeed": 0.2
+     },
+     "skillNote": "Traps +50% damage. The wall has spikes.",
+     "skill": {
+      "mineDamage": 0.5,
+      "wallSpikes": true
+     }
+    },
+    {
+     "id": "fortifier",
+     "tier": 100,
+     "parent": "mechanic",
+     "name": "Fortifier",
+     "description": "Armor plates everywhere.",
+     "stats": {
+      "armor": 30,
+      "maxHp": 35
+     },
+     "skillNote": "Wall: double durability, heals you nearby.",
+     "skill": {
+      "wallDurability": 1,
+      "wallHeal": true
+     }
+    },
+    {
+     "id": "trapper",
+     "tier": 100,
+     "parent": "mechanic",
+     "name": "Trapper",
+     "description": "The ground itself bites.",
+     "stats": {
+      "armor": 15,
+      "dodge": 0.03,
+      "cooldownReduction": 0.3,
+      "minionDamage": 0.8
+     },
+     "skillNote": "Traps freeze and re-arm once more.",
+     "skill": {
+      "mineRearm": 1,
+      "mineFreeze": 2
+     }
+    },
+    {
+     "id": "overclocker",
+     "tier": 100,
+     "parent": "artificer",
+     "name": "Overclocker",
+     "description": "Everything runs hotter.",
+     "stats": {
+      "fireRate": 0.25,
+      "cooldownReduction": 0.15,
+      "minionDamage": 0.6
+     },
+     "skillNote": "Each trap blast sets off three more.",
+     "skill": {
+      "mineCluster": 3
+     }
+    },
+    {
+     "id": "bastion",
+     "tier": 100,
+     "parent": "artificer",
+     "name": "Bastion",
+     "description": "A wall with a crossbow in it.",
+     "stats": {
+      "damage": 0.15,
+      "armor": 15,
+      "maxHp": 25
+     },
+     "skillNote": "The wall shoots at enemies.",
+     "skill": {
+      "wallTurret": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "herbalist",
+   "title": "HERBALIST",
+   "ring": [
+    0.35,
+    0.9,
+    0.3
+   ],
+   "card": [
+    "+50% status effect duration",
+    "+20 Max HP",
+    "Regens 1 HP/5s"
+   ],
+   "passive": {
+    "maxHp": 20,
+    "statusDurationMult": 1.5,
+    "regen": 0.2
+   },
+   "buffDurationMult": 1.5,
+   "stimSeconds": 12,
+   "perks": [
+    {
+     "level": 3,
+     "title": "Bitter Brew",
+     "details": "+25% status effect duration",
+     "effect": {
+      "statusDurationMult": 1.25
+     }
+    },
+    {
+     "level": 6,
+     "title": "Fast Healing",
+     "details": "Double health regeneration",
+     "effect": {
+      "regenMult": 2
+     }
+    },
+    {
+     "level": 9,
+     "title": "Deep Roots",
+     "details": "+20% max health",
+     "effect": {
+      "maxHpMult": 1.2
+     }
+    }
+   ],
+   "specs": [
+    {
+     "id": "venomist",
+     "tier": 30,
+     "name": "Venomist",
+     "description": "Poison that lingers.",
+     "stats": {
+      "damage": 0.12,
+      "critChance": 0.05,
+      "statusEffectDuration": 0.6
+     },
+     "skillNote": "The cloud slows enemies.",
+     "skill": {
+      "cloudSlow": true
+     }
+    },
+    {
+     "id": "wildheart",
+     "tier": 30,
+     "name": "Wildheart",
+     "description": "Tried every herb on themself.",
+     "stats": {
+      "maxHp": 30,
+      "dodge": 0.04,
+      "speed": 15
+     },
+     "skillNote": "Your cloud heals you 2% health per second.",
+     "skill": {
+      "cloudHeal": 0.02
+     }
+    },
+    {
+     "id": "sporebearer",
+     "tier": 100,
+     "parent": "venomist",
+     "name": "Sporebearer",
+     "description": "Brings the spores along.",
+     "stats": {
+      "damage": 0.2,
+      "cooldownReduction": 0.3,
+      "statusEffectDuration": 0.5
+     },
+     "skillNote": "The cloud follows you.",
+     "skill": {
+      "cloudFollow": true
+     }
+    },
+    {
+     "id": "distiller",
+     "tier": 100,
+     "parent": "venomist",
+     "name": "Distiller",
+     "description": "Acid in every vial.",
+     "stats": {
+      "damage": 0.15,
+      "critChance": 0.1,
+      "cooldownReduction": 0.15,
+      "statusEffectDuration": 0.6
+     },
+     "skillNote": "Enemies in the cloud take +30% damage.",
+     "skill": {
+      "cloudExpose": 0.3
+     }
+    },
+    {
+     "id": "quickstep",
+     "tier": 100,
+     "parent": "wildheart",
+     "name": "Quickstep",
+     "description": "Never stops moving.",
+     "stats": {
+      "fireRate": 0.2,
+      "dodge": 0.08,
+      "speed": 15,
+      "dashCooldown": -0.2
+     },
+     "skillNote": "In your cloud you are in a frenzy.",
+     "skill": {
+      "cloudFrenzy": true
+     }
+    },
+    {
+     "id": "barkskin",
+     "tier": 100,
+     "parent": "wildheart",
+     "name": "Barkskin",
+     "description": "The spores are part of them now.",
+     "stats": {
+      "armor": 15,
+      "maxHp": 50
+     },
+     "skillNote": "In your cloud you take half damage.",
+     "skill": {
+      "cloudGuard": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Night — демо-скин: та же игра в холодной ночной гамме",
+  "fonts": {
+    "regular": "Ark-Pixel-10px-Prop-latin-Regular",
+    "bold": "Ark-Pixel-10px-Prop-latin-Regular",
+    "files": ["fonts/ark-pixel-10px-proportional-latin.ttf"]
+  },
+  "palette": {
+    "ink": "#E4F1FF",
+    "shadow": "#06101F",
+    "accent": "#7FE3FF",
+    "colors": {
+      "dialog.gold": "#7FE3FF",
+      "hud.gold": "#9FEFFF",
+      "dialog.green": "#7CFFC4"
+    }
+  },
+  "loading": { "cover": "cover", "background": "#06101F", "minDuration": 1.6, "showTips": true }
+}

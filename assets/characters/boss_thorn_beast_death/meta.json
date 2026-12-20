@@ -1,0 +1,15 @@
+{
+  "canvas": [
+    504,
+    469
+  ],
+  "anchor": [
+    0.5034722222222222,
+    0.0024875621890547263
+  ],
+  "character_height_px": 400,
+  "animations": {
+    "death": 8
+  },
+  "source": "placeholder"
+}

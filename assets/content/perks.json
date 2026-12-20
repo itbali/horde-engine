@@ -1,0 +1,16 @@
+{
+  "perks": [
+    {"id": "heavyBlows", "icon": "perk_heavy_blows", "title": "Heavy Blows", "details": "+20% damage", "maxStacks": 3, "effect": {"damageMult": 1.2}},
+    {"id": "flurry", "icon": "perk_flurry", "title": "Flurry", "details": "+15% attack speed", "maxStacks": 3, "effect": {"fireRateMult": 1.15}},
+    {"id": "vitality", "icon": "perk_vitality", "title": "Vitality", "details": "+25% max health", "maxStacks": 3, "effect": {"maxHpMult": 1.25}},
+    {"id": "piercing", "icon": "perk_piercing", "title": "Piercing Shots", "details": "Shots pierce one more enemy", "maxStacks": 3, "effect": {"extraPierce": 1}},
+    {"id": "chain", "icon": "perk_chain", "title": "Chain Spark", "details": "Hits jump to one more enemy", "maxStacks": 3, "effect": {"extraChain": 1}},
+    {"id": "keenEye", "icon": "perk_keen_eye", "title": "Keen Eye", "details": "+10% crit chance", "maxStacks": 3, "effect": {"critChance": 0.1}},
+    {"id": "brutalStrikes", "icon": "perk_brutal_strikes", "title": "Brutal Strikes", "details": "+40% crit damage", "maxStacks": 3, "effect": {"critDamage": 0.4}},
+    {"id": "secondWind", "icon": "perk_second_wind", "title": "Second Wind", "details": "Heal 1 HP for every 5 kills", "maxStacks": 1, "effect": {"bloodlust": true}},
+    {"id": "goldFever", "icon": "perk_gold_fever", "title": "Gold Fever", "details": "+25% coins", "maxStacks": 3, "effect": {"coinMult": 1.25}},
+    {"id": "quickDash", "icon": "perk_quick_dash", "title": "Quick Dash", "details": "Dash recharges 30% faster", "maxStacks": 3, "effect": {"dashCooldownMult": 0.7}},
+    {"id": "dashTrap", "icon": "perk_dash_trap", "title": "Dash Trap", "details": "Dash leaves a trap behind", "maxStacks": 1, "effect": {"dashMine": true}},
+    {"id": "thickSkin", "icon": "perk_thick_skin", "title": "Thick Skin", "details": "+15 armor", "maxStacks": 3, "effect": {"armor": 15}}
+  ]
+}

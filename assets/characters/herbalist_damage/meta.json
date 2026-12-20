@@ -1,0 +1,16 @@
+{
+  "canvas": [
+    274,
+    334
+  ],
+  "anchor": [
+    0.5,
+    0.011976047904191617
+  ],
+  "character_height_px": 300,
+  "animations": {
+    "run": 8,
+    "idle": 6
+  },
+  "source": "placeholder"
+}

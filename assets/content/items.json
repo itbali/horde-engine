@@ -1,0 +1,42 @@
+{
+  "_comment": "Вещи демо-игры: 14 вне сетов (все пять слотов, все редкости от common до legendary) и четыре сета по четыре вещи (три — классам, один — всем). id вещи и сета хранятся в сохранении — у вышедшей игры не менять. Статы — поля ItemStats; описания бонусов сета — ключи перевода.",
+  "offClassMultiplier": 0.5,
+  "sets": [
+    {"id": "knight_set", "name": "Knight Set", "shortName": "Knight", "targetClass": "knight", "bonuses": [{"pieces": 2, "description": "+8% Crit Chance", "stats": {"critChance": 0.08}}, {"pieces": 3, "description": "+25% Crit Damage", "stats": {"critDamage": 0.25}}]},
+    {"id": "tinker_set", "name": "Tinker Set", "shortName": "Tinker", "targetClass": "tinker", "bonuses": [{"pieces": 2, "description": "-25% Dash Cooldown", "stats": {"dashCooldown": -0.25}}, {"pieces": 3, "description": "+15 Speed", "stats": {"speed": 15}}]},
+    {"id": "herbalist_set", "name": "Herbalist Set", "shortName": "Herbalist", "targetClass": "herbalist", "bonuses": [{"pieces": 2, "description": "+25% Status Duration", "stats": {"statusEffectDuration": 0.25}}, {"pieces": 3, "description": "+20 Max HP", "stats": {"maxHp": 20}}]},
+    {"id": "wanderer_set", "name": "Wanderer Set", "shortName": "Wanderer", "targetClass": null, "bonuses": [{"pieces": 2, "description": "+30 Pickup Range", "stats": {"pickupRange": 0.3}}, {"pieces": 3, "description": "+5 Speed", "stats": {"speed": 5}}]}
+  ],
+  "items": [
+    {"id": "helmet_leather_cap", "name": "Leather Cap", "description": "Soft, warm and better than nothing.", "type": "helmet", "rarity": "common", "value": 25, "stats": {"armor": 5, "maxHp": 8}},
+    {"id": "armor_padded_vest", "name": "Padded Vest", "description": "Quilted layers against claws and stings.", "type": "armor", "rarity": "common", "value": 35, "stats": {"armor": 15, "maxHp": 13}},
+    {"id": "gloves_work_gloves", "name": "Work Gloves", "description": "Good grip for any tool.", "type": "gloves", "rarity": "common", "value": 20, "stats": {"damage": 0.05, "reloadSpeed": 0.07}},
+    {"id": "boots_soft_boots", "name": "Soft Boots", "description": "Quiet steps on the garden path.", "type": "boots", "rarity": "common", "value": 25, "stats": {"armor": 3, "speed": 12}},
+    {"id": "mod_fletching", "name": "Fletching", "description": "Straighter flight, harder hits.", "type": "weaponMod", "rarity": "common", "value": 20, "stats": {"damage": 0.1}},
+    {"id": "helmet_feathered_hat", "name": "Feathered Hat", "description": "Light as a breeze.", "type": "helmet", "rarity": "magic", "value": 55, "stats": {"dodge": 0.05, "pickupRange": 0.26}},
+    {"id": "boots_swift_boots", "name": "Swift Boots", "description": "Made for jumping puddles.", "type": "boots", "rarity": "magic", "value": 35, "stats": {"speed": 16, "dashCooldown": -0.2}},
+    {"id": "mod_whetstone", "name": "Whetstone", "description": "A keen edge works faster.", "type": "weaponMod", "rarity": "magic", "value": 45, "stats": {"fireRate": 0.14}},
+    {"id": "armor_chainmail", "name": "Chainmail", "description": "Rings of steel, oiled and quiet.", "type": "armor", "rarity": "rare", "value": 110, "stats": {"armor": 21, "maxHp": 27}},
+    {"id": "gloves_archer_bracers", "name": "Archer Bracers", "description": "Steady wrists, sure shots.", "type": "gloves", "rarity": "rare", "value": 95, "stats": {"critChance": 0.1, "reloadSpeed": 0.19}},
+    {"id": "mod_long_string", "name": "Long String", "description": "More shots before the pause.", "type": "weaponMod", "rarity": "rare", "value": 70, "stats": {"magazineSize": 0.59}},
+    {"id": "helmet_owl_helm", "name": "Owl Helm", "description": "Sees in the dark, misses nothing.", "type": "helmet", "rarity": "legendary", "value": 160, "stats": {"critChance": 0.23, "pickupRange": 0.29}},
+    {"id": "armor_dragonscale", "name": "Dragonscale", "description": "Shed by something very large.", "type": "armor", "rarity": "legendary", "value": 155, "stats": {"damage": 0.13, "armor": 38}},
+    {"id": "mod_sunstone", "name": "Sunstone", "description": "Glows warm before a perfect strike.", "type": "weaponMod", "rarity": "legendary", "value": 165, "stats": {"critChance": 0.15, "critDamage": 0.42}},
+    {"id": "helmet_knight", "name": "Great Helm", "description": "Visor down, charge forward.", "type": "helmet", "rarity": "set", "value": 160, "stats": {"critChance": 0.07, "maxHp": 16}, "set": "knight_set"},
+    {"id": "armor_knight", "name": "Plate Cuirass", "description": "Every dent is a story.", "type": "armor", "rarity": "set", "value": 170, "stats": {"critDamage": 0.2, "armor": 32}, "set": "knight_set"},
+    {"id": "gloves_knight", "name": "Gauntlets", "description": "Steel on every knuckle.", "type": "gloves", "rarity": "set", "value": 160, "stats": {"damage": 0.08, "critChance": 0.05}, "set": "knight_set"},
+    {"id": "boots_knight", "name": "Steel Greaves", "description": "Never step back.", "type": "boots", "rarity": "set", "value": 150, "stats": {"critDamage": 0.13, "speed": 19}, "set": "knight_set"},
+    {"id": "helmet_tinker", "name": "Lamp Cap", "description": "Lights the way through the tunnels.", "type": "helmet", "rarity": "set", "value": 155, "stats": {"armor": 9, "dodge": 0.05}, "set": "tinker_set"},
+    {"id": "armor_tinker", "name": "Tool Apron", "description": "A pocket for every gadget.", "type": "armor", "rarity": "set", "value": 175, "stats": {"armor": 30, "maxHp": 12}, "set": "tinker_set"},
+    {"id": "gloves_tinker", "name": "Fuse Gloves", "description": "Steady hands, short fuses.", "type": "gloves", "rarity": "set", "value": 155, "stats": {"reloadSpeed": 0.28, "cooldownReduction": 0.08}, "set": "tinker_set"},
+    {"id": "boots_tinker", "name": "Spring Boots", "description": "Set the trap, then run.", "type": "boots", "rarity": "set", "value": 155, "stats": {"speed": 22, "dashCooldown": -0.2}, "set": "tinker_set"},
+    {"id": "helmet_herbalist", "name": "Leaf Hood", "description": "Smells of mint and smoke.", "type": "helmet", "rarity": "set", "value": 160, "stats": {"maxHp": 20, "statusEffectDuration": 0.17}, "set": "herbalist_set"},
+    {"id": "armor_herbalist", "name": "Moss Robe", "description": "Soft, green and surprisingly tough.", "type": "armor", "rarity": "set", "value": 190, "stats": {"armor": 10, "maxHp": 39}, "set": "herbalist_set"},
+    {"id": "gloves_herbalist", "name": "Root Gloves", "description": "Dig deep, pick carefully.", "type": "gloves", "rarity": "set", "value": 145, "stats": {"reloadSpeed": 0.16, "statusEffectDuration": 0.47}, "set": "herbalist_set"},
+    {"id": "boots_herbalist", "name": "Bog Boots", "description": "Walk through the marsh dry.", "type": "boots", "rarity": "set", "value": 150, "stats": {"speed": 21, "statusEffectDuration": 0.21}, "set": "herbalist_set"},
+    {"id": "helmet_wanderer", "name": "Wide Hat", "description": "Keeps the rain off and the loot in sight.", "type": "helmet", "rarity": "set", "value": 150, "stats": {"speed": 6, "pickupRange": 0.81}, "set": "wanderer_set"},
+    {"id": "armor_wanderer", "name": "Traveler's Cloak", "description": "Lots of pockets for shiny things.", "type": "armor", "rarity": "set", "value": 185, "stats": {"dodge": 0.14, "pickupRange": 0.54}, "set": "wanderer_set"},
+    {"id": "gloves_wanderer", "name": "Mittens", "description": "Warm enough for any road.", "type": "gloves", "rarity": "set", "value": 150, "stats": {"maxHp": 10, "pickupRange": 0.39}, "set": "wanderer_set"},
+    {"id": "boots_wanderer", "name": "Walking Shoes", "description": "Walk far, grab everything.", "type": "boots", "rarity": "set", "value": 155, "stats": {"speed": 23, "pickupRange": 0.17}, "set": "wanderer_set"}
+  ]
+}

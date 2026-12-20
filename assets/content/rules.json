@@ -1,0 +1,86 @@
+{
+  "waves": {
+    "enemies": {"base": 10, "perWave": 5},
+    "spawnInterval": {"base": 2.0, "perWave": -0.1, "min": 0.5},
+    "maxAlive": 120,
+    "breakSeconds": 3,
+    "bossIntroSeconds": 2,
+    "bossEvery": 10,
+    "miniBoss": {"offset": 5, "releaseAt": 0.3333333333333333},
+    "emerge": {"fromWave": 3, "share": 0.3, "minDistance": 190},
+    "rangedRamp": {"fromWave": 40, "perWave": 0.1, "max": 4}
+  },
+  "difficulty": {
+    "perWave": 0.01,
+    "lateStart": 30,
+    "lateQuadratic": 0.0003,
+    "lateDamageShare": 0.5,
+    "batchEvery": 60,
+    "elite": {"fromWave": 20, "perWave": 0.003, "maxChance": 0.15, "hp": 3, "damage": 1.4, "scale": 1.25, "coins": 3}
+  },
+  "coins": {
+    "boss": 500,
+    "miniBoss": 150,
+    "golden": {"base": 100, "perWave": 10},
+    "minion": 2,
+    "split": 4,
+    "maxMultiplier": 5,
+    "combo": {"every": 10, "step": 0.1, "max": 1},
+    "setComplete": 2000
+  },
+  "runGoals": {
+    "reward": {"base": 300, "perWave": 20},
+    "reachAhead": 4,
+    "kills": {"base": 120, "perWave": 6, "max": 300},
+    "elitesFromWave": 20,
+    "elites": [{"from": 0, "value": 3}, {"from": 50, "value": 5}],
+    "bossWithin": 6
+  },
+  "daily": {
+    "reward": {"base": 1000, "perWave": 50},
+    "startWave": {"min": 5, "max": 30},
+    "surviveWaves": 3,
+    "kill": {"seconds": 100, "share": 0.5, "roundTo": 5, "min": 15, "max": 90},
+    "elites": {"min": 5, "max": 7},
+    "bossWarmup": 12
+  },
+  "weekly": {
+    "perWeek": 4,
+    "tasks": [
+      {"kind": "killZombies", "goals": [1500, 3000, 5000], "rewards": [1500, 2500, 4000]},
+      {"kind": "killBosses", "goals": [2, 4, 6], "rewards": [1500, 2500, 4000]},
+      {"kind": "killElites", "goals": [20, 40, 70], "rewards": [1500, 2500, 4000]},
+      {"kind": "dailyWins", "goals": [2, 3, 5], "rewards": [2000, 3000, 5000]},
+      {"kind": "reachWave", "goals": [10, 15, 20], "rewards": [1500, 2500, 4000]},
+      {"kind": "earnCoins", "goals": [5000, 10000, 20000], "rewards": [1500, 2500, 4000]},
+      {"kind": "findItems", "goals": [10, 20, 35], "rewards": [1500, 2500, 4000]},
+      {"kind": "runs", "goals": [5, 10, 15], "rewards": [1000, 2000, 3000]}
+    ]
+  },
+  "streak": {"perDay": 0.1, "max": 0.5},
+  "prestige": {"requiredWave": 100, "maxLevel": 10, "damagePerLevel": 0.05, "coinsPerLevel": 0.1},
+  "weaponMastery": {"thresholds": [50, 150, 350, 700, 1200, 2000, 3000, 4500, 6500, 9000], "damagePerLevel": 0.02},
+  "classMastery": {"thresholds": [100, 300, 600, 1000, 1600, 2400, 3500, 5000, 7000, 10000], "damagePerLevel": 0.01},
+  "drops": {
+    "onKill": [{"drop": "medkit", "below": 0.05}, {"drop": "ammo", "below": 0.15}],
+    "supportCrate": {"everySeconds": 30, "coins": 25},
+    "crate": {
+      "rolls": [{"drop": "item", "below": 0.10}, {"drop": "chest", "below": 0.45}, {"drop": "supply", "below": 0.85}],
+      "itemRarities": ["common", "magic", "rare"],
+      "coins": 10
+    },
+    "items": {
+      "perWave": {"base": 0.7, "perWave": 0.04, "max": 4},
+      "modifierSpread": 0.15,
+      "fromEnemies": ["common", "magic", "rare"],
+      "fromMiniBoss": ["rare", "legendary"],
+      "boss": {"min": 2, "max": 4, "ownClassSet": 0.65}
+    }
+  },
+  "progression": {
+    "skills": {"grenade": 1, "medkit": 1, "freeze": 1},
+    "skillLoadout": ["grenade", "medkit", "freeze"],
+    "specTiers": [30, 100],
+    "respecCosts": [1500, 5000]
+  }
+}

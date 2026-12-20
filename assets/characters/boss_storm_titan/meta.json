@@ -1,0 +1,17 @@
+{
+  "canvas": [
+    429,
+    457
+  ],
+  "anchor": [
+    0.5,
+    0.0087527352297593
+  ],
+  "character_height_px": 400,
+  "animations": {
+    "walk": 8,
+    "attack": 4
+  },
+  "source": "placeholder",
+  "reference_fill": 0.9525
+}

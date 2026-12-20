@@ -1,0 +1,13 @@
+{
+  "fps": 24,
+  "loop": false,
+  "size": [
+    284,
+    240
+  ],
+  "animations": {
+    "impact": 4,
+    "muzzle": 4
+  },
+  "source": "placeholder"
+}

@@ -1,0 +1,14 @@
+{
+  "fps": 1,
+  "loop": false,
+  "size": [
+    512,
+    512
+  ],
+  "animations": {
+    "play": 1
+  },
+  "source": "placeholder",
+  "kind": "ring",
+  "rim": 0.94
+}
