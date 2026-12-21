@@ -6,8 +6,24 @@ import SpriteKit
 /// сетка 4 колонки карточек (иконка, имя, тип, цена продажи); снизу — навыки с количеством.
 /// Тап по карточке — карточка предмета со сравнением и кнопками EQUIP / SELL;
 /// тап по слоту — снять. SELL ALL — «Sell items by rarity».
+/// Справа — три вкладки (22.12.2026, просьба владельца): рюкзак, «Герой и баффы» (`HeroTabNode`: что действует и
+/// сколько осталось — в бою прочитать не успеть) и «Сеты» (`SetsTabNode`)
 final class InventoryOverlay: SKNode {
+    enum Tab: CaseIterable { case backpack, hero, sets }
+
     var onClose: (() -> Void)?
+
+    /// Мигание того, что добирает надетый сет
+    static var pulse: SKAction {
+        .repeatForever(.sequence([.fadeAlpha(to: 0.45, duration: 0.6), .fadeAlpha(to: 1, duration: 0.6)]))
+    }
+
+    private var tab: Tab
+    private let effects: [HeroEffect]
+    private let perks: [RunPerk]
+    /// Характеристики героя с такой экипировкой: в забеге — с его усилениями (`GameScene.stats(equipped:)`)
+    private let statsFor: ([GameItem]) -> PlayerStats
+    private var regions: [(frame: CGRect, action: () -> Void)] = []
 
     private let sceneSize: CGSize
     private let playerClass: PlayerClass?
@@ -65,6 +81,10 @@ final class InventoryOverlay: SKNode {
         static let cardSize = CGSize(width: 164, height: 80)
         static let cardStepX: CGFloat = 172
         static let cardStepY: CGFloat = 86
+        /// Вкладки над списком: левый край и ширина; сортировка рюкзака — справа от них
+        static let tabs: [(x: CGFloat, width: CGFloat)] = [(352, 128), (485, 160), (650, 96)]
+        static let tabHeight: CGFloat = 27
+        static let sort = CGPoint(x: 806, y: 52)
         /// Кнопки сверху справа; «X» — на месте 2.0.1
         static let sellAll = CGPoint(x: 712, y: 21.7)
         static let close = CGPoint(x: 832, y: 21.7)
@@ -73,7 +93,12 @@ final class InventoryOverlay: SKNode {
     /// В портрете iPad раскладка 932 pt растянута по ширине экрана, рюкзак — до низа
     private static let designWidth: CGFloat = 880
 
-    init(sceneSize: CGSize, playerClass: PlayerClass?) {
+    init(sceneSize: CGSize, playerClass: PlayerClass?, tab: Tab = .backpack, effects: [HeroEffect] = [],
+         perks: [RunPerk] = [], stats: (([GameItem]) -> PlayerStats)? = nil) {
+        self.tab = tab
+        self.effects = effects
+        self.perks = perks
+        statsFor = stats ?? { PlayerStatsBuilder.build(playerClass: playerClass, equipped: $0) }
         let scale = ScreenLayout.scale(sceneSize, designWidth: Self.designWidth)
         self.sceneSize = ScreenLayout.virtualSize(sceneSize, scale: scale)
         self.playerClass = playerClass
@@ -137,6 +162,7 @@ final class InventoryOverlay: SKNode {
         content.removeAllChildren()
         cards.removeAll()
         slots.removeAll()
+        regions.removeAll()
         let data = InventoryStore.data
 
         let title = label(L("INVENTORY"), size: 20)
@@ -162,14 +188,40 @@ final class InventoryOverlay: SKNode {
         buildDoll(data)
         buildStats()
 
-        let backpack = label(L("Backpack (%d/%d)", data.backpack.count, InventoryStore.maxBackpackSize), size: 10.5,
-                             align: .left)
-        backpack.position = p(Layout.gridLeft + 4, Layout.backpackY)
-        content.addChild(backpack)
+        buildTabs(data)
+        buildSetLines()
+        switch tab {
+        case .backpack: buildGrid(sorted(data.backpack))
+        case .hero: buildList(HeroTabNode(playerClass: playerClass, effects: effects, perks: perks))
+        case .sets:
+            buildList(SetsTabNode(playerClass: playerClass, onItem: { [weak self] in self?.showDetail($0, equipped: $1) },
+                                  onWear: { [weak self] in self?.wear($0) }))
+        }
+        buildSkillBar()
+    }
 
+    /// Вкладки; на «Герой и баффы» — сколько всего действует временного, на «Сеты» — сколько вещей рюкзака
+    /// добирают надетые сеты
+    private func buildTabs(_ data: InventoryData) {
+        let completing = Set(data.backpack.filter { EquipmentSets.wornCount(completedBy: $0, equipment: data.equipment) != nil }
+            .map(\.templateId)).count
+        let titles: [Tab: String] = [
+            .backpack: L("Backpack (%d/%d)", data.backpack.count, InventoryStore.maxBackpackSize),
+            .hero: L("Hero & buffs") + (effects.isEmpty ? "" : " (\(effects.count))"),
+            .sets: L("Sets") + (completing == 0 ? "" : " (+\(completing))"),
+        ]
+        for (tab, place) in zip(Tab.allCases, Layout.tabs) {
+            let button = GameButton(title: titles[tab] ?? "", size: CGSize(width: place.width, height: Layout.tabHeight),
+                                    tint: tab == self.tab ? DialogOverlay.green : nil, fontSize: 10.5)
+            button.name = "tab"
+            button.position = p(place.x + place.width / 2, Layout.backpackY)
+            button.onTap = { [weak self] in self?.select(tab) }
+            content.addChild(button)
+        }
+        guard tab == .backpack else { return }
         // Порядок показа рюкзака: слот → редкость → лучшие сначала (сохраняется в настройках)
-        let sortButton = GameButton(title: L("SORT: %@", sort.title), size: CGSize(width: 104, height: 22), fontSize: 9)
-        sortButton.position = p(Layout.gridLeft + 4 + backpack.frame.width + 62, Layout.backpackY)
+        let sortButton = GameButton(title: L("SORT: %@", sort.title), size: CGSize(width: 104, height: 24), fontSize: 9.5)
+        sortButton.position = p(Layout.sort.x, Layout.sort.y)
         sortButton.onTap = { [weak self] in
             guard let self else { return }
             self.sort = self.sort.next
@@ -179,10 +231,23 @@ final class InventoryOverlay: SKNode {
             self.rebuild()
         }
         content.addChild(sortButton)
+    }
 
-        buildSetLines()
-        buildGrid(sorted(data.backpack))
-        buildSkillBar()
+    private func select(_ tab: Tab) {
+        guard tab != self.tab, popup == nil else { return }
+        self.tab = tab
+        scrollOffset = 0
+        rebuild()
+    }
+
+    /// «Надеть сет»: всё, чего не хватает и что лежит в рюкзаке
+    private func wear(_ set: EquipmentSetID) {
+        let data = InventoryStore.data
+        for item in EquipmentSets.spares(of: set, equipment: data.equipment, backpack: data.backpack) {
+            InventoryStore.equip(item.id)
+        }
+        Haptics.light()
+        rebuild()
     }
 
     /// Манекен (`hud/doll_mannequin`) на тёмной панели и слоты на нём: рамка `hud/slot_frame`, внутри —
@@ -234,6 +299,15 @@ final class InventoryOverlay: SKNode {
                     marker.zPosition = 3
                     slot.addChild(marker)
                 }
+                // Сколько ещё вещей этого сета лежит в рюкзаке
+                let spares = item.set.map { EquipmentSets.spares(of: $0, equipment: data.equipment, backpack: data.backpack).count } ?? 0
+                if spares > 0 {
+                    let badge = label("+\(spares)", size: 11, color: DialogOverlay.gold)
+                    badge.position = CGPoint(x: size / 2 - 11, y: size / 2 - 11)
+                    badge.zPosition = 3
+                    TextPlate.addShadow(to: badge)
+                    slot.addChild(badge)
+                }
             } else {
                 let ghost = SKSpriteNode(texture: Self.pixelTexture("slot_\(type.rawValue)"))
                 let fit = inner * 0.78 / max(ghost.size.width, ghost.size.height)
@@ -266,7 +340,7 @@ final class InventoryOverlay: SKNode {
 
     /// Характеристики героя — под манекеном, две колонки по четыре строки
     private func buildStats() {
-        let s = PlayerStatsBuilder.build(playerClass: playerClass)
+        let s = statsFor(InventoryStore.equipped)
         let k = EnemyType.worldScale
         let left: [(String, String)] = [
             ("stat_hp", L("HP") + ": \(s.maxHP)"),
@@ -297,7 +371,8 @@ final class InventoryOverlay: SKNode {
         }
     }
 
-    private func buildGrid(_ items: [GameItem]) {
+    /// Окно прокрутки справа — общее для сетки рюкзака и списков вкладок; возвращает верх окна
+    private func openViewport() -> CGFloat {
         let top = p(0, Layout.gridTop).y
         let bottom = p(0, bottomY(Layout.gridBottom, fromEnd: 62)).y
         // Только правая половина: перетаскивание по манекену рюкзак не листает
@@ -311,7 +386,23 @@ final class InventoryOverlay: SKNode {
         gridCrop.removeAllChildren()
         gridCrop.addChild(grid)
         content.addChild(gridCrop)
+        return top
+    }
 
+    private func buildList(_ list: InventoryListNode) {
+        let top = openViewport()
+        let origin = CGPoint(x: p(Layout.gridLeft, 0).x, y: top - 4)
+        list.position = origin
+        grid.addChild(list)
+        regions = list.regions.map { ($0.frame.offsetBy(dx: origin.x, dy: origin.y), $0.action) }
+        gridHeight = list.height + 4
+        scrollOffset = min(scrollOffset, maxScroll)
+        grid.position.y = scrollOffset
+    }
+
+    private func buildGrid(_ items: [GameItem]) {
+        let top = openViewport()
+        let equipment = InventoryStore.data.equipment
         let w = Layout.cardSize.width, h = Layout.cardSize.height
         for (index, item) in items.enumerated() {
             let col = index % Layout.columns, row = index / Layout.columns
@@ -330,6 +421,17 @@ final class InventoryOverlay: SKNode {
             }
             card.lineWidth = 1.2
             grid.addChild(card)
+
+            // Добирает сет, который уже надет, — мигающая золотая рамка
+            let wornOfSet = EquipmentSets.wornCount(completedBy: item, equipment: equipment)
+            if wornOfSet != nil {
+                let glow = SKShapeNode(rectOf: Layout.cardSize, cornerRadius: 6)
+                glow.fillColor = DialogOverlay.gold.withAlphaComponent(0.1)
+                glow.strokeColor = DialogOverlay.gold
+                glow.lineWidth = 2.5
+                glow.run(Self.pulse)
+                card.addChild(glow)
+            }
 
             let iconNode = icon(item, size: 34)
             iconNode.position = CGPoint(x: 0, y: h / 2 - 22)
@@ -372,15 +474,30 @@ final class InventoryOverlay: SKNode {
             }
 
             let name = label(item.displayName, size: 9.5)
-            name.position = CGPoint(x: 0, y: -12)
+            name.zPosition = 1
+            // У вещи сета строкой ниже — какой это сет и сколько его надето
+            name.position = CGPoint(x: 0, y: item.set == nil ? -12 : -5)
             if name.frame.width > w - 8 { name.setScale((w - 8) / name.frame.width) }
             card.addChild(name)
 
             let keyStats = item.stats.byContribution.prefix(2).map { ItemStats.shortText($0.key, $0.value) }
             let stats = label(keyStats.joined(separator: "  "), size: 8, bold: false, color: Skin.ink(0.88, alpha: 1))
-            stats.position = CGPoint(x: 0, y: -27)
+            stats.zPosition = 1
+            stats.position = CGPoint(x: 0, y: item.set == nil ? -27 : -17)
             if stats.frame.width > w - 8 { stats.setScale((w - 8) / stats.frame.width) }
             card.addChild(stats)
+
+            if let set = item.set {
+                let total = Collection.pieces(of: set).count
+                let worn = EquipmentSets.pieceCounts(equipped: Array(equipment.values))[set] ?? 0
+                let progress = wornOfSet.map { "\($0)→\($0 + 1)/\(total)" } ?? "\(worn)/\(total)"
+                let line = label("\(L(set.def.shortName)) \(progress)", size: 10,
+                                 color: wornOfSet == nil ? Self.color(.set) : DialogOverlay.gold)
+                line.position = CGPoint(x: 0, y: -30)
+                line.zPosition = 1
+                line.fit(width: w - 10, minScale: 0.9)
+                card.addChild(line)
+            }
 
             cards.append((item.id, CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h)))
         }
@@ -579,8 +696,8 @@ final class InventoryOverlay: SKNode {
 
     /// Итог героя до и после: только изменившиеся (HP, SPD, ARM, DDG, CRT, C.D, DMG, F.R)
     private func heroChanges(_ item: GameItem) -> [(String, SKColor)] {
-        let a = PlayerStatsBuilder.build(playerClass: playerClass)
-        let b = PlayerStatsBuilder.build(playerClass: playerClass, equipped: equipment(with: item))
+        let a = statsFor(InventoryStore.equipped)
+        let b = statsFor(equipment(with: item))
         let k = EnemyType.worldScale
         func pct(_ x: CGFloat) -> Int { Int((x * 100).rounded()) }
         let pairs: [(String, Int, Int, String)] = [
@@ -615,6 +732,12 @@ final class InventoryOverlay: SKNode {
         }
         if EquipmentSets.multiplier(for: def, playerClassRaw: playerClass?.rawValue) < 1 {
             lines.append((L("Other class: bonuses ×½"), Skin.ink(0.7, alpha: 1)))
+        }
+        // Остальное от этого сета, что уже лежит в рюкзаке
+        let data = InventoryStore.data
+        let spares = EquipmentSets.spares(of: id, equipment: data.equipment, backpack: data.backpack).filter { $0.type != item.type }
+        if !spares.isEmpty {
+            lines.append((L("In backpack: %@", spares.map(\.type.title).joined(separator: ", ")), DialogOverlay.gold))
         }
         return lines
     }
@@ -899,6 +1022,10 @@ final class InventoryOverlay: SKNode {
         }
         guard gridViewport.contains(point) else { return }
         let gridPoint = CGPoint(x: point.x, y: point.y - scrollOffset)
+        if let region = regions.first(where: { $0.frame.contains(gridPoint) }) {
+            region.action()
+            return
+        }
         if let card = cards.first(where: { $0.frame.contains(gridPoint) }),
            let item = InventoryStore.data.backpack.first(where: { $0.id == card.id }) {
             showDetail(item, equipped: false)

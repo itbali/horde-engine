@@ -146,7 +146,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    Окно игрокам прошлой версии (`LegacyNotice`, `"legacyNotice": {"enabled": true}` в `skin.json`) — только у
    первой игры (переезд 2.0.1 → 2.1 в App Store); новой игре его не включать.
 11. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
-   `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|perks|spec|victory`, `-demoZoo`, `-demoChop`,
+   `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|spec|victory`, `-demoZoo`, `-demoChop`,
    `-demoDaily`, `-demoLang <язык>`.
 
 ## Комиксы

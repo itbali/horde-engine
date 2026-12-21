@@ -586,6 +586,12 @@ final class GameScene: SKScene {
                 addDrop(DropEntity(kind: .buffChest, position: CGPoint(x: p.x - 1000, y: p.y - 150)))
                 addDrop(DropEntity(kind: .medkit, position: CGPoint(x: p.x + 200, y: p.y + 800)))
             case "inventory": presentInventory()
+            // Вкладки инвентаря: «Герой и баффы» — с парой баффов и ядом, «Сеты»
+            case "inventory_hero":
+                for buff in PlayerBuff.chestPool.prefix(3) { player.grant(buff, duration: PlayerBuff.chestDuration) }
+                player.statuses.apply(.poison, duration: 3)
+                presentInventory(tab: .hero)
+            case "inventory_sets": presentInventory(tab: .sets)
             case "victory": showBossVictory(boss: BossType.rotation[0], reward: GameRules.current.coins.boss)
             case "class": showClassChoice()
             // Выбор усиления забега, как после босса (`-demoScreen perks`)
@@ -2293,9 +2299,9 @@ final class GameScene: SKScene {
 
     // MARK: Статы
 
-    /// Пересборка статов: апгрейды Armory + класс + экипировка с сетами
-    private func recomputeStats() {
-        var stats = PlayerStatsBuilder.build(playerClass: playerClass)
+    /// Статы героя в этом забеге с такой экипировкой (инвентарь сравнивает вещи теми же числами)
+    private func stats(equipped: [GameItem]) -> PlayerStats {
+        var stats = PlayerStatsBuilder.build(playerClass: playerClass, equipped: equipped)
         // Усиления забега, взятые после боссов
         for perk in run.perks { perk.apply(to: &stats) }
         // «Стеклянная пушка» испытания дня: вдвое меньше здоровья, вдвое больше урона
@@ -2303,8 +2309,11 @@ final class GameScene: SKScene {
             stats.maxHP = max(1, stats.maxHP / 2)
             stats.damageMult *= 2
         }
-        player.apply(stats: stats)
+        return stats
     }
+
+    /// Пересборка статов: апгрейды Armory + класс + экипировка с сетами
+    private func recomputeStats() { player.apply(stats: stats(equipped: InventoryStore.equipped)) }
 
     // MARK: Всплывающие тексты
 
@@ -2429,9 +2438,10 @@ final class GameScene: SKScene {
         presentOverlay(settings)
     }
 
-    private func presentInventory() {
+    private func presentInventory(tab: InventoryOverlay.Tab = .backpack) {
         guard state == .playing else { return }
-        let inventory = InventoryOverlay(sceneSize: size, playerClass: playerClass)
+        let inventory = InventoryOverlay(sceneSize: size, playerClass: playerClass, tab: tab, effects: player.heroEffects,
+                                         perks: run.perks, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
         inventory.onClose = { [weak self] in
             self?.recomputeStats()
             self?.dismissOverlay()
@@ -3053,6 +3063,11 @@ final class GameScene: SKScene {
             if let slot = hud.weaponSlot(at: location) {
                 switchWeapon(to: slot)
                 continue
+            }
+            // Значки баффов под счётчиком волны — сразу «Герой и баффы» (что подобрал и сколько осталось)
+            if hud.isStatusRow(at: location) {
+                presentInventory(tab: .hero)
+                return
             }
             if hud.weaponBarFrame.contains(location) {
                 switchWeapon()

@@ -516,6 +516,14 @@ final class HUDNode: SKNode {
         }
     }
 
+    /// Палец на значках баффов (с запасом: значки 20 pt)
+    func isStatusRow(at point: CGPoint) -> Bool {
+        guard !statusRow.children.isEmpty else { return false }
+        let local = convert(point, from: parent ?? self)
+        let halfWidth = CGFloat(statusRow.children.count) * 11 + 10
+        return abs(local.x - statusRow.position.x) <= halfWidth && abs(local.y - statusRow.position.y) <= 20
+    }
+
     /// Ряд иконок под счётчиком волны: статусы игрока (hd_-варианты) + баффы.
     /// Перестраивается только при изменении состава — не каждый кадр.
     func updatePlayerStatuses(_ kinds: [StatusKind], extraBuffs: [String], expiring: Set<String> = []) {

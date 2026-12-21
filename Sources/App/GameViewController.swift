@@ -96,6 +96,11 @@ final class GameViewController: UIViewController {
                 InventoryStore.data.backpack.append(ItemGenerator.make(from: t, modifier: m))
             }
         }
+        // `-demoBackpack helmet_05,armor_03` — рюкзак ровно из этих шаблонов (проверка сетов в инвентаре)
+        if let list = arg("-demoBackpack") {
+            InventoryStore.data.backpack = list.split(separator: ",").compactMap { ItemTemplate.named(String($0)) }
+                .map { ItemGenerator.make(from: $0, modifier: 1) }
+        }
         // `-demoGear helmet_05,armor_03` — надеть шаблоны без разброса качества (модификатор 1)
         if let list = arg("-demoGear") {
             for id in list.split(separator: ",") {

@@ -47,6 +47,23 @@ enum EquipmentSets {
         return slots.mapValues { $0.count }
     }
 
+    /// Чего не хватает надетому до целого сета и что из этого лежит в рюкзаке: по одной, лучшей, вещи на слот,
+    /// в порядке слотов. Слот, где уже надета вещь этого сета, не считается
+    static func spares(of set: EquipmentSetID, equipment: [ItemType: GameItem], backpack: [GameItem]) -> [GameItem] {
+        ItemType.allCases.compactMap { slot in
+            guard equipment[slot]?.set != set else { return nil }
+            return backpack.filter { $0.set == set && $0.type == slot }.max { $0.stats.power < $1.stats.power }
+        }
+    }
+
+    /// Вещь рюкзака добирает сет, который уже надет: сколько вещей сета на герое сейчас (станет на одну больше).
+    /// nil — не из сета, от сета ничего не надето или этот слот им уже занят
+    static func wornCount(completedBy item: GameItem, equipment: [ItemType: GameItem]) -> Int? {
+        guard let set = item.set, equipment[item.type]?.set != set else { return nil }
+        let worn = pieceCounts(equipped: Array(equipment.values))[set] ?? 0
+        return worn > 0 ? worn : nil
+    }
+
     /// Множитель сета для класса игрока: ×1 своему классу, сету без класса (scavenger)
     /// и игроку без класса (nil / "" / "none" — Survivor); иначе `offClassMultiplier`.
     static func multiplier(for set: EquipmentSetDef, playerClassRaw: String?) -> Double {
