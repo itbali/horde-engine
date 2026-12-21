@@ -17,6 +17,7 @@
 | анимации персонажей, эффектов, декора | `characters/<набор>/`, `effects/<набор>/` — кадры + `meta.json` | кладите набор целиком: недостающий кадр возьмётся из базы и смешается с новыми |
 | звук | `sfx/<имя>.wav` или `.mp3` (имена — `SFXManager.Sound`) | формат можно сменить: `shot.mp3` → `shot.wav` |
 | музыка | `music/menu_theme.mp3`, `main_game_theme.mp3`, `boss_theme.mp3` | |
+| комиксы | `story/story.json` + `story/<картинка>.webp` | раздел «Комиксы» ниже |
 | заставка | `cover.webp` (или другое имя в `skin.json` → `loading.cover`) | |
 | название и надписи | `i18n/<язык>.json` — только меняемые строки | ключ — английский текст из кода; `en.json` меняет английские строки |
 | шрифты, цвета, параметры заставки | `skin.json` | см. ниже |
@@ -147,6 +148,34 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 11. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
    `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|perks|spec|victory`, `-demoZoo`, `-demoChop`,
    `-demoDaily`, `-demoLang <язык>`.
+
+## Комиксы
+
+Пакет может рассказать историю страницами комикса (`Sources/UI/ComicOverlay.swift`): панели по тапу влетают косыми
+кусками, у каждой — плашка подписи, «ПРОПУСТИТЬ» закрывает сразу. Нет `story/story.json` — комиксов нет (так у демо-игры).
+
+```json
+{
+  "finaleAfter": "<id босса>",
+  "scenes": {
+    "intro": { "panels": [ { "image": "intro_1", "caption": "English text = translation key" } ] },
+    "boss_<id>": { "panels": [ … ] },
+    "finale": { "panels": [ … ] }
+  }
+}
+```
+
+- **Сцены**: `intro` — в начале первого забега, `boss_<id>` — при первой встрече с боссом или мини-боссом (id из
+  `content/bosses.json`), `finale` — после победы над большим боссом `finaleAfter` (мини-босс не подходит). Каждая показывается один раз
+  (UserDefaults, ключ `story_seen`), в задании дня комиксов нет. Нет сцены — игра идёт дальше без неё.
+- **Панели**: от 1 до 4 на сцену, порядок — порядок чтения. `image` — файл `story/<image>.webp`, картинка заполняет
+  рамку, лишнее срезается: важное держите в середине. `caption` можно опустить; это ключ перевода — строки на
+  остальных языках кладутся в `i18n/<язык>.json` пакета (пропуски ловит `scripts/i18n/check.py`).
+- **Сборка**: страницы целиком — `art/story/pages/<сцена>.png|jpg` (панели разделены ровными полями цвета бумаги),
+  подписи — `art/story/captions.json` (`{"intro": ["…", "…"]}`), затем из корня игры
+  `uv run engine/scripts/sprites/build_story.py --pack skins/<пакет> --finale-after <id босса>` — нарежет панели и
+  соберёт `story.json`.
+- **Отладка**: `-demoStory <сцена>` — показать сцену в начале забега, даже виденную; `-demoNoStory` — без комиксов.
 
 ## Аналитика
 
