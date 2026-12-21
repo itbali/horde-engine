@@ -183,6 +183,9 @@ extension BossEntity {
             }
             if summonTimer <= 0 { summonTimer = 2.5; skillLeadShown = false; playSkillCast(); onSummon?(summon(0), type.stats.summons?.count ?? 3) }
 
+        case .brood_kite:
+            updateBroodKite(dt: dt, dx: dx, dy: dy, distance: distance)
+
         case .pulse:
             // Раз в 6 с: заряд 2 с → луч: если игрок ближе 600 px — 35 урона и замедление
             if mechanicState == 0, specialTimer <= 0 {
@@ -293,6 +296,106 @@ extension BossEntity {
         case .wisp_caster:
             updateWispCaster(dt: dt, distance: distance, target: target)
         }
+    }
+
+    // MARK: Матка, которая не подпускает
+
+    /// Герой ближе — отскок (дальше, чем достаёт короткое оружие ближнего боя: успевает раньше удара)
+    static let kiteDodgeRange: CGFloat = 190
+    static let kiteDodgeCooldown: TimeInterval = 4.5
+
+    /// Рой — раз в `summons.interval`, как у `brood`. Отходит сама (`keepDistance`, скорость ниже геройской — догнать
+    /// можно). Герой подошёл вплотную — отскок вбок-назад на ~230, откат 4,5 с: пока он идёт, её можно бить.
+    /// Очередь: замах 0,8 с со стрелкой, потом три выстрела подряд (раненая наполовину — пять), каждый — туда, где герой
+    /// сейчас: уходят бегом вбок. Пока целится и стреляет, стоит и не отскакивает — второе окно для удара
+    private func updateBroodKite(dt: TimeInterval, dx: CGFloat, dy: CGFloat, distance: CGFloat) {
+        blinkCooldown -= dt
+        summonTimer -= dt
+        // Погоня не разворачивает того, кто отходит, — а смотреть надо на героя
+        if abs(dx) > 1 { sprite.xScale = dx > 0 ? abs(sprite.xScale) : -abs(sprite.xScale) }
+
+        switch mechanicState {
+        case 0 where blinkCooldown <= 0 && distance < Self.kiteDodgeRange:
+            mechanicState = 3; stateTimer = 0.3
+            blinkCooldown = Self.kiteDodgeCooldown
+            if skillLeadShown { skillLeadShown = false; summonTimer = max(summonTimer, 0.6); stopSkillAnimation() }
+            let side: CGFloat = Bool.random() ? 1 : -1
+            chargeDirection = kiteDirection(dx: dx, dy: dy, angles: [40, -40, 0, 75, -75, 115, -115].map { $0 * side }, steps: [110, 230])
+            playCue("charge", volume: 0.5)
+        case 0 where specialTimer <= 0 && distance < 480 && !skillLeadShown:
+            mechanicState = 1; stateTimer = 0.8; chase.speed = 0
+            playSkillPrepare(0.8)
+            showChargeArrow(length: 260, duration: 0.8)
+            aimTelegraph(dx: dx, dy: dy)
+        case 0:
+            // Отходит в обход препятствий (погоня пятится по прямой и упиралась бы в поленницу); курс — раз в 0,2 с
+            if distance < chase.retreatDistance {
+                if stateTimer <= 0 {
+                    stateTimer = 0.2
+                    chargeDirection = kiteDirection(dx: dx, dy: dy, angles: [0, 40, -40, 80, -80], steps: [40, 80])
+                }
+                physicsBody?.velocity = CGVector(dx: chargeDirection.dx * chase.speed, dy: chargeDirection.dy * chase.speed)
+            }
+            // Роды — на ходу: за 0,6 с брюшко вздувается
+            if !skillLeadShown, summonTimer <= 0.6 {
+                skillLeadShown = true
+                playSkillPrepare(max(0.05, summonTimer))
+            }
+            if summonTimer <= 0 {
+                summonTimer = type.stats.summons?.interval ?? 2.5
+                skillLeadShown = false
+                stopSkillAnimation()
+                onSummon?(summon(0), type.stats.summons?.count ?? 3)
+            }
+        case 1 where stateTimer > 0:
+            aimTelegraph(dx: dx, dy: dy)
+        case 1:
+            mechanicState = 2; stateTimer = 0
+            pendingSummon = hp * 2 <= maxHP ? 5 : 3  // осталось выстрелов в очереди
+        case 2 where stateTimer <= 0:
+            if pendingSummon > 0 {
+                pendingSummon -= 1
+                stateTimer = 0.2
+                playSkillCast(duration: 0.2)
+                onShoot?(position, scaled(15), 440 * k)
+            } else {
+                mechanicState = 0; specialTimer = 3.5; chase.speed = type.stats.speed
+                stopSkillAnimation()
+            }
+        case 3:
+            physicsBody?.velocity = CGVector(dx: chargeDirection.dx * 580 * k, dy: chargeDirection.dy * 580 * k)
+            if Int(stateTimer / 0.08) != Int((stateTimer + dt) / 0.08) { leaveAfterimage() }
+            if stateTimer <= 0 { mechanicState = 0 }
+        default: break
+        }
+    }
+
+    /// Куда уходить: первый из углов (градусы от направления «прочь от героя»), где на расстояниях `steps` свободно
+    private func kiteDirection(dx: CGFloat, dy: CGFloat, angles degrees: [CGFloat], steps: [CGFloat]) -> CGVector {
+        let away = atan2(-dy, -dx)
+        let angles = degrees.map { away + $0 * .pi / 180 }
+        let free = angles.first { angle in
+            guard let world = scene?.physicsWorld else { return true }
+            return steps.allSatisfy { step in
+                NavField.isFree(CGPoint(x: position.x + cos(angle) * step, y: position.y + sin(angle) * step),
+                                radius: bodyRadius, world: world)
+            }
+        } ?? angles[0]
+        return CGVector(dx: cos(free), dy: sin(free))
+    }
+
+    /// Тающий след отскока
+    private func leaveAfterimage() {
+        guard let parent, let texture = sprite.texture else { return }
+        let ghost = SKSpriteNode(texture: texture, size: sprite.size)
+        ghost.anchorPoint = sprite.anchorPoint
+        ghost.xScale = sprite.xScale
+        ghost.yScale = sprite.yScale
+        ghost.position = CGPoint(x: position.x + sprite.position.x, y: position.y + sprite.position.y)
+        ghost.zPosition = zPosition - 0.5
+        ghost.alpha = 0.4
+        parent.addChild(ghost)
+        ghost.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]))
     }
 
     // MARK: Капитан ОМОНа (2.1)

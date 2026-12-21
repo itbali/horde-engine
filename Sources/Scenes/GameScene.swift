@@ -496,6 +496,7 @@ final class GameScene: SKScene {
             for mini in bosses where mini.type.isMini {
                 print("BENCHMINI left t=\(Int(elapsed)) type=\(mini.type.rawValue) hp=\(mini.hp)/\(mini.maxHP)")
             }
+            for boss in bosses where !boss.type.isMini { Self.benchLog("BOSSHP type=\(boss.type.rawValue) hp=\(boss.hp)/\(boss.maxHP)") }
             let near = enemies.filter { hypot($0.position.x - player.position.x, $0.position.y - player.position.y) < 400 }.count
             let s = player.stats
             Self.benchLog("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
@@ -772,6 +773,13 @@ final class GameScene: SKScene {
         if ProcessInfo.processInfo.arguments.contains("-demoCircle") {
             let angle = CGFloat(elapsed) * 0.6
             return CGVector(dx: cos(angle), dy: sin(angle))
+        }
+        // `-demoHunt` — герой бежит к боссу и рубит его, пока достаёт (замер боссов, которые держатся поодаль)
+        if ProcessInfo.processInfo.arguments.contains("-demoHunt") {
+            guard let boss = bosses.first else { return .zero }
+            let dx = boss.position.x - player.position.x, dy = boss.position.y - player.position.y
+            let gap = hypot(dx, dy)
+            return gap < player.weapon.type.stats.range ? .zero : CGVector(dx: dx / gap, dy: dy / gap)
         }
         // `-demoStand` — герой стоит (проверка декора и эффектов рядом с ним)
         if ProcessInfo.processInfo.arguments.contains("-demoBossDeath")
@@ -1914,6 +1922,9 @@ final class GameScene: SKScene {
     private func bossDefeated(_ boss: BossEntity) {
         bosses.removeAll { $0 === boss }
         if boss.type.isMini { miniBossDefeated(boss); return }
+        #if DEBUG
+        if Self.benchSeconds != nil { Self.benchLog("BOSSDEAD t=\(Int(elapsed)) type=\(boss.type.rawValue) taken=\(player.benchTakenDamage) src=\(benchSources)") }
+        #endif
         kills += 1
         runBosses += 1
         pendingBosses += 1

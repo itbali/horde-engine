@@ -174,7 +174,7 @@ final class EnemyDef: Decodable {
     private enum Keys: String, CodingKey {
         case id, sprite, name, about, unlockWave, coins, rangedThreat, contact, damageTaken, elements, immune, aimWeight, shield
         case raisable, keepDistance, special, onDeath, emerge
-        case hp, speed, height, damage, weight, explodesOnAttack, ethereal
+        case hp, speed, height, damage, weight, reach, explodesOnAttack, ethereal
     }
 
     init(from decoder: Decoder) throws {
@@ -205,11 +205,13 @@ final class EnemyDef: Decodable {
         let hp = try c.decode(Int.self, forKey: .hp)
         let speed: CGFloat = try c.decode(CGFloat.self, forKey: .speed)
         let damage = try c.decode(Int.self, forKey: .damage)
+        // Без поля — 0,55 роста. Низкий враг (ниже ~50 px TS) так не достаёт: тела врага и героя упираются раньше
+        let reach = try c.decodeIfPresent(CGFloat.self, forKey: .reach) ?? height * k * 0.55
         let weight = try c.decode(Double.self, forKey: .weight)
         let explodes = try c.decodeIfPresent(Bool.self, forKey: .explodesOnAttack) ?? false
         let ethereal = try c.decodeIfPresent(Bool.self, forKey: .ethereal) ?? false
         stats = Stats(maxHP: hp, speed: speed * k, damage: damage, height: height * k,
-                      attackRange: height * k * 0.55, attackCooldown: 1.0, armor: 0,
+                      attackRange: reach, attackCooldown: 1.0, armor: 0,
                       spawnWeight: weight, unlockTime: 0, packSize: 1...1,
                       explodesOnAttack: explodes, isEthereal: ethereal)
     }
