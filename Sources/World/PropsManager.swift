@@ -17,6 +17,8 @@ final class PropsManager {
     private var placed: [BackgroundManager.GridCoord: [SKNode]] = [:]
     /// Рамки препятствий по участкам — не появляться врагам внутри
     private var blockers: [BackgroundManager.GridCoord: [CGRect]] = [:]
+    /// Ловушки декора по участкам (`Biome.Item.hazard`): рамка и статус для героя
+    private var hazards: [BackgroundManager.GridCoord: [(CGRect, ContentStatus)]] = [:]
     /// Контур картинки считается один раз на имя и размер, дальше — копия
     private static var bodyCache: [String: SKPhysicsBody] = [:]
 
@@ -48,8 +50,24 @@ final class PropsManager {
         for nodes in placed.values { nodes.forEach { $0.removeFromParent() } }
         placed.removeAll()
         blockers.removeAll()
+        hazards.removeAll()
         cratesByChunk.removeAll()
         crates.removeAll()
+    }
+
+    /// Ловушка декора под точкой (ядовитая лужа, топь) — статус для героя
+    func hazard(at point: CGPoint) -> ContentStatus? {
+        guard !hazards.isEmpty else { return nil }
+        let c = coord(of: point)
+        for dx in -1...1 {
+            for dy in -1...1 {
+                for (rect, status) in hazards[BackgroundManager.GridCoord(x: c.x + dx, y: c.y + dy)] ?? []
+                where rect.contains(point) {
+                    return status
+                }
+            }
+        }
+        return nil
     }
 
     /// Точка внутри препятствия (с запасом `radius`)
@@ -92,6 +110,7 @@ final class PropsManager {
             nodes.forEach { $0.removeFromParent() }
             placed.removeValue(forKey: key)
             blockers.removeValue(forKey: key)
+            hazards.removeValue(forKey: key)
             cratesByChunk.removeValue(forKey: key)
             refreshCrates()
             bumpVersion()
@@ -119,6 +138,7 @@ final class PropsManager {
         var nodes: [SKNode] = []
         var taken: [CGRect] = []
         var solid: [CGRect] = []
+        var traps: [(CGRect, ContentStatus)] = []
         var chunkCrates: [CrateNode] = []
         var crateIndex = 0
 
@@ -186,6 +206,7 @@ final class PropsManager {
                     }
                 } else {
                     node.zPosition = GameConfig.Z.props
+                    if let hazard = item.hazard { traps.append((frame.insetBy(dx: w * 0.2, dy: h * 0.2), hazard)) }
                 }
                 let phase = Double(rng.next())
                 if let loop = Self.loopFrames(item.name) {
@@ -216,6 +237,7 @@ final class PropsManager {
         let extraCrates = roll < 0.45 ? 0 : (roll < 0.85 ? 1 : 2)
         for _ in 0..<extraCrates { place(Self.crateItem, category: .props, isObstacle: false) }
         blockers[key] = solid
+        hazards[key] = traps.isEmpty ? nil : traps
         cratesByChunk[key] = chunkCrates
         refreshCrates()
         return nodes + chunkCrates

@@ -995,6 +995,7 @@ final class GameScene: SKScene {
         )
         background.update(visibleRect: cameraVisibleRect())
         props.update(visibleRect: cameraVisibleRect())
+        checkHazard(frameDt)
         NavField.shared.update(hero: player.position, world: physicsWorld, propsVersion: props.version, dt: frameDt)
         ambience.update(deltaTime: frameDt, cameraPosition: cameraNode.position)
         updateAimMarker()
@@ -1117,6 +1118,18 @@ final class GameScene: SKScene {
     }
 
     /// Другая карта на месте: фон, препятствия (новая раскладка не ставит их на героя), туман и частицы
+    /// Ловушки декора (`Biome.Item.hazard`): раз в 0,25 с, пока герой стоит на луже, статус продлевается
+    private var hazardTimer: TimeInterval = 0
+    private func checkHazard(_ dt: TimeInterval) {
+        guard state == .playing else { return }
+        hazardTimer -= dt
+        guard hazardTimer <= 0 else { return }
+        hazardTimer = 0.25
+        if let hazard = props.hazard(at: player.position) {
+            player.statuses.apply(hazard.kind, duration: hazard.duration)
+        }
+    }
+
     private func switchBiome(to newBiome: Biome) {
         guard newBiome.name != biome.name else { return }
         biome = newBiome

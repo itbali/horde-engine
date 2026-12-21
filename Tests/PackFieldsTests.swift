@@ -24,6 +24,14 @@ final class PackFieldsTests: XCTestCase {
         XCTAssertEqual(ambience.particles?.glow, false)
     }
 
+    func testBiomeHazardDecode() throws {
+        let json = #"{"name": "bog", "obstacles": [], "props": [{"name": "toxic_puddle", "weight": 1, "scale": 0.1, "hazard": {"kind": "poison", "duration": 2}}, {"name": "reeds", "weight": 1, "scale": 0.1}]}"#
+        let biome = try JSONDecoder().decode(Biome.self, from: Data(json.utf8))
+        XCTAssertEqual(biome.props[0].hazard?.kind, .poison)
+        XCTAssertEqual(biome.props[0].hazard?.duration, 2)
+        XCTAssertNil(biome.props[1].hazard, "обычный декор — не ловушка")
+    }
+
     func testBiomeEnemyWeights() throws {
         let json = #"{"name": "bog", "obstacles": [], "props": [], "enemies": {"toad": 3, "owl": 0.5}}"#
         let biome = try JSONDecoder().decode(Biome.self, from: Data(json.utf8))

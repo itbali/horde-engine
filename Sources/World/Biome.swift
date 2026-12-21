@@ -17,13 +17,16 @@ struct Biome: Decodable {
         /// Падает, как дерево («TIMBER!»), а не разваливается: урон врагам по длине ствола. Только вместе с `hp`
         var crush: Int? = nil
         /// На этом месте — ящик с лутом движка (`props/crate`, свой размер; `name` и `scale` записи не берутся)
+        /// Декор-ловушка: герой, стоящий на нём, получает статус (`{"kind": "poison", "duration": 2}` — ядовитая
+        /// лужа, `slow` — топь); проходимый, враги не страдают
+        var hazard: ContentStatus? = nil
         var lootCrate: Bool = false
         /// «Жизнь» без своих кадров (`obstacles_anim`): блок движка `PropsManager.animate` и его числа
         var anim: Anim? = nil
         /// Дымок над предметом: точки в пикселях картинки 688×688 от верхнего левого угла
         var vapor: [Vapor]? = nil
 
-        private enum Keys: String, CodingKey { case name, weight, scale, hp, crush, lootCrate, anim, vapor }
+        private enum Keys: String, CodingKey { case name, weight, scale, hp, crush, lootCrate, anim, vapor, hazard }
         init(name: String, weight: Double, scale: CGFloat) {
             self.name = name
             self.weight = weight
@@ -39,6 +42,7 @@ struct Biome: Decodable {
             lootCrate = try c.decodeIfPresent(Bool.self, forKey: .lootCrate) ?? false
             anim = try c.decodeIfPresent(Anim.self, forKey: .anim)
             vapor = try c.decodeIfPresent([Vapor].self, forKey: .vapor)
+            hazard = try c.decodeIfPresent(ContentStatus.self, forKey: .hazard)
         }
     }
 
