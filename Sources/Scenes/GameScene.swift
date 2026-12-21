@@ -1899,6 +1899,7 @@ final class GameScene: SKScene {
                            duration: 1.5)
             Self.playRoar(GameContent.current.bossRoars, volume: 0.6)
             Haptics.medium()
+            presentStory("boss_" + type.rawValue)
             return
         }
         hud.showBoss(name: type.title)
