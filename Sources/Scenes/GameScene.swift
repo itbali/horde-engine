@@ -1710,7 +1710,12 @@ final class GameScene: SKScene {
         #if DEBUG
         benchScreams += 1
         #endif
-        Self.playRoar(GameContent.current.enemyRoars, volume: 0.6)
+        // Свой крик пакета (`special.sound`: уханье совы) или случайный рык врагов
+        if let sound = enemy.type.def.special?.sound {
+            SFXManager.shared.play(named: sound, fallback: nil, volume: 0.6)
+        } else {
+            Self.playRoar(GameContent.current.enemyRoars, volume: 0.6)
+        }
     }
 
     private func updateEnemyShots(_ dt: TimeInterval) {
