@@ -1102,8 +1102,12 @@ final class GameScene: SKScene {
         if daily == nil { ProgressionStore.reachWave(wave) }
         if tracksTelemetry { Telemetry.waveStart(wave: wave, classID: playerClass?.rawValue, daily: daily != nil) }
         prewarm.schedule(wave: wave)
-        switchBiome(to: Self.biome(wave: wave, daily: daily))
+        let newMap = switchBiome(to: Self.biome(wave: wave, daily: daily))
         hud.showBanner(L("Wave %d", wave), duration: 1.5)
+        // Название карты — при входе в неё и в начале забега (если пакет его задал)
+        if newMap || wave == startWave, let title = biome.title {
+            hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
+        }
         if run.goal?.kind == .reachWave { advanceGoal(by: 0, setTo: wave) }
         maybeStartEvent(wave)
     }
@@ -1130,8 +1134,9 @@ final class GameScene: SKScene {
         }
     }
 
-    private func switchBiome(to newBiome: Biome) {
-        guard newBiome.name != biome.name else { return }
+    @discardableResult
+    private func switchBiome(to newBiome: Biome) -> Bool {
+        guard newBiome.name != biome.name else { return false }
         biome = newBiome
         waves.enemyWeights = newBiome.enemies ?? [:]
         background.setBiome(newBiome.name)
@@ -1140,6 +1145,7 @@ final class GameScene: SKScene {
         props.onCrateBroken = { [weak self] point in self?.crateLoot(at: point) }
         props.onTreeFell = { [weak self] from, to, half, damage in self?.treeFell(from: from, to: to, halfWidth: half, damage: damage) }
         ambience.apply(biome: newBiome.name)
+        return true
     }
 
     // MARK: События волны

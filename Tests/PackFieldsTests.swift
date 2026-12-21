@@ -37,6 +37,9 @@ final class PackFieldsTests: XCTestCase {
         let biome = try JSONDecoder().decode(Biome.self, from: Data(json.utf8))
         XCTAssertEqual(biome.enemies?["toad"], 3)
         XCTAssertEqual(biome.enemies?["owl"], 0.5)
+        XCTAssertNil(biome.title, "без названия — без баннера")
+        let titled = #"{"name": "bog", "obstacles": [], "props": [], "title": "SWAMP"}"#
+        XCTAssertEqual(try JSONDecoder().decode(Biome.self, from: Data(titled.utf8)).title, "SWAMP")
         let plain = #"{"name": "field", "obstacles": [], "props": []}"#
         XCTAssertNil(try JSONDecoder().decode(Biome.self, from: Data(plain.utf8)).enemies, "без поля — веса как были")
     }
