@@ -169,7 +169,9 @@ final class EnemyAttacks {
         carrier.position = start
         carrier.zPosition = GameConfig.Z.effects
         world.addChild(carrier)
-        let shell: SKNode = VFX.looping("ordnance", anim: "grenade", extent: 34) ?? {
+        // Снаряд — эффект пакета (`special.effect`, ряд `fly`: шишка белки) или граната движка
+        let own = bot.type.def.special?.effect.flatMap { VFX.looping($0, anim: "fly", extent: 34) }
+        let shell: SKNode = own ?? VFX.looping("ordnance", anim: "grenade", extent: 34) ?? {
             let ball = SKShapeNode(circleOfRadius: 6)
             ball.fillColor = SKColor(white: 0.25, alpha: 1)
             ball.strokeColor = orange

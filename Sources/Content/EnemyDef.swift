@@ -71,7 +71,8 @@ final class EnemyDef: Decodable {
         /// windup: срабатывает ближе `attackRange × reachMultiple` (вместо `max`)
         var reachMultiple: CGFloat?
         /// Эффект блока (`effects/<effect>`): spit — вид снаряда (ряд `fly`, при попадании `splash`, если есть; без поля —
-        /// кислота), laser — вспышка у глаз при выстреле, raise — свечение над поднятым телом (оттенок `color`);
+        /// кислота), grenade — летящий снаряд (ряд `fly`; без поля — граната движка), laser — вспышка у глаз при
+        /// выстреле, raise — свечение над поднятым телом (оттенок `color`);
         /// нет — без эффекта
         var effect: String?
         /// spit — цвет запасного кружка, raise — оттенок свечения
