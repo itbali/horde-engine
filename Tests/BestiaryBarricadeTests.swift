@@ -181,16 +181,20 @@ final class BestiaryLayoutTests: XCTestCase {
         }
     }
 
-    /// Окно «Волна заново» с усилениями: все 12 значков (с «×3») в ряд между текстом и кнопками,
-    /// в пределах экрана, на всех языках
+    /// Окна «усиления пропадут» («Волна заново», Арсенал после босса, главное меню из паузы): все 12 значков
+    /// (с «×3») в ряд между текстом и кнопками, в пределах экрана, на всех языках
     func testRestartWarningFitsEveryBoost() {
         let icons = RunPerk.allCases.map { (name: $0.icon, count: 3) }
         for language in Language.allCases {
             Localization.choice = language
-            for size in [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 834, height: 1210)] {
-                let confirm = ConfirmOverlay(sceneSize: size, title: L("RESTART WAVE"),
+            let variants = [(L("RESTART WAVE"), L("RESTART")), (L("GO TO ARMORY"), L("ARMORY")), (L("MAIN MENU"), L("CONFIRM"))]
+            let sizes = [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 834, height: 1210)]
+            for size in sizes { for (title, confirmTitle) in variants {
+                let confirm = ConfirmOverlay(sceneSize: size, title: title,
                                              message: L("Boosts of this run will be lost"),
-                                             confirmTitle: L("RESTART"), icons: icons)
+                                             confirmTitle: confirmTitle, icons: icons)
+                let titleLabel = confirm.children.compactMap { $0 as? SKLabelNode }.first { $0.text == title }!
+                XCTAssertLessThan(titleLabel.frame.width, size.width - 20, "\(language) \(size) \(title)")
                 let row = confirm.children.filter { $0.name == "confirmIcon" }
                 XCTAssertEqual(row.count, RunPerk.allCases.count, "\(language) \(size)")
                 let rowFrame = row.map { $0.calculateAccumulatedFrame() }.reduce(CGRect.null) { $0.union($1) }
@@ -208,6 +212,57 @@ final class BestiaryLayoutTests: XCTestCase {
                 XCTAssertGreaterThan(rowFrame.minX, -halfWidth + 10, "\(language) \(size)")
                 XCTAssertLessThan(rowFrame.maxX, halfWidth - 10, "\(language) \(size)")
                 XCTAssertLessThan(message.frame.width, confirm.sceneSize.width, "\(language) \(size)")
+            } }
+        }
+    }
+
+    /// Каждое препятствие всех биомов твёрдое там, где нарисовано. 19.12.2026: сквозь разрушенную стену,
+    /// барьер орды и мавзолей ходили — SKPhysicsBody(texture:) не строил им тело. Тело есть, закрывает
+    /// не меньше 80% непрозрачных точек, мало выходит в пустоту, прямоугольников немного, физика его находит
+    func testEveryObstacleIsSolidWhereItIsDrawn() {
+        var seen = Set<String>()
+        for biome in Biome.all {
+            for item in biome.obstacles where seen.insert("\(item.name)@\(item.scale)").inserted {
+                let texture = AssetStore.texture(.obstacles, item.name)
+                let size = CGSize(width: texture.size().width * item.scale * EnemyType.worldScale,
+                                  height: texture.size().height * item.scale * EnemyType.worldScale)
+                let image = texture.cgImage()
+                let rects = PropsManager.solidRects(image, size: size)
+                XCTAssertFalse(rects.isEmpty, item.name)
+                XCTAssertLessThanOrEqual(rects.count, 60, item.name)
+
+                let w = image.width, h = image.height
+                var rgba = [UInt8](repeating: 0, count: w * h * 4)
+                let ctx = CGContext(data: &rgba, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                    space: CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+                var opaque = 0, covered = 0, clear = 0, outside = 0
+                for py in stride(from: 0, to: h, by: max(1, h / 60)) {
+                    for px in stride(from: 0, to: w, by: max(1, w / 60)) {
+                        // Строка 0 буфера — верх картинки, у узла y вверх
+                        let point = CGPoint(x: (CGFloat(px) + 0.5) / CGFloat(w) * size.width - size.width / 2,
+                                            y: size.height / 2 - (CGFloat(py) + 0.5) / CGFloat(h) * size.height)
+                        let inside = rects.contains { $0.contains(point) }
+                        let alpha = rgba[(py * w + px) * 4 + 3]
+                        if alpha >= 128 { opaque += 1; if inside { covered += 1 } }
+                        if alpha == 0 { clear += 1; if inside { outside += 1 } }
+                    }
+                }
+                XCTAssertGreaterThanOrEqual(Double(covered) / Double(max(1, opaque)), 0.8, item.name)
+                XCTAssertLessThanOrEqual(Double(outside) / Double(max(1, clear)), 0.3, item.name)
+
+                let scene = SKScene(size: CGSize(width: 2000, height: 2000))
+                let node = SKSpriteNode(texture: texture, size: size)
+                node.position = CGPoint(x: 1000, y: 1000)
+                node.physicsBody = PropsManager.body(for: item.name, texture: texture, size: size)
+                XCTAssertNotNil(node.physicsBody, item.name)
+                XCTAssertEqual(node.physicsBody?.categoryBitMask, GameConfig.Physics.obstacle, item.name)
+                scene.addChild(node)
+                for rect in rects {
+                    let hit = scene.physicsWorld.body(at: CGPoint(x: 1000 + rect.midX, y: 1000 + rect.midY))
+                    XCTAssertTrue(hit?.node === node, item.name)
+                }
             }
         }
     }

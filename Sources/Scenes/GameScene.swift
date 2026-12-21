@@ -2383,7 +2383,11 @@ final class GameScene: SKScene {
         pause.onResume = { [weak self] in self?.dismissOverlay() }
         pause.onSettings = { [weak self] in self?.presentSettings() }
         pause.onRestart = { [weak self] in self?.confirmRestart() }
-        pause.onMainMenu = { [weak self] in self?.endRun(to: .menu) }
+        pause.onMainMenu = { [weak self] in
+            self?.confirmLosingBoosts(title: L("MAIN MENU"), confirmTitle: L("CONFIRM"),
+                                      back: { [weak self] in self?.presentPause(returning: true) },
+                                      leave: { [weak self] in self?.endRun(to: .menu) })
+        }
         #if DEBUG
         pause.onDev = { [weak self] in self?.presentDevPanel(fromPause: true) }
         #endif
@@ -2395,16 +2399,26 @@ final class GameScene: SKScene {
     /// от смерти со всеми усилениями) — если они есть, сначала окно с их значками
     private func confirmRestart() {
         let exit: Exit = daily != nil ? .retryDaily : .restart(wave: waves.wave)
-        guard !run.perks.isEmpty else { endRun(to: exit); return }
+        confirmLosingBoosts(title: L("RESTART WAVE"), confirmTitle: L("RESTART"),
+                            back: { [weak self] in self?.presentPause(returning: true) },
+                            leave: { [weak self] in self?.endRun(to: exit) })
+    }
+
+    /// Уход из забега, после которого усиления пропадут («Волна заново», Арсенал после босса, главное меню
+    /// из паузы): если они есть — сначала окно с их значками (одинаковые — одним значком с «×N»);
+    /// `back` — вернуть окно, из которого пришли. Без усилений — сразу `leave`
+    private func confirmLosingBoosts(title: String, confirmTitle: String,
+                                     back: @escaping () -> Void, leave: @escaping () -> Void) {
+        guard !run.perks.isEmpty else { leave(); return }
         var icons: [(name: String, count: Int)] = []
         for perk in run.perks where !icons.contains(where: { $0.name == perk.icon }) {
             icons.append((perk.icon, run.perks.filter { $0 == perk }.count))
         }
-        let confirm = ConfirmOverlay(sceneSize: size, title: L("RESTART WAVE"),
+        let confirm = ConfirmOverlay(sceneSize: size, title: title,
                                      message: L("Boosts of this run will be lost"),
-                                     confirmTitle: L("RESTART"), icons: icons)
-        confirm.onCancel = { [weak self] in self?.presentPause(returning: true) }
-        confirm.onConfirm = { [weak self] in self?.endRun(to: exit) }
+                                     confirmTitle: confirmTitle, icons: icons)
+        confirm.onCancel = back
+        confirm.onConfirm = leave
         presentOverlay(confirm)
     }
 
@@ -2424,14 +2438,23 @@ final class GameScene: SKScene {
         presentOverlay(inventory)
     }
 
-    private func showBossVictory(boss: BossType, reward: Int) {
+    /// «Арсенал или дальше?» после босса. Арсенал заканчивает забег и усиления пропадают — если они есть,
+    /// сначала предупреждение (19.12.2026), «Отмена» возвращает это окно. `onContinue` — своё «дальше»
+    /// (после выбора класса — новая сцена), иначе волны продолжаются в этой
+    private func showBossVictory(boss: BossType, reward: Int, onContinue: (() -> Void)? = nil) {
         let victory = BossVictoryOverlay(sceneSize: size, bossName: boss.title, reward: reward)
         victory.onArmory = { [weak self] in
-            // Босс побеждён — следующая волна считается достигнутой (QUICK PLAY и выбор волны)
-            if let self { ProgressionStore.reachWave(self.waves.wave + 1) }
-            self?.endRun(to: .armory(wave: nil))
+            self?.confirmLosingBoosts(
+                title: L("GO TO ARMORY"), confirmTitle: L("ARMORY"),
+                back: { [weak self] in self?.showBossVictory(boss: boss, reward: reward, onContinue: onContinue) },
+                leave: { [weak self] in
+                    guard let self else { return }
+                    // Босс побеждён — следующая волна считается достигнутой (QUICK PLAY и выбор волны)
+                    ProgressionStore.reachWave(self.waves.wave + 1)
+                    self.endRun(to: .armory(wave: nil))
+                })
         }
-        victory.onContinue = { [weak self] in
+        victory.onContinue = onContinue ?? { [weak self] in
             self?.dismissOverlay()
             self?.waves.continueAfterBoss()
         }
@@ -2455,13 +2478,7 @@ final class GameScene: SKScene {
                     ProgressionStore.data.skillLoadout.append(skill)
                 }
             }
-            let victory = BossVictoryOverlay(sceneSize: self.size, bossName: BossType.forWave(self.waves.wave).title,
-                                             reward: self.lastBossReward)
-            victory.onArmory = { [weak self] in
-                if let self { ProgressionStore.reachWave(self.waves.wave + 1) }
-                self?.endRun(to: .armory(wave: nil))
-            }
-            victory.onContinue = { [weak self] in
+            self.showBossVictory(boss: BossType.forWave(self.waves.wave), reward: self.lastBossReward) { [weak self] in
                 guard let self, !self.isExiting, let view = self.view else { return }
                 self.isExiting = true
                 var next = self.waves.wave + 1
@@ -2478,7 +2495,6 @@ final class GameScene: SKScene {
                 scene.scaleMode = .resizeFill
                 view.presentScene(scene, transition: .fade(withDuration: 0.4))
             }
-            self.presentOverlay(victory)
         }
         presentOverlay(choice)
     }

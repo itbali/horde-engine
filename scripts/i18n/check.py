@@ -9,7 +9,8 @@
   - текстовые поля пакета игры assets/content/*.json (враги, боссы, оружие, навыки, апгрейды, классы, вещи
     и комплекты, усиления забега): `name`, `shortName`, `about`, `description`, `title`, `details`, `skillNote`
     и списки `card` (в rules.json текстов нет);
-  - надписи главного меню assets/main_menu/layout.json (`text`, `title`) и советы загрузки (skin.json → `loading.tips`).
+  - надписи главного меню assets/main_menu/layout.json (`text`, `title`) и советы загрузки (skin.json → `loading.tips`);
+  - подписи комиксов story/story.json (`caption`).
 
 Проверки: у каждого языка есть все ключи; спецификаторы (%d, %@, %.1f) те же и в том же
 количестве; нет лишних ключей; короткие подписи кнопок не длиннее бюджета.
@@ -105,6 +106,13 @@ def keys() -> list[str]:
     if skin.exists():
         for tip in (json.loads(skin.read_text()).get("loading") or {}).get("tips") or []:
             found.setdefault(tip, str(skin))
+    # Комиксы пакета: подписи панелей
+    story = ASSETS / "story/story.json"
+    if story.exists():
+        for scene in json.loads(story.read_text())["scenes"].values():
+            for panel in scene["panels"]:
+                if panel.get("caption"):
+                    found.setdefault(panel["caption"], str(story))
     bad = [k for k in found if "\\(" in k]
     if bad:
         sys.exit("интерполяция внутри ключа (нужен %d/%@): " + ", ".join(bad))

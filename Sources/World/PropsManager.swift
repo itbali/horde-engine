@@ -4,7 +4,7 @@ import SpriteKit
 /// участки 2000×2000 px TS (2640 единиц мира), на каждом 7–11 объектов, из них 2–3 декора,
 /// случайные места без наложений (20 попыток), пустой круг 400 px TS (528) в центре участка.
 /// Случай — детерминированный от координат участка: при возврате мир выглядит так же.
-/// Препятствия — с коллизией по контуру картинки; декор проходим (в TS тоже).
+/// Препятствия — с коллизией по непрозрачной части картинки (`solidRects`); декор проходим (в TS тоже).
 final class PropsManager {
     /// Сторона участка: 2000 px TS × 1.32
     static let chunkSize: CGFloat = 2000 * EnemyType.worldScale
@@ -344,20 +344,77 @@ final class PropsManager {
         return items.last
     }
 
-    /// Коллизия по контуру картинки (в TS — попиксельная по альфе); копия из кэша
-    private static func body(for name: String, texture: SKTexture, size: CGSize) -> SKPhysicsBody? {
+    /// Коллизия по альфе картинки (в TS — попиксельная): тело — сумма прямоугольников из `solidRects`;
+    /// копия из кэша. Раньше было SKPhysicsBody(texture:alphaThreshold:) — у ruins_wall, horde_barrier и
+    /// grave_mausoleum он не строил тело вовсе («Could not create physics body»), сквозь них ходили герой и
+    /// зомби, а у остальных контур закрывал 45–94% картинки и местами захватывал пустоту (19.12.2026)
+    static func body(for name: String, texture: SKTexture, size: CGSize) -> SKPhysicsBody? {
         let key = "\(name)@\(Int(size.width))"
         let template: SKPhysicsBody
         if let cached = bodyCache[key] {
             template = cached
         } else {
-            let made = SKPhysicsBody(texture: texture, alphaThreshold: 0.5, size: size)
+            let parts = solidRects(texture.cgImage(), size: size).map {
+                SKPhysicsBody(rectangleOf: $0.size, center: CGPoint(x: $0.midX, y: $0.midY))
+            }
+            guard !parts.isEmpty else { return nil }
+            let made = SKPhysicsBody(bodies: parts)
             made.isDynamic = false
             made.categoryBitMask = GameConfig.Physics.obstacle
             bodyCache[key] = made
             template = made
         }
         return template.copy() as? SKPhysicsBody
+    }
+
+    /// Сторона клетки тела препятствия, pt мира: мельче — точнее край, но больше прямоугольников
+    static let bodyCell: CGFloat = 14
+    /// Клетка твёрдая, если в ней не меньше этой доли непрозрачных пикселей (альфа ≥ 0,5): при ½ тонкие
+    /// колючая проволока и ограды выпадали; ⅓ закрывает 84–99% любой картинки и почти не захватывает пустоту
+    static let bodySolidShare = 0.35
+
+    /// Непрозрачная часть картинки прямоугольниками в координатах узла (центр — 0,0, y вверх) для размера
+    /// `size`: сетка клеток ~`bodyCell`, твёрдые клетки слиты в полосы по строке, одинаковые полосы — по
+    /// столбцу. Отдельные мелкие крошки (меньше трети клетки) тела не получают
+    static func solidRects(_ image: CGImage, size: CGSize) -> [CGRect] {
+        let w = image.width, h = image.height
+        guard w > 0, h > 0, size.width > 0, size.height > 0 else { return [] }
+        var rgba = [UInt8](repeating: 0, count: w * h * 4)
+        guard let ctx = CGContext(data: &rgba, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return [] }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        // Строка 0 буфера — верх картинки
+        let cols = max(1, Int((size.width / bodyCell).rounded()))
+        let rows = max(1, Int((size.height / bodyCell).rounded()))
+        var solid = [Bool](repeating: false, count: cols * rows)
+        for r in 0..<rows {
+            for c in 0..<cols {
+                let x0 = c * w / cols, x1 = (c + 1) * w / cols, y0 = r * h / rows, y1 = (r + 1) * h / rows
+                var opaque = 0
+                for y in y0..<y1 {
+                    for x in x0..<x1 where rgba[(y * w + x) * 4 + 3] >= 128 { opaque += 1 }
+                }
+                let total = (x1 - x0) * (y1 - y0)
+                solid[r * cols + c] = total > 0 && Double(opaque) >= Double(total) * bodySolidShare
+            }
+        }
+        var used = [Bool](repeating: false, count: cols * rows)
+        func free(_ r: Int, _ c: Int) -> Bool { solid[r * cols + c] && !used[r * cols + c] }
+        let cw = size.width / CGFloat(cols), ch = size.height / CGFloat(rows)
+        var rects: [CGRect] = []
+        for r in 0..<rows {
+            for c in 0..<cols where free(r, c) {
+                var lastCol = c
+                while lastCol + 1 < cols, free(r, lastCol + 1) { lastCol += 1 }
+                var lastRow = r
+                while lastRow + 1 < rows, (c...lastCol).allSatisfy({ free(lastRow + 1, $0) }) { lastRow += 1 }
+                for rr in r...lastRow { for cc in c...lastCol { used[rr * cols + cc] = true } }
+                rects.append(CGRect(x: CGFloat(c) * cw - size.width / 2, y: size.height / 2 - CGFloat(lastRow + 1) * ch,
+                                    width: CGFloat(lastCol - c + 1) * cw, height: CGFloat(lastRow - r + 1) * ch))
+            }
+        }
+        return rects
     }
 
     struct Loop {
