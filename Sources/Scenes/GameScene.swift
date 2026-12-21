@@ -237,6 +237,7 @@ final class GameScene: SKScene {
         // Джойстик в покое: центр ~67 pt от левого края и ~77 pt от низа (IMG_0313)
         joystick.restPosition = CGPoint(x: -size.width / 2 + view.safeAreaInsets.left + 67,
                                         y: -size.height / 2 + 77)
+        viewInsets = view.safeAreaInsets
         hud = HUDNode(sceneSize: size, insets: view.safeAreaInsets)
         hud.onPause = { [weak self] in self?.presentPause() }
         hud.onBackpack = { [weak self] in self?.presentInventory() }
@@ -377,6 +378,8 @@ final class GameScene: SKScene {
         }
         // Первая волна забега идёт сразу, без `onWaveStarted` — событие для неё бросаем здесь
         maybeStartEvent(startWave)
+        // Комикс-вступление перед первым забегом (если пакет его задал), затем — название карты
+        run(.sequence([.wait(forDuration: 0.35), .run { [weak self] in self?.presentStory(StoryStore.startScene) }]))
         // Название карты в начале забега (если пакет его задал) — чуть погодя, когда сцена уже на экране
         if let title = biome.title {
             run(.sequence([.wait(forDuration: 0.6), .run { [weak self] in
@@ -1902,6 +1905,8 @@ final class GameScene: SKScene {
         MusicManager.shared.play(.boss)
         Self.playRoar(GameContent.current.bossRoars)
         Haptics.heavy()
+        // Комикс перед первой встречей с боссом (мир на паузе, босс уже на месте)
+        presentStory("boss_" + type.rawValue)
     }
 
     /// Награда за босса: `coins.boss` × Greed, вещи (`ItemGenerator.bossDrops`)
@@ -1943,6 +1948,10 @@ final class GameScene: SKScene {
             }
         }
         addDrop(DropEntity(kind: .medkit, position: boss.position))
+        // Финал истории — после первой победы над последним боссом пакета: когда отыграет его смерть
+        if let last = StoryContent.current?.finaleAfter, boss.type.rawValue == last {
+            run(.sequence([.wait(forDuration: 2.2), .run { [weak self] in self?.presentStory("finale") }]))
+        }
     }
 
     /// Мини-босс повержен: `coins.miniBoss` монет (с множителями), сундук с баффом и одна вещь (`drops.items.fromMiniBoss`)
@@ -2327,6 +2336,25 @@ final class GameScene: SKScene {
     }
 
     // MARK: Оверлеи
+
+    /// Отступы экрана (вырезы): для комиксов, которые раскладываются на весь экран
+    private var viewInsets: UIEdgeInsets = .zero
+
+    /// Комикс пакета (`story/story.json`), если сцену `id` ещё не показывали: мир на паузе, пока игрок листает;
+    /// `then` — после закрытия. В задании дня комиксов нет
+    @discardableResult
+    private func presentStory(_ id: String, then: (() -> Void)? = nil) -> Bool {
+        guard daily == nil, state == .playing, let story = StoryStore.unseen(id) else { return false }
+        StoryStore.markSeen(id)
+        joystick.cancel()
+        let comic = ComicOverlay(sceneSize: size, story: story, insets: viewInsets)
+        comic.onFinish = { [weak self] in
+            self?.dismissOverlay()
+            then?()
+        }
+        presentOverlay(comic)
+        return true
+    }
 
     private func presentOverlay(_ node: SKNode) {
         state = .overlay
