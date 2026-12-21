@@ -377,6 +377,12 @@ final class GameScene: SKScene {
         }
         // Первая волна забега идёт сразу, без `onWaveStarted` — событие для неё бросаем здесь
         maybeStartEvent(startWave)
+        // Название карты в начале забега (если пакет его задал) — чуть погодя, когда сцена уже на экране
+        if let title = biome.title {
+            run(.sequence([.wait(forDuration: 0.6), .run { [weak self] in
+                self?.hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
+            }]))
+        }
         #if DEBUG
         applySandboxOnStart()
         refreshDevHUDButton()
@@ -1104,8 +1110,8 @@ final class GameScene: SKScene {
         prewarm.schedule(wave: wave)
         let newMap = switchBiome(to: Self.biome(wave: wave, daily: daily))
         hud.showBanner(L("Wave %d", wave), duration: 1.5)
-        // Название карты — при входе в неё и в начале забега (если пакет его задал)
-        if newMap || wave == startWave, let title = biome.title {
+        // Название карты — при входе в неё (если пакет его задал)
+        if newMap, let title = biome.title {
             hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
         }
         if run.goal?.kind == .reachWave { advanceGoal(by: 0, setTo: wave) }
