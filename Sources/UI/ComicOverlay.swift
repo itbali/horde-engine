@@ -107,7 +107,8 @@ final class ComicOverlay: SKNode {
         hint.text = L("TAP TO CONTINUE")
         hint.fontSize = 12
         hint.fontColor = Self.ink.withAlphaComponent(0.7)
-        hint.position = CGPoint(x: 0, y: -sceneSize.height / 2 + 10)
+        // Выше системной полоски «домой», но под страницей
+        hint.position = CGPoint(x: 0, y: -sceneSize.height / 2 + (insets.bottom > 0 ? 23 : 10))
         hint.zPosition = 30
         hint.run(.repeatForever(.sequence([.fadeAlpha(to: 0.3, duration: 0.6), .fadeAlpha(to: 1, duration: 0.6)])))
         addChild(hint)
