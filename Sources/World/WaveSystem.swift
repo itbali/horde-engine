@@ -249,10 +249,13 @@ final class WaveSystem {
         return nil
     }
 
+    /// Множители веса врагов от карты (`Biome.enemies`): на болоте чаще жабы
+    var enemyWeights: [String: Double] = [:]
+
     /// Взвешенная рулетка по типам, открытым к текущей волне
     private func pickType() -> EnemyType? {
         let unlocked = EnemyType.allCases.filter { $0.unlockWave <= wave }
-        let weights = unlocked.map { $0.spawnWeight(wave: wave) }
+        let weights = unlocked.map { $0.spawnWeight(wave: wave) * (enemyWeights[$0.rawValue] ?? 1) }
         let totalWeight = weights.reduce(0, +)
         guard totalWeight > 0 else { return nil }
         var roll = Double.random(in: 0..<totalWeight)

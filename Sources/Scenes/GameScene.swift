@@ -172,6 +172,7 @@ final class GameScene: SKScene {
         self.playerClass = ProgressionStore.playerClass
         self.biome = Self.biome(wave: self.startWave, daily: daily)
         self.waves = WaveSystem(startWave: self.startWave)
+        self.waves.enemyWeights = biome.enemies ?? [:]
         super.init(size: size)
     }
 
@@ -1119,6 +1120,7 @@ final class GameScene: SKScene {
     private func switchBiome(to newBiome: Biome) {
         guard newBiome.name != biome.name else { return }
         biome = newBiome
+        waves.enemyWeights = newBiome.enemies ?? [:]
         background.setBiome(newBiome.name)
         props.removeAll()
         props = PropsManager(biome: newBiome, worldNode: worldNode, clearPoint: player.position)
