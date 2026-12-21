@@ -74,7 +74,7 @@ final class DevPanelTests: XCTestCase {
         let scene = GameScene(size: CGSize(width: 667, height: 375), startWave: 3)
         let sections = scene.devSections(.build)
         XCTAssertEqual(sections.count, 1)
-        XCTAssertEqual(sections[0].actions.map(\.title), PlayerClass.allCases.map { L($0.def.title) } + ["NO CLASS"])
+        XCTAssertEqual(sections[0].actions.map(\.title), PlayerClass.allCases.map { $0.rawValue.uppercased() } + ["NO CLASS"])
     }
 
     /// Ключ выбора — тот же, что читает `ClassSpecs.chosen`: выбор из панели действует
