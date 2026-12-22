@@ -560,10 +560,16 @@ final class HUDNode: SKNode {
         return abs(local.x - statusRow.position.x) <= halfWidth && abs(local.y - statusRow.position.y) <= 20
     }
 
-    /// Ряд иконок под счётчиком волны: статусы игрока (hd_-варианты) + баффы.
+    /// Значок погоды или времени суток (`ui_icons`)
+    struct FieldIcon {
+        let name: String
+        let texture: SKTexture
+    }
+
+    /// Ряд иконок под счётчиком волны: погода и время суток, статусы игрока (hd_-варианты), баффы.
     /// Перестраивается только при изменении состава — не каждый кадр.
-    func updatePlayerStatuses(_ kinds: [StatusKind], extraBuffs: [String], expiring: Set<String> = []) {
-        let key = kinds.map(\.rawValue).joined(separator: ",") + "|" + extraBuffs.joined(separator: ",")
+    func updatePlayerStatuses(_ kinds: [StatusKind], extraBuffs: [String], expiring: Set<String> = [], field: [FieldIcon] = []) {
+        let key = field.map(\.name).joined(separator: ",") + "|" + kinds.map(\.rawValue).joined(separator: ",") + "|" + extraBuffs.joined(separator: ",")
         // Мигание кончающихся баффов — без перестройки ряда
         for case let icon as SKSpriteNode in statusRow.children {
             let blinking = icon.action(forKey: "expiring") != nil
@@ -581,11 +587,12 @@ final class HUDNode: SKNode {
         lastStatusKey = key
 
         statusRow.removeAllChildren()
-        let names = kinds.map(\.hudIconName) + extraBuffs
+        let icons = field.map { ($0.name, $0.texture) }
+            + (kinds.map(\.hudIconName) + extraBuffs).map { ($0, AssetStore.texture(.buffs, $0)) }
         let step: CGFloat = 22
-        let startX = -CGFloat(names.count - 1) * step / 2
-        for (index, name) in names.enumerated() {
-            let icon = SKSpriteNode(texture: AssetStore.texture(.buffs, name))
+        let startX = -CGFloat(icons.count - 1) * step / 2
+        for (index, (name, texture)) in icons.enumerated() {
+            let icon = SKSpriteNode(texture: texture)
             icon.size = CGSize(width: 20, height: 20)
             icon.position = CGPoint(x: startX + CGFloat(index) * step, y: 0)
             icon.name = name
@@ -626,7 +633,8 @@ final class HUDNode: SKNode {
         showToast(texture: AssetStore.texture(iconCategory, iconName), text: text)
     }
 
-    func showToast(texture: SKTexture?, text: String) {
+    /// `seconds` — сколько висит: длинное пояснение читается дольше
+    func showToast(texture: SKTexture?, text: String, seconds: TimeInterval = 1.6) {
         let toast = SKNode()
         toast.zPosition = 10
 
@@ -660,7 +668,7 @@ final class HUDNode: SKNode {
         toasts.append(toast)
         addChild(toast)
         toast.run(.sequence([
-            .wait(forDuration: 1.6),
+            .wait(forDuration: seconds),
             .group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 24, duration: 0.4)]),
             .removeFromParent(),
         ]))

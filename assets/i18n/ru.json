@@ -785,5 +785,15 @@
  "Signs next to colors: rarity, loot, danger": "Знаки рядом с цветом: редкость, добыча, опасность",
  "Larger numbers, cards and hints": "Крупнее цифры, карточки и подсказки",
  "Buttons on the left, joystick on the right": "Кнопки слева, джойстик справа",
- "The world slows down at key moments": "Мир замедляется в важные моменты"
+ "The world slows down at key moments": "Мир замедляется в важные моменты",
+ "Rain": "Дождь",
+ "Fire burns out twice as fast, shots jump to one more enemy": "Огонь гаснет вдвое быстрее, выстрелы перескакивают ещё на одного врага",
+ "Fog": "Туман",
+ "You see and shoot less far, enemies are slower": "Видно и стрелять можно не так далеко, враги медленнее",
+ "Snowfall": "Снегопад",
+ "Everyone is slower, cold holds longer": "Все медленнее, холод держится дольше",
+ "Day": "День",
+ "Dusk": "Сумерки",
+ "Night": "Ночь",
+ "Enemies are angrier and tougher, but drop more loot and coins": "Враги злее и крепче, но с них больше вещей и монет"
 }

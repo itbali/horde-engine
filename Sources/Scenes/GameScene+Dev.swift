@@ -152,13 +152,9 @@ extension GameScene {
                     act(waves.debugHold ? "HOLD: ON" : "HOLD: OFF", tint: waves.debugHold ? gold : nil, stay: true) {
                         $0.waves.debugHold.toggle()
                     },
-                    act("GOLDEN ENEMY") { $0.spawnGoldenEnemy() },
-                    act("AMBUSH") { $0.spawnAmbush() },
-                    act("GUARDED CHEST") { $0.spawnGuardedChest() },
                 ]),
                 Section("CHOICE WINDOWS", [
                     act("BOOST CHOICE") { scene in scene.showPerkChoice { [weak scene] in scene?.dismissOverlay() } },
-                    act("EVENT", stay: GameContent.current.events == nil) { $0.showRunEvent(evenIfOff: true) },
                     act("SYNERGY") { $0.devSynergy() },
                     act("EVOLVE WEAPON") { $0.devEvolve() },
                     act("BOSS VICTORY") { $0.devVictory() },
@@ -166,6 +162,16 @@ extension GameScene {
                     act("SHARE CARD", stay: true) { $0.devShare() },
                 ] + ClassSpecs.tiers.map { tier in act("SPEC \(tier)") { $0.devSpecChoice(tier: tier) } }),
             ]
+
+        case .events:
+            return [
+                Section("NOW", [
+                    act("GOLDEN ENEMY") { $0.spawnGoldenEnemy() },
+                    act("AMBUSH") { $0.spawnAmbush() },
+                    act("GUARDED CHEST") { $0.spawnGuardedChest() },
+                    act("EVENT", stay: GameContent.current.events == nil) { $0.showRunEvent(evenIfOff: true) },
+                ]),
+            ] + devFieldSection
 
         case .loot:
             let rarities: [(String, ItemRarity)] = [("COMMON", .common), ("MAGIC", .magic), ("RARE", .rare),

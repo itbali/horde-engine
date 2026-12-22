@@ -111,7 +111,7 @@ extension GameScene {
             expiring.insert(buff.iconName)
         }
         for (kind, instance) in player.statuses.active where instance.remaining < 1.5 { expiring.insert(kind.hudIconName) }
-        hud.updatePlayerStatuses(statusKinds, extraBuffs: buffs, expiring: expiring)
+        hud.updatePlayerStatuses(statusKinds, extraBuffs: buffs, expiring: expiring, field: fieldIcons)
 
         if let boss = bosses.first(where: { !$0.type.isMini }) {
             hud.updateBoss(fraction: CGFloat(boss.hp) / CGFloat(boss.maxHP))

@@ -60,6 +60,8 @@ final class GameContent {
     let synergies: [SynergyDef]
     /// События между волнами (`events.json`, необязательный файл)
     let events: RunEventsFile?
+    /// Погода и время суток (`world.json`, необязательный файл)
+    let world: WorldFile?
     /// Результат эволюции → самое первое оружие цепочки
     let evolutionRoot: [String: String]
     /// Комплекты и шаблоны вещей в порядке файла (`items.json`)
@@ -199,6 +201,14 @@ final class GameContent {
             events = file
         } else {
             events = nil
+        }
+        if let data = load("world") {
+            try WorldFile.shape.check(data, file: "world")
+            let file = try file("world", WorldFile.self)
+            try file.validate(enemy: { enemyIndex[$0] != nil }, map: { biomeNames.contains($0) })
+            world = file
+        } else {
+            world = nil
         }
 
         classes = try file("classes", ClassesFile.self).classes

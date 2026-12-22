@@ -80,9 +80,10 @@ enum ItemGenerator {
     }
 
     /// Дроп с обычного врага: вещь редкостей `fromEnemies` (зомби-игра: common/magic/rare) или nil.
-    static func enemyDrop(wave: Int, rng: inout some RandomNumberGenerator) -> GameItem? {
+    /// `mult` — множитель шанса от погоды и времени суток
+    static func enemyDrop(wave: Int, mult: Double = 1, rng: inout some RandomNumberGenerator) -> GameItem? {
         // TS: if (Math.random() > chance) return null
-        guard Double.random(in: 0..<1, using: &rng) <= enemyDropChance(wave: wave) else { return nil }
+        guard Double.random(in: 0..<1, using: &rng) <= enemyDropChance(wave: wave) * mult else { return nil }
         return random(allowed: Set(rules.fromEnemies), rng: &rng)
     }
 
@@ -113,9 +114,9 @@ enum ItemGenerator {
         return random(allowed: allowed, rng: &g)
     }
 
-    static func enemyDrop(wave: Int) -> GameItem? {
+    static func enemyDrop(wave: Int, mult: Double = 1) -> GameItem? {
         var g = SystemRandomNumberGenerator()
-        return enemyDrop(wave: wave, rng: &g)
+        return enemyDrop(wave: wave, mult: mult, rng: &g)
     }
 
     static func bossDrops(playerClassRaw: String?) -> [GameItem] {

@@ -72,7 +72,7 @@ extension GameScene {
         case "ammo": addDrop(DropEntity(kind: .ammoBox, position: side))
         default: break
         }
-        if daily == nil, !enemy.isMinion, enemy.generation == 0, let item = ItemGenerator.enemyDrop(wave: waves.wave) {
+        if daily == nil, !enemy.isMinion, enemy.generation == 0, let item = ItemGenerator.enemyDrop(wave: waves.wave, mult: player.field.loot) {
             addDrop(DropEntity(kind: .item(item), position: CGPoint(x: point.x + 20, y: point.y)))
         }
     }

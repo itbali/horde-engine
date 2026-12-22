@@ -41,10 +41,12 @@ final class EnemyEntity: Entity {
         let randomMod = CGFloat.random(in: 0.9...1.1)
         let eliteHP = isElite ? Difficulty.eliteHP : 1
         let eliteDamage = isElite ? Difficulty.eliteDamage : 1
-        maxHP = max(1, Int((CGFloat(stats.maxHP) * randomMod * Difficulty.hpMod(wave: wave) * eliteHP * split.hp).rounded()))
+        // Погода и время суток — здесь: через этот вход проходят все обычные враги (волна, события, свита, половинки)
+        let field = target.field
+        maxHP = max(1, Int((CGFloat(stats.maxHP) * randomMod * Difficulty.hpMod(wave: wave) * eliteHP * split.hp * field.enemyHP).rounded()))
         self.hp = maxHP
         let damage = max(1, Int((CGFloat(stats.damage) * randomMod * Difficulty.damageMod(wave: wave) * eliteDamage
-                                 * split.damage).rounded()))
+                                 * split.damage * field.enemyDamage).rounded()))
         let height = stats.height * randomMod * (isElite ? Difficulty.eliteScale : 1) * split.size
 
         let textureName = element.map { "\(type.art)_\($0.rawValue)" } ?? type.art
@@ -79,6 +81,7 @@ final class EnemyEntity: Entity {
         statuses.iconAnchorY = stats.height * 0.62
         statuses.dotMultiplier = 0.2
         statuses.showsIcons = false
+        statuses.durationMult = field.statuses
         statuses.onTickDamage = { [weak self] damage, _ in self?.takeDamage(damage, fromDoT: true) }
 
         addComponent(statuses)
@@ -90,7 +93,7 @@ final class EnemyEntity: Entity {
             self.animator = animator
             baseFrames = (frames, visual)
         }
-        let chase = ChaseComponent(target: target, speed: stats.speed * split.speed,
+        let chase = ChaseComponent(target: target, speed: stats.speed * split.speed * field.enemySpeed,
                                    stopDistance: stats.attackRange * 0.8 * split.size, sprite: sprite)
         // Держится поодаль (плевальщик, крикун, гранатомётчик, некромант — `keepDistance` в пакете)
         if let keep = type.def.keepDistance {

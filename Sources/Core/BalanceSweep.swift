@@ -6,7 +6,7 @@ import SpriteKit
 enum BalanceSweep {
     /// Настройка прогона (JSON из переменной окружения `SWEEP`)
     struct Config: Decodable {
-        /// Что сравнивать: `weapons`, `perks`, `classes`
+        /// Что сравнивать: `weapons`, `perks`, `classes`, `world` (погода и время суток — `world.json`)
         var groups: [String] = ["weapons", "perks", "classes"]
         /// Повторов каждого случая
         var runs = 4
@@ -45,6 +45,8 @@ enum BalanceSweep {
         let weapon: String
         var classID: String?
         var perks: [String] = []
+        /// Погода и время суток на весь забег; в остальных группах их нет
+        var field: [String] = []
         let wave: Int
         let run: Int
     }
@@ -57,6 +59,8 @@ enum BalanceSweep {
         /// Пройдено волн с долей текущей
         let progress: Double
         let kills: Int
+        /// Заработано монет
+        let coins: Int
         /// Нанесённый урон (без лишнего по добитым) и полученный
         let dealt: Int
         let taken: Int
@@ -94,6 +98,12 @@ enum BalanceSweep {
                     out.append(Case(group: "classes", id: "none", weapon: base.rawValue, wave: wave, run: run))
                     for c in PlayerClass.allCases where wanted(c.rawValue) {
                         out.append(Case(group: "classes", id: c.rawValue, weapon: base.rawValue, classID: c.rawValue, wave: wave, run: run))
+                    }
+                }
+                if config.groups.contains("world"), let world = pack.world {
+                    out.append(Case(group: "world", id: "clear", weapon: base.rawValue, wave: wave, run: run))
+                    for c in (world.dayCycle?.phases ?? []) + (world.weather?.kinds ?? []) where c.isNotable && wanted(c.id) {
+                        out.append(Case(group: "world", id: c.id, weapon: base.rawValue, field: [c.id], wave: wave, run: run))
                     }
                 }
             }
@@ -139,6 +149,7 @@ enum BalanceSweep {
         let state = RunState()
         state.perks = test.perks.compactMap(RunPerk.init(rawValue:))
         let scene = GameScene(size: size, startWave: test.wave, run: state)
+        scene.devField = test.field
         view.presentScene(scene)
         if scene.player == nil { scene.didMove(to: view) }
         view.isPaused = true
@@ -160,7 +171,7 @@ enum BalanceSweep {
         let wave = scene.waves
         let result = Result(test: test, seconds: scene.elapsed, died: died,
                             progress: Double(wave.wave - test.wave) + Double(wave.hostilesKilled) / Double(max(1, wave.total)),
-                            kills: scene.kills, dealt: Bench.dealt, taken: scene.benchTaken,
+                            kills: scene.kills, coins: scene.runCoins, dealt: Bench.dealt, taken: scene.benchTaken,
                             takenBy: scene.player.benchTakenBySource, maxHP: scene.player.maxHP)
         renderer.scene = nil
         view.presentScene(nil)

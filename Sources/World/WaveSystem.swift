@@ -214,8 +214,8 @@ final class WaveSystem {
     /// Враги сверх волны (события: засада, охрана сундука): тип волны, правила испытания дня.
     /// `elite: true` — точно элита
     func extraEnemy(target: PlayerEntity, elite: Bool = false) -> EnemyEntity? {
-        guard let type = pickType() else { return nil }
-        let isElite = elite || Double.random(in: 0..<1) < Difficulty.eliteChance(wave: wave)
+        guard let type = pickType(field: target.field.weights) else { return nil }
+        let isElite = elite || Double.random(in: 0..<1) < Difficulty.eliteChance(wave: wave) * target.field.elite
         let enemy = EnemyEntity(type: type, wave: wave, target: target, isElite: isElite)
         if speedMultiplier != 1, let chase = enemy.component(ofType: ChaseComponent.self) {
             chase.speed *= speedMultiplier
@@ -224,10 +224,10 @@ final class WaveSystem {
     }
 
     private func spawnEnemy(visibleRect: CGRect, target: PlayerEntity) -> EnemyEntity? {
-        guard let type = pickType() else { return nil }
+        guard let type = pickType(field: target.field.weights) else { return nil }
         let eliteChance = eliteMultiplier > 1 ? max(0.1, Difficulty.eliteChance(wave: wave) * eliteMultiplier)
                                              : Difficulty.eliteChance(wave: wave)
-        let elite = Double.random(in: 0..<1) < eliteChance
+        let elite = Double.random(in: 0..<1) < eliteChance * target.field.elite
         let enemy = EnemyEntity(type: type, wave: wave, target: target, isElite: elite)
         if speedMultiplier != 1, let chase = enemy.component(ofType: ChaseComponent.self) {
             chase.speed *= speedMultiplier
@@ -255,10 +255,10 @@ final class WaveSystem {
     /// Множители веса врагов от карты (`Biome.enemies`): на болоте чаще жабы
     var enemyWeights: [String: Double] = [:]
 
-    /// Взвешенная рулетка по типам, открытым к текущей волне
-    private func pickType() -> EnemyType? {
+    /// Взвешенная рулетка по типам, открытым к текущей волне; `field` — веса погоды и времени суток поверх карты
+    private func pickType(field: [String: Double] = [:]) -> EnemyType? {
         let unlocked = EnemyType.allCases.filter { $0.unlockWave <= wave }
-        let weights = unlocked.map { $0.spawnWeight(wave: wave) * (enemyWeights[$0.rawValue] ?? 1) }
+        let weights = unlocked.map { $0.spawnWeight(wave: wave) * (enemyWeights[$0.rawValue] ?? 1) * (field[$0.rawValue] ?? 1) }
         let totalWeight = weights.reduce(0, +)
         guard totalWeight > 0 else { return nil }
         var roll = Double.random(in: 0..<totalWeight)

@@ -44,6 +44,8 @@ struct RunSave: Codable, Equatable {
     var bosses: Int
     var seconds: Int
     var segment: RunSegment?
+    /// Зерно забега (`RunSeed`): после выхода из игры погода та же. Нет — запись старой версии
+    var seed: UInt64?
 
     /// Проклятие события — ссылкой на пакет: эффект и тексты берутся оттуда
     struct Curse: Codable, Equatable {
@@ -126,6 +128,7 @@ extension RunState {
         pending = save.pending
         afterBoss = save.afterBoss
         tools = save.tools
+        if let seed = save.seed { self.seed = seed }
         resumed = Resumed(hp: save.hp, weapons: save.weapons, weaponIndex: save.weaponIndex)
     }
 }

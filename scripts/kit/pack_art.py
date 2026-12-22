@@ -70,6 +70,10 @@ def pack_prefixes() -> set[str]:
     out |= {f"items/{i['id']}" for i in items["items"]}
     out |= {f"ui_icons/{p['icon']}" for p in perks["perks"]}
     out |= {f"skills/{u['icon']}" for u in upgrades["upgrades"]}
+    if (CONTENT / "world.json").exists():
+        world = load("world")
+        conditions = world.get("weather", {}).get("kinds", []) + world.get("dayCycle", {}).get("phases", [])
+        out |= {f"ui_icons/{c['icon']}" for c in conditions if c.get("icon")}
     return out
 
 

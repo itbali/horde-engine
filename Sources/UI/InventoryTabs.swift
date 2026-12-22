@@ -129,6 +129,8 @@ struct RunNote {
     let details: String
     var badge: String?
     var harmful = false
+    /// Действует прямо сейчас, а не до конца забега (погода, время суток) — в раздел «Сейчас действует»
+    var now = false
 }
 
 /// Вкладка «Герой и баффы»: что действует прямо сейчас и сколько осталось, усиления забега, класс с его
@@ -147,11 +149,14 @@ final class HeroTabNode: InventoryListNode {
 
     init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk], notes: [RunNote] = []) {
         super.init()
+        let current = notes.filter(\.now), notes = notes.filter { !$0.now }
         header(L("ACTIVE NOW"))
-        if effects.isEmpty {
+        if effects.isEmpty, current.isEmpty {
             note(L("No temporary buffs right now. They drop from chests inside crates."))
         } else {
-            entries(effects.map {
+            entries(current.map {
+                Entry(texture: $0.texture, title: $0.title, details: [$0.details], badge: $0.badge, color: DialogOverlay.gold)
+            } + effects.map {
                 Entry(texture: AssetStore.texture(.buffs, $0.icon), title: $0.title, details: [$0.details],
                       badge: L("%d s", max(1, Int($0.remaining.rounded(.up)))),
                       color: $0.harmful ? Self.harmful : Skin.ink(1))

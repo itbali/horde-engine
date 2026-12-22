@@ -114,6 +114,8 @@ final class RunState {
         return curses.count != before
     }
 
+    /// Из него — всё повторяемое в забеге (`RunSeed`): погода
+    var seed = RunSeed.random()
     var goal: RunGoal?
     var goalProgress = 0
     var goalDone = false

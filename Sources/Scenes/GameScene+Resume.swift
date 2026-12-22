@@ -37,7 +37,8 @@ extension GameScene {
                        lastEvent: run.lastEvent, announced: run.announced.sorted(), goal: run.goal, goalProgress: run.goalProgress,
                        goalDone: run.goalDone, firstWave: run.firstWave ?? startWave, countedForWeekly: run.countedForWeekly,
                        revived: run.revived, pending: run.pending, afterBoss: run.afterBoss, tools: run.tools,
-                       kills: run.kills, coins: run.coins, bosses: run.bosses, seconds: run.seconds, segment: closed ? nil : segment)
+                       kills: run.kills, coins: run.coins, bosses: run.bosses, seconds: run.seconds, segment: closed ? nil : segment,
+                       seed: run.seed)
     }
 
     /// Что эта сцена добавит в историю

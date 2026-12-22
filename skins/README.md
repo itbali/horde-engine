@@ -149,7 +149,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    поля `skin.json`, entitlements в `project.yml` и записи в App Store Connect.
 12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
    `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
-   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoComfort colorMarks,bigText,leftHand` —
+   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoField night,rain` — погода и время суток; `-demoComfort colorMarks,bigText,leftHand` —
    крупный текст, знаки у цвета, левая рука; `-demoKeys 3:81,3.4:40` — нажатия клавиш по секундам (коды HID).
 
 ## Музыка по накалу боя

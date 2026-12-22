@@ -51,6 +51,10 @@ final class PlayerEntity: Entity {
 
     /// Итоговые статы (апгрейды + класс + экипировка); пересобирает сцена
     var stats = PlayerStats()
+    /// Погода и время суток (`world.json`): ставит сцена, враги читают при рождении
+    var field = FieldModifiers() {
+        didSet { statuses.durationMult = field.statuses }
+    }
     /// Боевые эффекты усилений забега (`CombatExtras`): ставит сцена вместе со статами
     var extras = CombatExtras() {
         didSet {

@@ -785,5 +785,15 @@
  "Signs next to colors: rarity, loot, danger": "Zeichen neben Farben: Seltenheit, Beute, Gefahr",
  "Larger numbers, cards and hints": "Größere Zahlen, Karten und Hinweise",
  "Buttons on the left, joystick on the right": "Tasten links, Joystick rechts",
- "The world slows down at key moments": "Die Welt wird in wichtigen Momenten langsamer"
+ "The world slows down at key moments": "Die Welt wird in wichtigen Momenten langsamer",
+ "Rain": "Regen",
+ "Fire burns out twice as fast, shots jump to one more enemy": "Feuer erlischt doppelt so schnell, Schüsse springen auf einen Gegner mehr",
+ "Fog": "Nebel",
+ "You see and shoot less far, enemies are slower": "Sicht und Reichweite sind kürzer, Gegner sind langsamer",
+ "Snowfall": "Schneefall",
+ "Everyone is slower, cold holds longer": "Alle sind langsamer, Kälte hält länger an",
+ "Day": "Tag",
+ "Dusk": "Dämmerung",
+ "Night": "Nacht",
+ "Enemies are angrier and tougher, but drop more loot and coins": "Gegner sind wütender und zäher, lassen aber mehr Beute und Münzen fallen"
 }

@@ -31,7 +31,7 @@ extension GameScene {
     func refreshRunCombat() {
         let level = playerClass.map { ClassMastery.level(kills: ProgressionStore.data.classKills[$0.rawValue] ?? 0) } ?? 0
         let mastery = (playerClass?.def.perks ?? []).filter { level >= $0.level }.map(\.effect)
-        player.extras = CombatExtras(base: mastery, run: run.effects, caps: GameRules.current.perkCaps)
+        player.extras = CombatExtras(base: mastery, run: run.effects + player.field.hero, caps: GameRules.current.perkCaps)
         runCombat.synergies = SynergyDef.active(run.perks)
     }
 
@@ -197,9 +197,9 @@ extension GameScene {
         Haptics.light()
     }
 
-    /// Строки вкладки «Герой и баффы»: проклятия, сочетания, эволюции
+    /// Строки вкладки «Герой и баффы»: погода и время суток, проклятия, сочетания, эволюции
     var runNotes: [RunNote] {
-        run.curses.map { RunNote(texture: UIIcon.texture($0.icon), title: $0.title, details: $0.details,
+        fieldNotes + run.curses.map { RunNote(texture: UIIcon.texture($0.icon), title: $0.title, details: $0.details,
                                  badge: L("%d waves", $0.wavesLeft), harmful: true) }
             + SynergyDef.active(run.perks).map { RunNote(texture: UIIcon.texture($0.icon), title: L($0.title), details: L($0.details),
                                                          badge: L("SYNERGY")) }

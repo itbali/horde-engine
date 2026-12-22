@@ -8,7 +8,7 @@ import SpriteKit
 /// выбор правила задания) — тогда вкладка перерисовывается с новыми подписями.
 final class DevPanelOverlay: DialogOverlay {
     enum Tab: String, CaseIterable {
-        case sandbox, bosses, enemies, wave, loot, hero, skills, build, mission, world
+        case sandbox, bosses, enemies, wave, events, loot, hero, skills, build, mission, world
 
         var title: String {
             switch self {
@@ -17,6 +17,7 @@ final class DevPanelOverlay: DialogOverlay {
             case .bosses: return "BOSSES"
             case .enemies: return "ENEMIES"
             case .wave: return "WAVE"
+            case .events: return "EVENTS"
             case .loot: return "LOOT"
             case .hero: return "HERO"
             case .build: return "CLASS"
@@ -88,9 +89,12 @@ final class DevPanelOverlay: DialogOverlay {
         self.content = content
         self.tab = tab
         super.init(sceneSize: sceneSize, dim: 0.85)
-        let tabWidth = min(104, usableWidth / CGFloat(tabs.count) - 4)
+        // Вкладок много: на узком экране ряд шире остального и почти без промежутков, иначе подписи мельче 9 pt
+        let narrow = sceneSize.width < 760
+        let gap: CGFloat = narrow ? 2 : 4
+        let tabWidth = min(104, (narrow ? sceneSize.width - 16 : usableWidth) / CGFloat(tabs.count) - gap)
         for (i, t) in tabs.enumerated() {
-            let x = (CGFloat(i) - CGFloat(tabs.count - 1) / 2) * (tabWidth + 4)
+            let x = (CGFloat(i) - CGFloat(tabs.count - 1) / 2) * (tabWidth + gap)
             let button = addButton(t.title, at: CGPoint(x: x, y: top - 20), size: CGSize(width: tabWidth, height: 28)) {
                 [weak self] in self?.show(t)
             }

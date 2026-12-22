@@ -19,19 +19,22 @@ final class WorldAmbience {
         case rise(SKColor, rate: CGFloat)
         /// Светлячки/блёстки: мерцают на месте
         case twinkle(SKColor, rate: CGFloat)
+        /// Дождь (штрихи) или снег (хлопья): падают быстро и под наклоном
+        case fall(SKColor, rate: CGFloat, size: CGFloat, speed: CGFloat, slant: CGFloat, streak: Bool)
+
+        init(_ p: Biome.Ambience.Particles) {
+            switch p.kind {
+            case "rise": self = .rise(p.color.color, rate: p.rate)
+            case "twinkle": self = .twinkle(p.color.color, rate: p.rate)
+            case "fall": self = .fall(p.color.color, rate: p.rate, size: p.size, speed: p.speed, slant: p.slant, streak: p.streak)
+            default: self = .drift(p.color.color, rate: p.rate, size: p.size, glow: p.glow)
+            }
+        }
     }
 
     /// Атмосфера из пакета (`ambience` у биома в content/biomes.json)
     private static func style(_ a: Biome.Ambience) -> Style {
-        var particles: Particles?
-        if let p = a.particles {
-            switch p.kind {
-            case "rise": particles = .rise(p.color.color, rate: p.rate)
-            case "twinkle": particles = .twinkle(p.color.color, rate: p.rate)
-            default: particles = .drift(p.color.color, rate: p.rate, size: p.size, glow: p.glow)
-            }
-        }
-        return Style(fog: a.fog.color, fogAlpha: a.fogAlpha, particles: particles)
+        Style(fog: a.fog.color, fogAlpha: a.fogAlpha, particles: a.particles.map(Particles.init))
     }
 
     /// Атмосфера биома по имени; у биома без `ambience` в пакете — никакой (ни тумана, ни частиц)
@@ -44,9 +47,16 @@ final class WorldAmbience {
     private let size: CGSize
     private let reduceMotion = MetaStore.reduceEffects
 
-    /// Два слоя тумана — каждый из 3×3 плиток бесшовной текстуры, сдвигаются по модулю плитки
-    private var fogLayers: [(node: SKNode, tile: CGFloat, wind: CGVector, parallax: CGFloat)] = []
-    private var emitter: SKEmitterNode?
+    /// Один «воздух»: туман, частицы и тьма. У биома свой, у погоды и времени суток — свои поверх
+    private struct Air {
+        /// Два слоя тумана — каждый из 3×3 плиток бесшовной текстуры, сдвигаются по модулю плитки
+        var fog: [(node: SKNode, tile: CGFloat, wind: CGVector, parallax: CGFloat)] = []
+        var emitter: SKEmitterNode?
+        var shade: SKNode?
+    }
+    private var air = Air()
+    private var fieldAir: [String: Air] = [:]
+    private let baseZ: CGFloat
     private var time: TimeInterval = 0
 
     /// Кровь на земле: старые пятна убираем, чтобы не копились
@@ -58,28 +68,79 @@ final class WorldAmbience {
         self.camera = camera
         self.world = world
         self.size = sceneSize
+        baseZ = z
 
         let vignette = SKSpriteNode(texture: Self.vignetteTexture, size: CGSize(width: sceneSize.width * 1.05,
                                                                               height: sceneSize.height * 1.05))
         vignette.zPosition = z + 2
         vignette.alpha = 0.55
         camera.addChild(vignette)
-        apply(biome: biome, z: z)
+        apply(biome: biome)
     }
 
     /// Смена биома: новый туман и частицы
-    func apply(biome: String, z: CGFloat? = nil) {
-        let z = z ?? fogLayers.first?.node.zPosition ?? GameConfig.Z.effects + 5
-        fogLayers.forEach { $0.node.removeFromParent() }
-        fogLayers.removeAll()
-        emitter?.removeFromParent()
-        emitter = nil
+    func apply(biome: String) {
+        remove(air)
+        air = Self.style(for: biome).map { makeAir($0, z: baseZ) } ?? Air()
+    }
 
-        guard var style = Self.style(for: biome) else { return }
+    /// Погода и время суток: появляются и тают плавно, смена биома их не трогает
+    func apply(field: [FieldCondition]) {
+        let wanted = field.filter { $0.look != nil }
+        for (id, old) in fieldAir where !wanted.contains(where: { $0.id == id }) {
+            remove(old, fade: Self.fade)
+            fieldAir[id] = nil
+        }
+        for condition in wanted where fieldAir[condition.id] == nil {
+            guard let look = condition.look else { continue }
+            var new = makeAir(Style(fog: look.fog?.color ?? .clear, fogAlpha: look.fog == nil ? 0 : look.fogAlpha ?? 0.1,
+                                    particles: look.particles.map(Particles.init)), z: baseZ + 0.7)
+            for layer in new.fog {
+                let alpha = layer.node.alpha
+                layer.node.alpha = 0
+                layer.node.run(.fadeAlpha(to: alpha, duration: Self.fade))
+            }
+            if let shade = look.shade { new.shade = addShade(shade) }
+            fieldAir[condition.id] = new
+        }
+    }
+
+    private static let fade: TimeInterval = 1.5
+
+    private func remove(_ air: Air, fade: TimeInterval = 0) {
+        for node in air.fog.map(\.node) + [air.shade].compactMap({ $0 }) {
+            node.run(.sequence([.fadeOut(withDuration: fade), .removeFromParent()]))
+            if fade == 0 { node.removeFromParent() }
+        }
+        guard let emitter = air.emitter else { return }
+        guard fade > 0 else { emitter.removeFromParent(); return }
+        emitter.particleBirthRate = 0
+        emitter.run(.sequence([.wait(forDuration: 3), .removeFromParent()]))
+    }
+
+    /// Тьма или пелена с чистым кругом вокруг героя. Это обзор, а не украшение: «Меньше эффектов» её не убирает
+    private func addShade(_ shade: FieldCondition.Shade) -> SKNode {
+        // Радиус света — в единицах мира, а тьма — на камере
+        let light = shade.light / max(0.1, camera.xScale)
+        let side = max(2.4 * hypot(size.width, size.height), light * 4)
+        let node = SKSpriteNode(texture: Self.shadeTexture(hole: light / (side / 2)), size: CGSize(width: side, height: side))
+        node.name = "shade"
+        node.color = shade.color.color
+        node.colorBlendFactor = 1
+        node.zPosition = baseZ + 1.5
+        node.alpha = 0
+        node.run(.fadeAlpha(to: shade.alpha, duration: Self.fade))
+        camera.addChild(node)
+        return node
+    }
+
+    private func makeAir(_ source: Style, z: CGFloat) -> Air {
+        var style = source
+        var air = Air()
         // Автор: «мало тумана и частиц» — гуще в 1,7 раза
         style.fogAlpha = min(0.45, style.fogAlpha * 1.7)
         // Слабый телефон: один слой тумана вместо двух (18 больших полупрозрачных спрайтов → 9)
-        let layerCount = MetaStore.lowEndMode ? 1 : 2
+        let layerCount = style.fogAlpha <= 0 ? 0 : MetaStore.lowEndMode ? 1 : 2
         // Крупный медленный слой и мелкий побыстрее навстречу — туман «дышит»
         for (index, spec) in [(tile: CGFloat(900), wind: CGVector(dx: 9, dy: 3), parallax: CGFloat(0.35), alpha: style.fogAlpha),
                               (tile: CGFloat(560), wind: CGVector(dx: -6, dy: 5), parallax: CGFloat(0.6), alpha: style.fogAlpha * 0.7)]
@@ -97,10 +158,13 @@ final class WorldAmbience {
             }
             layer.alpha = spec.alpha
             camera.addChild(layer)
-            fogLayers.append((layer, spec.tile, reduceMotion ? .zero : spec.wind, spec.parallax))
+            air.fog.append((layer, spec.tile, reduceMotion ? .zero : spec.wind, spec.parallax))
         }
+        if !reduceMotion, let particles = style.particles { air.emitter = addEmitter(particles, z: z) }
+        return air
+    }
 
-        guard !reduceMotion, let particles = style.particles else { return }
+    private func addEmitter(_ particles: Particles, z: CGFloat) -> SKEmitterNode {
         let e = SKEmitterNode()
         e.particleTexture = MenuAmbience.dotTexture
         e.particlePositionRange = CGVector(dx: size.width * 1.6, dy: size.height * 1.6)
@@ -108,7 +172,7 @@ final class WorldAmbience {
         // Частицы живут в мире: при движении героя проплывают мимо, а не едут вместе с экраном
         e.targetNode = world
         e.zPosition = z + 0.5
-        let density: CGFloat = 2.2
+        var density: CGFloat = 2.2
         defer { e.particleBirthRate *= density }
         switch particles {
         case .drift(let color, let rate, let scale, let glow):
@@ -149,16 +213,43 @@ final class WorldAmbience {
             e.particleColor = color
             e.particleAlphaSequence = SKKeyframeSequence(keyframeValues: [0, 1, 0.2, 0.9, 0], times: [0, 0.2, 0.45, 0.7, 1])
             e.particleBlendMode = .add
+        case .fall(let color, let rate, let scale, let speed, let slant, let streak):
+            // Капель на экране много, живут они доли секунды; на слабом телефоне — втрое реже
+            density = MetaStore.lowEndMode ? 0.35 : 1
+            let angle = -.pi / 2 + atan(slant)
+            // Рождаются по всему экрану, а не у верхнего края: герой бежит, и у нижнего края остались бы пустоты
+            e.particleBirthRate = rate
+            e.particleLifetime = min(6, size.height * camera.xScale * 0.6 / max(1, speed))
+            e.particleLifetimeRange = e.particleLifetime * 0.5
+            e.emissionAngle = angle
+            e.particleSpeed = speed
+            e.particleSpeedRange = speed * 0.25
+            e.particleScale = scale
+            e.particleScaleRange = scale * 0.4
+            e.particleColor = color
+            e.particleAlphaSequence = SKKeyframeSequence(keyframeValues: [0, 0.75, 0.75, 0], times: [0, 0.1, 0.8, 1])
+            if streak {
+                e.particleTexture = Self.streakTexture
+                e.particleRotation = angle + .pi / 2
+            } else {
+                e.emissionAngleRange = 0.5
+            }
         }
         camera.addChild(e)
         e.advanceSimulationTime(6)
-        emitter = e
+        return e
     }
 
     /// Каждый кадр после камеры: туман смещается ветром и с параллаксом к движению камеры
-    func update(deltaTime dt: TimeInterval, cameraPosition: CGPoint) {
+    /// `hero` — где герой: круг света идёт за ним, а не за камерой (она отстаёт на бегу)
+    func update(deltaTime dt: TimeInterval, cameraPosition: CGPoint, hero: CGPoint? = nil) {
+        if let hero {
+            let scale = max(0.1, camera.xScale)
+            let spot = CGPoint(x: (hero.x - cameraPosition.x) / scale, y: (hero.y - cameraPosition.y) / scale)
+            for air in fieldAir.values { air.shade?.position = spot }
+        }
         time += dt
-        for layer in fogLayers {
+        for layer in air.fog + fieldAir.values.flatMap(\.fog) {
             let x = -cameraPosition.x * layer.parallax + layer.wind.dx * CGFloat(time)
             let y = -cameraPosition.y * layer.parallax + layer.wind.dy * CGFloat(time)
             func wrap(_ v: CGFloat) -> CGFloat {
@@ -241,6 +332,32 @@ final class WorldAmbience {
         texture.filteringMode = .linear
         return texture
     }()
+
+    /// Капля дождя: тонкий штрих, к концам тает
+    private static let streakTexture: SKTexture = {
+        let size = CGSize(width: 4, height: 48)
+        return SKTexture(image: UIGraphicsImageRenderer(size: size).image { context in
+            let colors = [UIColor.white.withAlphaComponent(0).cgColor, UIColor.white.cgColor, UIColor.white.withAlphaComponent(0).cgColor]
+            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.7, 1])!
+            context.cgContext.clip(to: CGRect(x: 1, y: 0, width: 2, height: size.height))
+            context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+        })
+    }()
+
+    /// Сплошная заливка с мягким круглым окном: `hole` — радиус окна в долях половины картинки
+    private static func shadeTexture(hole: CGFloat) -> SKTexture {
+        let side: CGFloat = 512
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+            let colors = [UIColor.white.withAlphaComponent(0).cgColor, UIColor.white.withAlphaComponent(0).cgColor, UIColor.white.cgColor]
+            let edge = min(0.95, hole)
+            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray,
+                                      locations: [0, edge * 0.55, edge])!
+            let center = CGPoint(x: side / 2, y: side / 2)
+            context.cgContext.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center,
+                                                 endRadius: side / 2, options: .drawsAfterEndLocation)
+        }
+        return SKTexture(image: image)
+    }
 
     /// Затемнение к краям экрана
     private static let vignetteTexture: SKTexture = {

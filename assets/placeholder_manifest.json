@@ -8606,9 +8606,33 @@
 "opaque": false,
 "w": 96
 },
+"assets/ui_icons/time_night.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
 "assets/ui_icons/trophy.webp": {
 "h": 96,
 "opaque": false,
+"w": 96
+},
+"assets/ui_icons/weather_fog.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/weather_rain.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/weather_snow.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
 "w": 96
 },
 "assets/weapons/boomerang.webp": {

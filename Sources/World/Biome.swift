@@ -106,9 +106,12 @@ struct Biome: Decodable {
     var enemies: [String: Double]? = nil
     /// Название карты (ключ перевода): баннер при входе в неё; нет — без баннера
     var title: String? = nil
+    /// Под крышей (пещера, дупло): ни погоды, ни времени суток (`world.json`)
+    var indoor: Bool? = nil
 
     /// Атмосфера биома из пакета: туман цвета `fog` плотностью `fogAlpha` и частицы — `drift` (плывут: пыль,
-    /// снег, пыльца), `rise` (поднимаются: угли, искры), `twinkle` (мерцают на месте: светлячки)
+    /// снег, пыльца), `rise` (поднимаются: угли, искры), `twinkle` (мерцают на месте: светлячки), `fall` (падают со
+    /// скоростью `speed` под наклоном `slant`; `streak` — штрихами, как дождь, иначе хлопьями)
     struct Ambience: Decodable {
         let fog: ContentColor
         let fogAlpha: CGFloat
@@ -128,8 +131,13 @@ struct Biome: Decodable {
             let rate: CGFloat
             let size: CGFloat
             let glow: Bool
+            /// Только `fall`: скорость, единиц мира/с, наклон (0 — отвесно, 0.3 — заметно вбок) и штрихи вместо хлопьев
+            let speed: CGFloat
+            let slant: CGFloat
+            let streak: Bool
 
-            private enum Keys: String, CodingKey { case kind, color, rate, size, glow }
+            static let shape = PackShape.fields("kind", "color", "rate", "size", "glow", "speed", "slant", "streak")
+            private enum Keys: String, CodingKey { case kind, color, rate, size, glow, speed, slant, streak }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: Keys.self)
                 kind = try c.decode(String.self, forKey: .kind)
@@ -137,6 +145,9 @@ struct Biome: Decodable {
                 rate = try c.decodeIfPresent(CGFloat.self, forKey: .rate) ?? 6
                 size = try c.decodeIfPresent(CGFloat.self, forKey: .size) ?? 1.2
                 glow = try c.decodeIfPresent(Bool.self, forKey: .glow) ?? false
+                speed = try c.decodeIfPresent(CGFloat.self, forKey: .speed) ?? 900
+                slant = try c.decodeIfPresent(CGFloat.self, forKey: .slant) ?? 0.15
+                streak = try c.decodeIfPresent(Bool.self, forKey: .streak) ?? false
             }
         }
     }

@@ -16,6 +16,7 @@ extension GameScene {
             hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
         }
         if run.goal?.kind == .reachWave { advanceGoal(by: 0, setTo: wave) }
+        updateField()
         maybeStartEvent(wave)
         saveRun()
     }
@@ -29,7 +30,6 @@ extension GameScene {
         return Biome.forWave(wave)
     }
 
-    /// Другая карта на месте: фон, препятствия (новая раскладка не ставит их на героя), туман и частицы
     /// Ловушки декора (`Biome.Item.hazard`): раз в 0,25 с, пока герой стоит на луже, статус продлевается
     func checkHazard(_ dt: TimeInterval) {
         guard state == .playing else { return }
@@ -41,6 +41,7 @@ extension GameScene {
         }
     }
 
+    /// Другая карта на месте: фон, препятствия (новая раскладка не ставит их на героя), туман и частицы
     @discardableResult
     func switchBiome(to newBiome: Biome) -> Bool {
         guard newBiome.name != biome.name else { return false }
@@ -68,7 +69,7 @@ extension GameScene {
         // Замеры и проверки без случайных событий; `-demoEvent golden|ambush|chest` — нужное сразу
         if let i = args.firstIndex(of: "-demoEvent"), i + 1 < args.count { forced = WaveEvent(rawValue: args[i + 1]) }
         if forced == nil, ["-demoBench", "-demoZoo", "-demoNavTest", "-demoStand", "-demoScreen", "-demoBoss"].contains(where: args.contains) { return }
-        // В полигоне случайных событий нет (засада на пустой карте мешала бы) — они во вкладке WAVE DEV-панели
+        // В полигоне случайных событий нет (засада на пустой карте мешала бы) — они во вкладке EVENTS DEV-панели
         if forced == nil, Sandbox.isActive { return }
         #endif
         guard forced != nil || (daily == nil && !waves.isBossWave && wave >= 3 && Double.random(in: 0..<1) < 0.25) else { return }

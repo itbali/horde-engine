@@ -132,6 +132,45 @@ def block(im, key, stem, night):
     d.polygon(pts, fill=rgb(hue, 0.35, pulse), outline=rgb(hue, 0.4, 0.25), width=max(1, w // 30))
 
 
+INK = (255, 255, 255, 255)
+
+
+def cloud(d, w, h):
+    for x, y, r in ((0.36, 0.42, 0.13), (0.52, 0.36, 0.17), (0.66, 0.44, 0.12)):
+        d.ellipse(((x - r) * w, (y - r) * h, (x + r) * w, (y + r) * h), fill=INK)
+    d.rounded_rectangle((0.24 * w, 0.42 * h, 0.78 * w, 0.56 * h), radius=int(0.07 * h), fill=INK)
+
+
+def rain_sign(d, w, h):
+    cloud(d, w, h)
+    for x in (0.34, 0.5, 0.66):
+        d.line((x * w, 0.64 * h, (x - 0.06) * w, 0.8 * h), fill=(150, 210, 255, 255), width=max(2, w // 18))
+
+
+def fog_sign(d, w, h):
+    for i, (a, b) in enumerate(((0.26, 0.66), (0.34, 0.76), (0.22, 0.6), (0.36, 0.74))):
+        y = (0.32 + i * 0.13) * h
+        d.line((a * w, y, b * w, y), fill=INK, width=max(2, w // 16))
+
+
+def snow_sign(d, w, h):
+    for k in range(3):
+        a = k * math.pi / 3 + math.pi / 6
+        dx, dy = math.cos(a) * w * 0.28, math.sin(a) * h * 0.28
+        d.line((w / 2 - dx, h / 2 - dy, w / 2 + dx, h / 2 + dy), fill=INK, width=max(2, w // 18))
+
+
+def moon_sign(d, w, h):
+    r = 0.27
+    pts = [(0.5 + r * math.cos(t), 0.5 + r * math.sin(t)) for t in [math.radians(a) for a in range(50, 311, 10)]]
+    inner = [(0.62 + 0.2 * math.cos(t), 0.5 + 0.21 * math.sin(t)) for t in [math.radians(a) for a in range(290, 69, -10)]]
+    d.polygon([(x * w, y * h) for x, y in pts + inner], fill=(255, 235, 160, 255))
+
+
+# Значки, которым мало буквы: рядом стоят несколько похожих
+PICTOGRAMS = {"weather_rain": rain_sign, "weather_fog": fog_sign, "weather_snow": snow_sign, "time_night": moon_sign}
+
+
 def icon(im, key, stem, night):
     """Иконка: плашка с рамкой и буквой"""
     w, h = im.size
@@ -140,6 +179,9 @@ def icon(im, key, stem, night):
     m = max(1, min(w, h) // 14)
     rad = min(w, h) // 5
     d.rounded_rectangle((m, m, w - m - 1, h - m - 1), radius=rad, fill=rgb(hue, 0.5, 0.55), outline=rgb(hue, 0.3, 0.95), width=max(1, m))
+    if stem in PICTOGRAMS:
+        PICTOGRAMS[stem](d, w, h)
+        return
     letter = stem.replace("hd_", "").replace("spec_", "").replace("perk_", "")[:1].upper() or "?"
     centered_text(d, (0, 0, w, h), letter, min(w, h) * 0.5, (255, 255, 255, 255))
 

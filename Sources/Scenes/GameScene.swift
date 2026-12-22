@@ -300,6 +300,7 @@ final class GameScene: SKScene {
                                       burst: { [weak self] effect, point, radius, color in
                                           self?.burst(effect, at: point, radius: radius, color: color)
                                       })
+        refreshField()
         recomputeStats()
         player.heal(player.maxHP)
         if let resumed = run.resumed { player.restore(hp: resumed.hp) }
@@ -399,6 +400,7 @@ final class GameScene: SKScene {
                 self?.hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
             }]))
         }
+        run(.sequence([.wait(forDuration: 1.2), .run { [weak self] in self?.announceField() }]))
         #if DEBUG
         applySandboxOnStart()
         refreshDevHUDButton()
@@ -773,12 +775,19 @@ final class GameScene: SKScene {
         props.update(visibleRect: cameraVisibleRect())
         checkHazard(frameDt)
         NavField.shared.update(hero: player.position, world: physicsWorld, propsVersion: props.version, dt: frameDt)
-        ambience.update(deltaTime: frameDt, cameraPosition: cameraNode.position)
+        ambience.update(deltaTime: frameDt, cameraPosition: cameraNode.position, hero: player.position)
         updateAimMarker()
     }
 
     /// Метка текущей цели оружия — настройка AIM «Метка цели» (по умолчанию выключена)
     var aimMarker: SKNode?
+
+    /// Погода и время суток этой волны (`GameScene+World`)
+    var field: [WorldClock.Active] = []
+    #if DEBUG
+    /// DEV-панель: условия вместо положенных по волне; nil — как положено
+    var devField: [String]?
+    #endif
 
     var hazardTimer: TimeInterval = 0
     var lastBossReward = 0
@@ -789,7 +798,7 @@ final class GameScene: SKScene {
     func stats(equipped: [GameItem]) -> PlayerStats {
         var stats = PlayerStatsBuilder.build(playerClass: playerClass, equipped: equipped)
         // Усиления забега, сочетания и проклятия — с общими потолками пакета (`perkCaps`)
-        RunEffects.apply(run.effects, caps: GameRules.current.perkCaps, to: &stats)
+        RunEffects.apply(run.effects + player.field.hero, caps: GameRules.current.perkCaps, to: &stats)
         // «Стеклянная пушка» испытания дня: вдвое меньше здоровья, вдвое больше урона
         if daily?.rule == .glassCannon {
             stats.maxHP = max(1, stats.maxHP / 2)

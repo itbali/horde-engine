@@ -94,23 +94,25 @@ def report(path: Path, seconds_hint=None) -> str:
     for r in rows:
         t = r["test"]
         groups[(t["group"], t["wave"])][t["id"]].append(r)
-    names = {"weapons": "Оружие", "perks": "Усиления (полный набор против забега без них)", "classes": "Классы"}
+    names = {"weapons": "Оружие", "perks": "Усиления (полный набор против забега без них)", "classes": "Классы",
+             "world": "Погода и время суток (против ясного дня)"}
     out = ["# Прогон баланса", "", f"Забегов: {len(rows)}. Бот один и тот же; сравнивайте строки между собой.", ""]
     flags = []
     for (group, wave), cases in sorted(groups.items()):
-        base_id = {"perks": "control", "classes": "none"}.get(group)
+        base_id = {"perks": "control", "classes": "none", "world": "clear"}.get(group)
         stats = {}
         full = max(r["seconds"] for rs in cases.values() for r in rs)
         for cid, rs in cases.items():
             # Пройденное погибшим раньше срока остаётся как есть: смерть и есть потеря
             power = [r["progress"] for r in rs]
             stats[cid] = dict(power=mean_ci(power), dps=st.fmean(score(r)[0] for r in rs), hurt=st.fmean(score(r)[2] for r in rs),
+                              coins=st.fmean(r.get("coins", 0) / max(r["seconds"], 1) * 60 for r in rs),
                               died=sum(r["died"] for r in rs) / len(rs), n=len(rs))
         ref = stats[base_id]["power"][0] if base_id in stats else st.median(s["power"][0] for s in stats.values())
         ref_dps = stats[base_id]["dps"] if base_id in stats else st.median(s["dps"] for s in stats.values())
         ref_ci = stats[base_id]["power"][1] if base_id in stats else 0
         out += [f"## {names.get(group, group)} — старт с волны {wave}, до {full:.0f} с", "",
-                "| id | волн пройдено | сила | урон/с | теряет HP/мин | гибель | вывод |", "|---|---|---|---|---|---|---|"]
+                "| id | волн пройдено | сила | урон/с | теряет HP/мин | монет/мин | гибель | вывод |", "|---|---|---|---|---|---|---|---|"]
         top = max(s["power"][0] for s in stats.values())
         if sum(s["power"][0] >= top * 0.97 for s in stats.values()) > len(stats) * 0.4:
             out.insert(-2, "Многие упёрлись в темп выхода врагов: чтобы увидеть разницу между сильными, поднимите волну или срок.")
@@ -128,12 +130,12 @@ def report(path: Path, seconds_hint=None) -> str:
                     verdict = "сильно выше"
                 elif clear and ratio <= 0.7:
                     verdict = "сильно ниже"
-                elif group == "perks" and not clear and abs(s["dps"] / ref_dps - 1) < 0.05 and abs(s["hurt"] - stats[base_id]["hurt"]) < 5:
+                elif group in ("perks", "world") and not clear and abs(s["dps"] / ref_dps - 1) < 0.05 and abs(s["hurt"] - stats[base_id]["hurt"]) < 5:
                     verdict = "эффекта не видно"
             if verdict and cid != base_id:
                 flags.append(f"- {names.get(group, group).split(' (')[0]}, волна {wave}: `{cid}` — {verdict} (×{ratio:.2f})")
             out.append(f"| `{cid}` | {m:.2f}" + ("" if math.isinf(ci) else f" ± {ci:.2f}") + f" | ×{ratio:.2f} | {s['dps']:.1f} | "
-                       f"{s['hurt']:.0f}% | {s['died'] * 100:.0f}% | {verdict} |")
+                       f"{s['hurt']:.0f}% | {s['coins']:.0f} | {s['died'] * 100:.0f}% | {verdict} |")
         out.append("")
     head = ["## Что бросается в глаза", ""] + (flags or ["Ничего: разброс внутри групп в пределах погрешности."]) + [""]
     return "\n".join(out[:4] + head + out[4:]) + "\n"
@@ -148,7 +150,7 @@ def main():
     p.add_argument("--runs", type=int, default=4)
     p.add_argument("--seconds", type=float, default=150)
     p.add_argument("--waves", default="1,10")
-    p.add_argument("--groups", default="weapons,perks,classes")
+    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток")
     p.add_argument("--only", default="", help="только эти id, через запятую")
     p.add_argument("--weapon", help="оружие для проверки усилений и классов")
     p.add_argument("--upgrades", default="{}")

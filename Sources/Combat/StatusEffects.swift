@@ -45,6 +45,8 @@ final class StatusEffectsComponent: Component {
     var isImmune = false
     /// Бафф «Unstoppable»: не действуют замедление, заморозка и оглушение (огонь и яд — действуют)
     var controlImmune = false
+    /// Во сколько раз дольше держится статус: дождь гасит огонь, мороз затягивает замедление (`world.json` → `statuses`)
+    var durationMult: [StatusKind: Double] = [:]
     /// Куда наносить тики DoT (ставит владелец)
     var onTickDamage: ((Int, StatusKind) -> Void)?
     /// Высота владельца — для позиции иконок над головой
@@ -97,6 +99,8 @@ final class StatusEffectsComponent: Component {
             flashImmuneIcon(kind)
             return
         }
+        let duration = duration * (durationMult[kind] ?? 1)
+        guard duration > 0 else { return }
         let isNew = active[kind] == nil
         var instance = active[kind] ?? StatusInstance(kind: kind, remaining: 0)
         instance.remaining = max(instance.remaining, duration)
