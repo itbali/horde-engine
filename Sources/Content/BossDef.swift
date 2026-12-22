@@ -14,6 +14,8 @@ enum BossMechanic: String, Decodable {
     case pulse
     /// Стоит на месте и рожает рой
     case brood
+    /// Рожает рой, держится поодаль, отскакивает от подошедшего героя и стреляет очередью с места
+    case brood_kite
     /// Зовёт орду на порогах здоровья (75%, 50%, 25%)
     case horde_call
     /// Заряжается и взрывается кольцом огня
@@ -96,7 +98,7 @@ final class BossDef: Decodable {
         }
     }
 
-    /// Выстрел босса (механики shooter_slam, gunner): эффект снаряда и звук
+    /// Выстрел босса (механики shooter_slam, gunner, brood_kite): эффект снаряда и звук
     struct Shot: Decodable {
         var effect: String?
         var sound: String?
@@ -154,7 +156,7 @@ final class BossDef: Decodable {
     let telegraphArrow: String
     let telegraphCircle: String
     let telegraphShout: String
-    /// Звуки механики по событию (звук движка или файл пакета `sfx/<имя>`): `charge` — рывок (механики charge, cleaver),
+    /// Звуки механики по событию (звук движка или файл пакета `sfx/<имя>`): `charge` — рывок (механики charge, cleaver) и отскок (brood_kite),
     /// `shout` — крик (shield_shout), `vanish` — исчезновение (wisp_caster, phase), `wisps` — огоньки (wisp_caster); нет — тишина
     let sounds: [String: String]
     static let soundCues: Set<String> = ["charge", "shout", "vanish", "wisps"]
