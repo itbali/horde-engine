@@ -241,6 +241,7 @@ final class GameViewController: UIViewController {
             let scene = GameScene(size: skView.bounds.size, startWave: wave)
             scene.scaleMode = .resizeFill
             skView.presentScene(scene)
+            BenchDriver.shared.drive(skView)
             return
         }
         if args.contains("-demoArmory") {

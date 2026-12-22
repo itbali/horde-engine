@@ -82,5 +82,7 @@
     "skillLoadout": ["grenade", "medkit", "freeze"],
     "specTiers": [30, 100],
     "respecCosts": [1500, 5000]
-  }
+  },
+  "perkChoice": {"first": 2, "every": 3, "afterBoss": true},
+  "perkCaps": {"damageMult": 4, "fireRateMult": 2.2, "critChance": 0.75, "dodge": 0.45, "moveSpeedMult": 1.35, "onKillBlastChance": 0.4, "reloadMult": 0.4, "abilityCooldownMult": 0.5}
 }

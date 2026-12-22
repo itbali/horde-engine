@@ -108,7 +108,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 2. **Содержимое** `skins/<пакет>/content/` — все файлы, без пропусков (недостающий — ошибка при запуске):
    `enemies`, `bosses`, `weapons`, `biomes`, `skills`, `upgrades` (апгрейды Арсенала и баффы сундука), `classes`
    (классы, перки, развилки), `rules` (волны, боссы по волнам, сложность, монеты, задания, мастерство, дроп,
-   стартовые навыки), `items` (вещи и комплекты), `perks` (усиления забега) — `assets/content/README.md`.
+   стартовые навыки), `items` (вещи и комплекты), `perks` (усиления забега и сочетания), `events` (события между волнами, необязательный) — `assets/content/README.md`.
    Механики — блоки движка (`kind`, `mechanic`, `melee`, `crush`…). Начать можно с копии файла демо-игры: в ней по примеру на каждый блок.
 3. **Картинки, которые пакет называет сам**: `enemies/<sprite>` и `enemies/boss_<sprite>`, кадры врагов `characters/enemy_<sprite>[_death]` и боссов `characters/boss_<sprite>[_death|_skill]`,
    `weapons/<icon>`, `effects/<эффект>`, `backgrounds/bg_<биом>`, `obstacles/`, `props/`. Без них падает
@@ -146,7 +146,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    Окно игрокам прошлой версии (`LegacyNotice`, `"legacyNotice": {"enabled": true}` в `skin.json`) — только у
    первой игры (переезд 2.0.1 → 2.1 в App Store); новой игре его не включать.
 11. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
-   `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|spec|victory`, `-demoZoo`, `-demoChop`,
+   `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
    `-demoDaily`, `-demoLang <язык>`.
 
 ## Комиксы

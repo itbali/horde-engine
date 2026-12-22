@@ -1,5 +1,5 @@
 #if DEBUG
-import Foundation
+import SpriteKit
 
 /// Замер баланса `-demoBench <сек>`: бот сам берёт усиления и отвечает на события, строки — в `Documents/bench.log`.
 /// Счётчики — общие на все сцены забега (выбор класса после первого босса открывает новую сцену)
@@ -21,6 +21,59 @@ enum Bench {
         return BenchBot(style: value("-demoPick").flatMap(BenchBot.Style.init(rawValue:)) ?? .random,
                         seed: value("-demoSeed").flatMap { UInt64($0) })
     }()
+}
+
+/// Быстрый замер `-demoFast <N>`: N игровых кадров по 1/60 с за кадр экрана. Каждый шаг — полный кадр SpriteKit (`update`,
+/// действия, физика) через `SKRenderer`, без отрисовки: шаг физики и темп оружия те же, что вживую, а не растянутые
+/// `speed`. Экран при этом стоит — смотреть надо `bench.log`
+final class BenchDriver: NSObject {
+    static let shared = BenchDriver()
+
+    static let steps: Int? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-demoBench"), let i = args.firstIndex(of: "-demoFast"), i + 1 < args.count, let n = Int(args[i + 1]), n > 1
+        else { return nil }
+        return min(n, 60)
+    }()
+
+    private weak var view: SKView?
+    private var renderer: SKRenderer?
+    private var link: CADisplayLink?
+    private var time: TimeInterval = 0
+
+    /// Взять сцену экрана на себя (без `-demoFast` — ничего)
+    func drive(_ view: SKView?) {
+        guard Self.steps != nil, let view, let device = MTLCreateSystemDefaultDevice() else { return }
+        self.view = view
+        if renderer == nil { renderer = SKRenderer(device: device) }
+        if link == nil {
+            link = CADisplayLink(target: self, selector: #selector(tick))
+            link?.add(to: .main, forMode: .common)
+        }
+    }
+
+    @objc private func tick() {
+        guard let view, let renderer, let steps = Self.steps else { return }
+        // Новую сцену показывает сам экран: на паузе он её не принимает
+        guard let scene = view.scene as? GameScene, scene.player != nil else { view.isPaused = false; return }
+        view.isPaused = true
+        if renderer.scene !== scene {
+            // У `SKRenderer` нет экрана: `resizeFill` сжал бы сцену до нуля
+            let size = scene.size
+            scene.scaleMode = .aspectFit
+            renderer.scene = scene
+            scene.size = size
+            // Экран успел показать сцене свои кадры — время не должно пойти назад
+            time = max(time, CACurrentMediaTime())
+        }
+        scene.isPaused = false
+        // Не дольше 0,1 с подряд: иначе система сочла бы приложение зависшим
+        let deadline = CACurrentMediaTime() + 0.1
+        for _ in 0..<steps where view.scene === scene && CACurrentMediaTime() < deadline {
+            time += 1.0 / 60
+            autoreleasepool { renderer.update(atTime: time) }
+        }
+    }
 }
 
 /// Повторяемая случайность бота (SplitMix64)

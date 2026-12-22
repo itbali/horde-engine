@@ -2527,10 +2527,13 @@ final class GameScene: SKScene {
                 self.finishRunStats(died: false)
                 #if DEBUG
                 self.closeBenchScene()
+                let instant = BenchDriver.steps != nil
+                #else
+                let instant = false
                 #endif
                 let scene = GameScene(size: view.bounds.size, startWave: next, run: self.run)
                 scene.scaleMode = .resizeFill
-                view.presentScene(scene, transition: .fade(withDuration: 0.4))
+                if instant { view.presentScene(scene) } else { view.presentScene(scene, transition: .fade(withDuration: 0.4)) }
             }
         }
         #if DEBUG

@@ -181,7 +181,7 @@ boss marsh_sage: miniHP=28,28,29,30,31,32,34,38,28,28
 boss marsh_sage: first=35 about=Mini-boss. Keeps away, sends homing wisps, poisons the marked spot and vanishes when you get close.
 bossEntity marsh_sage: maxHP=31 stop=190.0000 retreat=130.0000 speed=165.0000 shield=false
 bestiary=slime,quickling,boulder,mite,bomb_beetle,shellback,spore,howler,hopper,pup,jelly,shield_crab,bog_toad,mole,emberling,mender,lobber,icicle,wisp,prism,boss_bramble_knight,boss_den_mother,boss_shield_warden,boss_marsh_sage,boss_ram_golem,boss_beetle_lord,boss_storm_titan,boss_toadstool,boss_magma_golem,boss_clockwork,boss_mirage,boss_slime_queen,boss_prism_golem,boss_thorn_beast
-weapons=sling,seed_spreader,longbow,triple_bow,crossbow,pot_thrower,ember_staff,frost_wand,moon_orb,thorn_bow,sun_lance,spark_wand,boomerang,sword
+weapons=sling,seed_spreader,longbow,triple_bow,crossbow,pot_thrower,ember_staff,frost_wand,moon_orb,thorn_bow,sun_lance,spark_wand,boomerang,sword,star_sling,storm_blade
 armoryOrder=sling,seed_spreader,thorn_bow,longbow,triple_bow,sword,boomerang,ember_staff,sun_lance,crossbow,pot_thrower,moon_orb,spark_wand,frost_wand
 weapon sling: dmg=1 interval=0.2200 mag=12 reload=2.2500 speed=950.4000 range=1056.0000 pellets=1 spread=2.0000 pierce=0 aoe=0.0000 color=0.9500,0.9500,0.9500,1.0000
 weapon sling: chain=0 burst=1 price=0 rpm=272 name=Sling status=- frozen=0.0000 sound=shot_light icon=sling
@@ -225,6 +225,12 @@ weapon boomerang: look=ordnance/grenade/nil/40.0000/false/explosion.play/true
 weapon sword: dmg=3 interval=0.4200 mag=1 reload=0.5000 speed=0.0000 range=118.8000 pellets=1 spread=0.0000 pierce=0 aoe=0.0000 color=0.9000,0.9500,1.0000,1.0000
 weapon sword: chain=0 burst=1 price=9000 rpm=142 name=Sword status=- frozen=0.0000 sound=shot_heavy icon=sword
 weapon sword: look=-
+weapon star_sling: dmg=3 interval=0.2200 mag=14 reload=2.2500 speed=1108.8000 range=1188.0000 pellets=1 spread=2.0000 pierce=2 aoe=0.0000 color=1.0000,0.9000,0.4500,1.0000
+weapon star_sling: chain=0 burst=1 price=0 rpm=272 name=Star Sling status=- frozen=0.0000 sound=shot_light icon=sling
+weapon star_sling: look=-
+weapon storm_blade: dmg=5 interval=0.3800 mag=1 reload=0.5000 speed=0.0000 range=138.6000 pellets=1 spread=0.0000 pierce=0 aoe=0.0000 color=0.6000,0.8500,1.0000,1.0000
+weapon storm_blade: chain=0 burst=1 price=0 rpm=157 name=Storm Blade status=stun/0.1500/0.6000 frozen=0.0000 sound=shot_heavy icon=sword
+weapon storm_blade: look=-
 biome meadow: obstacles=hedge/3.0000/0.4000,oak/2.0000/0.6000,windmill/1.0000/0.4500 props=bush/3.0000/0.2000,stone/2.0000/0.1600,flowers/3.0000/0.3000,crate/1.0000/0.1200
 biome marsh: obstacles=willow/3.0000/0.5000,mossy_rock/3.0000/0.4000,stump/2.0000/0.3000 props=lilypad/4.0000/0.1500,reeds/3.0000/0.4500,firefly_jar/2.0000/0.2000,glowworm/2.0000/0.1200
 biome quarry: obstacles=geode/3.0000/0.4000,forge/2.0000/0.5000,ore_cart/2.0000/0.4000 props=lantern/3.0000/0.2000,pinwheel/2.0000/0.1500,ember_pile/2.0000/0.3000,crate/1.0000/0.1200

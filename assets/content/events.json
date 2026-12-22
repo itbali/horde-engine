@@ -1,0 +1,29 @@
+{
+  "_comment": "События между волнами: после волны first и каждые every, с шансом chance. Поля — content/README.md",
+  "first": 4,
+  "every": 5,
+  "chance": 0.6,
+  "events": [
+    {"id": "peddler", "icon": "coins", "title": "Travelling Peddler", "details": "“Everything here is almost new.”", "weight": 10, "choices": [
+      {"title": "Buy a boost", "details": "A random rare boost", "cost": {"coins": 400}, "outcomes": [{"reward": {"perk": "rare"}}]},
+      {"title": "Buy grenades", "details": "Two grenades for your belt", "cost": {"coins": 150}, "outcomes": [{"reward": {"ability": {"id": "grenade", "count": 2}}}]},
+      {"title": "No, thanks"}
+    ]},
+    {"id": "forgotten_chest", "icon": "chest", "title": "Forgotten Chest", "details": "Dusty, heavy, and something is breathing nearby.", "weight": 10, "choices": [
+      {"title": "Force the lid", "details": "Coins and an item, or an ambush", "outcomes": [
+        {"weight": 65, "details": "The lid gives way.", "reward": {"coins": 300, "item": "rare"}},
+        {"weight": 35, "details": "It was a trap!", "reward": {"coins": 100}, "ambush": {"enemy": "quickling", "count": 8}}
+      ]}
+    ]},
+    {"id": "clear_spring", "icon": "stat_hp", "title": "Clear Spring", "details": "The water glows softly in the dark.", "weight": 8, "choices": [
+      {"title": "Drink", "details": "Restore 35% of your health", "outcomes": [{"reward": {"heal": 0.35}}]},
+      {"title": "Wash your weapon", "details": "Move and attack faster for 20 seconds", "outcomes": [{"reward": {"buff": "adrenaline"}}]}
+    ]},
+    {"id": "whispering_idol", "icon": "skull", "title": "Whispering Idol", "details": "It offers a deal. It does not explain the price.", "weight": 6, "minWave": 6, "choices": [
+      {"title": "Accept the gift", "details": "An epic boost, but -30% max health for 3 waves", "outcomes": [
+        {"reward": {"perk": "epic"}, "curse": {"effect": {"maxHpMult": 0.7}, "waves": 3, "title": "Weakness", "details": "-30% max health", "icon": "skull"}}
+      ]},
+      {"title": "Offer blood", "details": "A random rare boost for some of your health", "cost": {"hpShare": 0.3}, "outcomes": [{"reward": {"perk": "rare"}}]}
+    ]}
+  ]
+}
