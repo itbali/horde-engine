@@ -120,7 +120,7 @@ final class WeaponComponent: Component {
         if let melee = type.def.melee {
             // Нарисованный замах героя (кадры рубки), иначе взмах оружием в руках
             if player?.playAttack(weapon: type, angle: aimAngle, duration: min(0.42, max(0.24, interval * 0.8))) != true {
-                player?.weaponHold.swing(angle: aimAngle, arc: melee.arc, duration: min(0.2, interval * 0.6),
+                player?.weaponHold.swing(angle: aimAngle, arc: min(360, melee.arc * (player?.extras.arcMult ?? 1)), duration: min(0.2, interval * 0.6),
                                          holdFor: max(0.45, interval + 0.25))
             }
         } else {
@@ -246,7 +246,8 @@ final class WeaponComponent: Component {
     @discardableResult
     func strike(from origin: CGPoint, angle: CGFloat, melee: WeaponDef.Melee, stats: WeaponType.Stats) -> Int {
         let spec = makeSpec(stats: stats)
-        let half = melee.arc * .pi / 360
+        // «Широкий замах» (`arcMult` усилений) — не больше полного круга
+        let half = min(360, melee.arc * (player?.extras.arcMult ?? 1)) * .pi / 360
         var struck = 0
         for target in targetProvider() + fallbackTargetProvider() where !target.isDeadTarget {
             let dx = target.targetPosition.x - origin.x, dy = target.targetPosition.y - origin.y
@@ -257,14 +258,16 @@ final class WeaponComponent: Component {
             while diff < -.pi { diff += 2 * .pi }
             // Вплотную (цель накрывает героя) попадает при любом угле
             guard abs(diff) <= half || distance < target.bodyRadius else { continue }
-            target.receiveShot(spec.damage, isCrit: spec.isCrit, from: origin)
-            if !(target is CrateNode) { ProjectileEntity.onDamageDealt?(spec.damage) }
+            let amount = spec.extras.damage(spec.damage, to: target)
+            target.receiveShot(amount, isCrit: spec.isCrit, from: origin)
+            if !(target is CrateNode) { ProjectileEntity.onDamageDealt?(amount) }
             if let status = spec.status, Double.random(in: 0..<1) < status.chance {
                 target.receiveStatus(status.kind, duration: status.duration)
             }
             if spec.bonusFrozenChance > 0, Double.random(in: 0..<1) < spec.bonusFrozenChance {
                 target.receiveStatus(.frozen, duration: 1.0)
             }
+            spec.extras.inflict(on: target)
             if let world = entity?.parent {
                 if !melee.chips.isEmpty {
                     VFX.chips(at: target.targetPosition, away: atan2(dy, dx), colors: melee.chips,
@@ -321,6 +324,17 @@ final class WeaponComponent: Component {
         trail.run(.sequence([.wait(forDuration: step * Double(steps) + 0.2), .removeFromParent()]))
     }
 
+    /// Обычный (не критический) удар героя этим оружием целиком, со всеми дробинами: от него считаются взрывы убитых и
+    /// реакции сочетаний (`damageShare`)
+    var strikeDamage: CGFloat {
+        CGFloat(type.stats.damage * type.stats.pellets) * (player?.effectiveDamageMult ?? 1) * masteryMult
+    }
+
+    /// Мастерство ствола (у эволюции — исходного)
+    private var masteryMult: CGFloat {
+        1 + CGFloat(WeaponMastery.damageBonus(level: WeaponMastery.level(kills: ProgressionStore.data.weaponKills[type.baseID] ?? 0)))
+    }
+
     /// Снаряд с учётом всех множителей игрока и броска крита
     private func makeSpec(stats: WeaponType.Stats) -> ShotSpec {
         let damageMult = player?.effectiveDamageMult ?? 1
@@ -328,7 +342,7 @@ final class WeaponComponent: Component {
         let isCrit = critChance > 0 && CGFloat.random(in: 0..<1) < critChance
         let critMult = 1 + (player?.stats.critDamage ?? 0.5)
         // Мастерство ствола: +2% урона за уровень (`WeaponMastery`)
-        let mastery = 1 + CGFloat(WeaponMastery.damageBonus(level: WeaponMastery.level(kills: ProgressionStore.data.weaponKills[type.rawValue] ?? 0)))
+        let mastery = masteryMult
         let damage = max(1, Int((CGFloat(stats.damage) * damageMult * mastery * (isCrit ? critMult : 1)).rounded()))
 
         return ShotSpec(
@@ -345,7 +359,8 @@ final class WeaponComponent: Component {
             },
             bonusFrozenChance: type.bonusFrozenChance,
             look: type.projectileLook,
-            chain: type.chain + (player?.stats.extraChain ?? 0)
+            chain: type.chain + (player?.stats.extraChain ?? 0),
+            extras: player.flatMap { $0.extras.changesHits ? HitExtras(combat: $0.extras, durationMult: $0.stats.statusDurationMult) : nil }
         )
     }
 }

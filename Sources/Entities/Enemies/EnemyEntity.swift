@@ -429,6 +429,9 @@ final class EnemyEntity: Entity {
     func takeDamage(_ amount: Int, fromDoT: Bool = false) {
         guard !isDead else { return }
         let scaled = Int((CGFloat(amount) * type.damageTakenMultiplier).rounded())
+        #if DEBUG
+        Bench.dealt += min(hp, fromDoT ? amount : max(1, scaled))
+        #endif
         hp -= fromDoT ? amount : max(1, scaled)
 
         // Короткая белая вспышка при попадании
@@ -537,6 +540,7 @@ extension EnemyEntity: DamageableTarget {
     /// Некромант (2.1) стоит за толпой: для автоприцела «сначала мини-боссы» он ближе, чем на деле,
     /// иначе поднятые им заслоняют его, и волна не кончается
     var aimWeight: CGFloat { type.def.aimWeight }
+    func hasStatus(_ kind: StatusKind) -> Bool { statuses.active[kind] != nil }
 
     func receiveDamage(_ amount: Int, isCrit: Bool) {
         let amount = exposure.multiplier > 1 ? Int((CGFloat(amount) * exposure.multiplier).rounded()) : amount

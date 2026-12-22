@@ -1,0 +1,409 @@
+import SpriteKit
+
+/// Боевое состояние усилений забега: собранные сочетания, их реакции, взрывы убитых
+struct RunCombat {
+    var synergies: [SynergyDef] = []
+    /// Сколько ждать до следующей реакции сочетания (id → секунды)
+    var cooldowns: [String: TimeInterval] = [:]
+    var scanTimer: TimeInterval = 0
+    /// Взрывы убитых ждут следующего кадра: иначе цепочка смертей росла бы внутри одного удара
+    var blasts: [CGPoint] = []
+    /// Не больше стольких взрывов за кадр и в очереди — толпа, лопнувшая разом, не роняет частоту кадров
+    static let blastsPerFrame = 4
+    static let maxBlasts = 24
+    static let scanEvery: TimeInterval = 0.1
+}
+
+// MARK: - Усиления, сочетания, эволюции
+
+extension GameScene {
+    /// Состав усилений, сочетаний или проклятий изменился: статы, откаты навыков; `healing` — прибавка здоровья сразу
+    func runChanged(healing: Bool) {
+        let hpBefore = player.maxHP
+        recomputeStats()
+        if healing, player.maxHP > hpBefore { player.heal(player.maxHP - hpBefore) }
+        for slot in abilitySlots {
+            slot.cooldown = Self.abilityCooldown(slot.type, skillId: slot.skillId, reduction: player.stats.cooldownReduction)
+        }
+    }
+
+    /// Боевая часть усилений — вместе со статами (`recomputeStats`)
+    func refreshRunCombat() {
+        let level = playerClass.map { ClassMastery.level(kills: ProgressionStore.data.classKills[$0.rawValue] ?? 0) } ?? 0
+        let mastery = (playerClass?.def.perks ?? []).filter { level >= $0.level }.map(\.effect)
+        player.extras = CombatExtras(base: mastery, run: run.effects, caps: GameRules.current.perkCaps)
+        runCombat.synergies = SynergyDef.active(run.perks)
+    }
+
+    func gainPerk(_ perk: RunPerk, source: String) {
+        run.perks.append(perk)
+        if tracksTelemetry { Telemetry.perkTaken(perk.rawValue, rarity: perk.rarity.rawValue, source: source, wave: waves.wave) }
+        runChanged(healing: true)
+        #if DEBUG
+        if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) perk=\(perk.rawValue) source=\(source)") }
+        #endif
+    }
+
+    /// Оружие лоадаута становится своей эволюцией до конца забега (`RunState` переживает «Продолжить»)
+    func evolve(_ offer: WeaponEvolution.Offer) {
+        guard let index = weaponLoadout.firstIndex(of: offer.from) else { return }
+        run.evolved[offer.from.rawValue] = offer.to.rawValue
+        weaponLoadout[index] = offer.to
+        if index == weaponIndex { player.weapon.equip(offer.to) }
+        hud.installWeaponSlots(weaponLoadout)
+        hud.setCurrentWeaponSlot(weaponIndex)
+        hud.showBanner(L("EVOLUTION: %@", offer.to.title), color: DialogOverlay.gold, duration: 2.5)
+        SFXManager.shared.play(.levelup)
+        if tracksTelemetry { Telemetry.weaponEvolved(from: offer.from.rawValue, to: offer.to.rawValue, wave: waves.wave) }
+        #if DEBUG
+        if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) evolution=\(offer.to.rawValue)") }
+        #endif
+    }
+
+    /// Окно «1 из 3»; третьей карточкой — готовая эволюция оружия. Выбирать не из чего — сразу `next`
+    func showPerkChoice(source: String = "wave", then next: @escaping () -> Void) {
+        let evolution = daily == nil ? WeaponEvolution.ready(weaponLoadout, taken: run.perks, wave: waves.wave) : nil
+        #if DEBUG
+        if var bot = Bench.bot {
+            let offer = RunPerk.offer(taken: run.perks, loadout: weaponLoadout, using: &bot.rng)
+            let pick = bot.pick(offer, evolution: evolution, taken: run.perks)
+            Bench.bot = bot
+            switch pick {
+            case .perk(let perk): gainPerk(perk, source: source)
+            case .evolution(let evolution): evolve(evolution)
+            case nil: break
+            }
+            next()
+            return
+        }
+        #endif
+        var rng = SystemRandomNumberGenerator()
+        let offer = RunPerk.offer(taken: run.perks, loadout: weaponLoadout, using: &rng)
+        guard !offer.isEmpty || evolution != nil else { next(); return }
+        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, evolution: evolution)
+        choice.onSelect = { [weak self, weak choice] perk in
+            self?.gainPerk(perk, source: source)
+            choice?.removeFromParent()
+            next()
+        }
+        choice.onEvolve = { [weak self, weak choice] evolution in
+            self?.evolve(evolution)
+            choice?.removeFromParent()
+            next()
+        }
+        presentOverlay(choice)
+    }
+
+    /// После босса: по `perkChoice` пакета (поля нет — выбор всегда, как раньше)
+    func showPerkChoice(afterBoss wave: Int, then next: @escaping () -> Void) {
+        guard GameRules.current.perkChoice?.isDue(after: wave, boss: true) ?? true else { next(); return }
+        showPerkChoice(source: "boss", then: next)
+    }
+
+    /// Обычная волна (или с мини-боссом) пройдена: выбор усиления или событие — если им пора. В задании дня нет ни того,
+    /// ни другого. Таймер на worldNode стоит вместе с миром; перерыв между волнами ждёт под окном
+    func offerAfterWave(_ wave: Int) {
+        guard daily == nil else { return }
+        let rules = GameRules.current
+        let perks = rules.perkChoice?.isDue(after: wave, boss: false) == true
+        var event = RunEvents.isDue(after: wave, file: GameContent.current.events, waves: rules.waves, choice: rules.perkChoice)
+        #if DEBUG
+        // В полигоне случайных событий нет — кнопка EVENT в DEV-панели
+        if Sandbox.isActive { event = false }
+        #endif
+        guard perks || event else { return }
+        worldNode.run(.sequence([.wait(forDuration: min(1, WaveSystem.breakDuration / 2)), .run { [weak self] in
+            guard let self, self.state == .playing else { return }
+            if perks { self.showPerkChoice { [weak self] in self?.dismissOverlay() } } else { self.showRunEvent() }
+        }]))
+    }
+
+    func showShieldBlock() {
+        floatText(L("BLOCKED!"), at: player.position, color: SKColor(red: 0.55, green: 0.85, blue: 1, alpha: 1))
+        Haptics.light()
+    }
+
+    /// Строки вкладки «Герой и баффы»: проклятия, сочетания, эволюции
+    var runNotes: [RunNote] {
+        run.curses.map { RunNote(texture: UIIcon.texture($0.icon), title: $0.title, details: $0.details,
+                                 badge: L("%d waves", $0.wavesLeft), harmful: true) }
+            + SynergyDef.active(run.perks).map { RunNote(texture: UIIcon.texture($0.icon), title: L($0.title), details: L($0.details),
+                                                         badge: L("SYNERGY")) }
+            + run.evolved.compactMap { from, to in
+                guard let from = WeaponType(rawValue: from), let to = WeaponType(rawValue: to), weaponLoadout.contains(to) else { return nil }
+                return RunNote(texture: AssetStore.texture(.weapons, to.iconName), title: to.title,
+                               details: L("Replaces: %@", from.title), badge: L("EVOLUTION"))
+            }.sorted { $0.title < $1.title }
+    }
+
+    // MARK: Кадр боя
+
+    func updateRunCombat(_ dt: TimeInterval) {
+        announceSynergies()
+        if !runCombat.blasts.isEmpty {
+            let now = runCombat.blasts.prefix(RunCombat.blastsPerFrame)
+            runCombat.blasts.removeFirst(now.count)
+            let extras = player.extras
+            for point in now {
+                areaHit(at: point, radius: extras.blastRadius, share: extras.blastShare, effect: "explosion", color: .orange)
+            }
+        }
+        for id in runCombat.cooldowns.keys { runCombat.cooldowns[id]! -= dt }
+        runCombat.scanTimer -= dt
+        guard runCombat.scanTimer <= 0 else { return }
+        runCombat.scanTimer = RunCombat.scanEvery
+        for synergy in runCombat.synergies where runCombat.cooldowns[synergy.id] ?? 0 <= 0 {
+            guard let reaction = synergy.reaction, react(reaction) else { continue }
+            runCombat.cooldowns[synergy.id] = reaction.cooldown ?? 1
+        }
+    }
+
+    /// Собранное сочетание — крупный баннер, когда окно выбора уже закрыто
+    private func announceSynergies() {
+        guard let new = runCombat.synergies.first(where: { !run.announced.contains($0.id) }) else { return }
+        run.announced.insert(new.id)
+        hud.showBanner(L("SYNERGY: %@", L(new.title)), color: DialogOverlay.gold, duration: 3)
+        hud.showToast(texture: UIIcon.texture(new.icon), text: L(new.details))
+        SFXManager.shared.play(.levelup)
+        Haptics.success()
+        if tracksTelemetry { Telemetry.synergy(new.id, wave: waves.wave) }
+        #if DEBUG
+        if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) synergy=\(new.id)") }
+        #endif
+    }
+
+    func rollKillBlast(at point: CGPoint) {
+        guard player.extras.blastChance > 0, runCombat.blasts.count < RunCombat.maxBlasts,
+              Double.random(in: 0..<1) < player.extras.blastChance else { return }
+        runCombat.blasts.append(point)
+    }
+
+    /// Реакция на первом подходящем враге; false — некому
+    private func react(_ r: SynergyDef.Reaction) -> Bool {
+        for enemy in enemies where !enemy.isDeadTarget && r.when.allSatisfy(enemy.hasStatus) {
+            let center = enemy.targetPosition
+            switch r.kind {
+            case .explosion, .shatter:
+                enemy.statuses.clear(r.when)
+                let ice = r.kind == .shatter
+                areaHit(at: center, radius: r.radius, share: r.damageShare ?? 0, effect: ice ? "ice_burst" : "explosion",
+                        color: ice ? SKColor(red: 0.55, green: 0.85, blue: 1, alpha: 1) : .orange)
+                return true
+            case .spread:
+                var spread = false
+                forEachTarget(within: r.radius, of: center) { target in
+                    guard target !== enemy, !target.isBossTarget else { return }
+                    for kind in r.when where !target.hasStatus(kind) {
+                        target.receiveStatus(kind, duration: enemy.statuses.active[kind]?.remaining ?? 1)
+                        spread = true
+                    }
+                }
+                if spread {
+                    burst("poison_cloud", at: center, radius: r.radius, color: SKColor(red: 0.55, green: 0.9, blue: 0.35, alpha: 1))
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /// Удар по площади долей обычного удара оружия героя (`WeaponComponent.strikeDamage`), не меньше 1
+    private func areaHit(at point: CGPoint, radius: CGFloat, share: CGFloat, effect: String, color: SKColor) {
+        let damage = max(1, Int((player.weapon.strikeDamage * share).rounded()))
+        burst(effect, at: point, radius: radius, color: color)
+        SFXManager.shared.play(.explosion, volume: 0.45)
+        forEachTarget(within: radius, of: point) { $0.receiveDamage(damage, isCrit: false) }
+    }
+}
+
+// MARK: - События между волнами
+
+extension GameScene {
+    /// `id` — именно это событие; `evenIfOff` — без броска шанса (DEV-панель, `-demoScreen event`)
+    func showRunEvent(id: String? = nil, evenIfOff: Bool = false) {
+        guard let file = GameContent.current.events else { return }
+        #if DEBUG
+        if var bot = Bench.bot {
+            defer { Bench.bot = bot }
+            guard Double.random(in: 0..<1, using: &bot.rng) < file.chance,
+                  let event = RunEvents.pick(file.events, wave: waves.wave, last: run.lastEvent, using: &bot.rng) else { return }
+            run.lastEvent = event.id
+            let answer = bot.answer(event) { canPay($0.cost) }
+            Self.benchLog("BENCHEVENT t=\(Int(Bench.time)) wave=\(waves.wave) event=\(event.id) choice=\(answer.map { $0 + 1 } ?? 0)")
+            if let answer {
+                let choice = event.choices[answer]
+                pay(choice.cost, event: event)
+                if let outcome = RunEvents.outcome(choice, using: &bot.rng) {
+                    _ = resolve(outcome, choice: choice, event: event, using: &bot.rng)
+                    ambush(outcome.ambush)
+                }
+            }
+            return
+        }
+        #endif
+        var rng = SystemRandomNumberGenerator()
+        guard evenIfOff || Double.random(in: 0..<1, using: &rng) < file.chance,
+              let event = file.events.first(where: { $0.id == id })
+                ?? RunEvents.pick(file.events, wave: waves.wave, last: run.lastEvent, using: &rng) else { return }
+        run.lastEvent = event.id
+        if tracksTelemetry { Telemetry.eventShown(event.id, wave: waves.wave) }
+        let window = EventOverlay(sceneSize: size, event: event, maxHP: player.maxHP) { [weak self] in self?.canPay($0) ?? false }
+        window.onDecline = { [weak self] in
+            guard let self else { return }
+            if self.tracksTelemetry { Telemetry.eventAnswered(event.id, choice: 0, wave: self.waves.wave) }
+            self.dismissOverlay()
+        }
+        window.onChoose = { [weak self, weak window] index in
+            guard let self, let window else { return }
+            let choice = event.choices[index]
+            guard self.canPay(choice.cost) else { return }
+            if self.tracksTelemetry { Telemetry.eventAnswered(event.id, choice: index + 1, wave: self.waves.wave) }
+            self.pay(choice.cost, event: event)
+            var rng = SystemRandomNumberGenerator()
+            guard let outcome = RunEvents.outcome(choice, using: &rng) else { self.dismissOverlay(); return }
+            window.showResult(self.resolve(outcome, choice: choice, event: event, using: &rng)) { [weak self] in
+                self?.dismissOverlay()
+                self?.ambush(outcome.ambush)
+            }
+        }
+        presentOverlay(window)
+    }
+
+    private func canPay(_ cost: RunEventDef.Cost?) -> Bool {
+        RunEvents.canPay(cost, coins: ProgressionStore.data.coins, hp: player.hp, maxHP: player.maxHP)
+    }
+
+    private func pay(_ cost: RunEventDef.Cost?, event: RunEventDef) {
+        if let coins = cost?.coins, coins > 0 {
+            ProgressionStore.data.coins -= coins
+            if tracksTelemetry { Telemetry.spend(coins: coins, item: event.id, category: "event") }
+        }
+        let hp = RunEvents.hpCost(cost, maxHP: player.maxHP)
+        if hp > 0 { player.payHealth(hp) }
+    }
+
+    /// Выдать итог (кроме засады — она после закрытия окна) и описать его строками окна
+    private func resolve(_ outcome: RunEventDef.Outcome, choice: RunEventDef.Choice, event: RunEventDef,
+                         using rng: inout some RandomNumberGenerator) -> [EventOverlay.Line] {
+        var lines: [EventOverlay.Line] = []
+        if let details = outcome.details { lines.append(.init(text: L(details))) }
+        let reward = outcome.reward
+        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, using: &rng) {
+            gainPerk(perk, source: "event")
+            lines.append(.init(text: "\(perk.title): \(perk.details)", icon: UIIcon.texture(perk.icon), color: perk.rarity.accent ?? DialogOverlay.green))
+        }
+        // Проклятие раньше лечения: доля — от нового максимума здоровья
+        if let curse = outcome.curse {
+            let title = curse.title.map { L($0) } ?? L(event.title)
+            let details = curse.details.map { L($0) } ?? choice.details.map { L($0) } ?? ""
+            run.curses.append(.init(effect: curse.effect, wavesLeft: curse.waves, title: title, details: details,
+                                    icon: curse.icon ?? event.icon))
+            runChanged(healing: false)
+            lines.append(.init(text: L("Curse for %d waves: %@", curse.waves, curse.details == nil ? title : details),
+                               icon: UIIcon.texture("skull"), color: DialogOverlay.red))
+        }
+        if let heal = reward?.heal, heal > 0 {
+            let amount = heal <= 1 ? Int((Double(player.maxHP) * heal).rounded()) : Int(heal)
+            player.heal(amount)
+            lines.append(.init(text: L("+%d health", amount), icon: UIIcon.texture("stat_hp"), color: DialogOverlay.green))
+        }
+        if let coins = reward?.coins, coins > 0 {
+            let credited = addCoins(coins)
+            lines.append(.init(text: L("+%d coins", credited), icon: UIIcon.texture("coins"), color: DialogOverlay.gold))
+        }
+        if let rarity = reward?.item {
+            let item = ItemGenerator.random(allowed: [rarity])
+            // Рюкзак полон — вещь ложится рядом
+            if !InventoryStore.add(item) {
+                addDrop(DropEntity(kind: .item(item), position: CGPoint(x: player.position.x + 60, y: player.position.y)))
+            }
+            lines.append(.init(text: L("Item: %@", item.displayName), icon: UIIcon.texture("chest"), color: DialogOverlay.gold))
+        }
+        if let buff = reward?.buff.flatMap(PlayerBuff.init(rawValue:)) {
+            player.grant(buff, duration: PlayerBuff.chestDuration)
+            lines.append(.init(text: "\(buff.shortTitle): \(buff.details)", icon: AssetStore.texture(.buffs, buff.iconName), color: DialogOverlay.green))
+        }
+        if let ability = reward?.ability {
+            ProgressionStore.data.activeSkillCounts[ability.id, default: 0] += ability.count
+            refreshSkillCounts()
+            lines.append(.init(text: "\(SkillDef.named(ability.id).map { L($0.name) } ?? ability.id) ×\(ability.count)", color: DialogOverlay.green))
+        }
+        if outcome.ambush != nil { lines.append(.init(text: L("AMBUSH!"), icon: UIIcon.texture("swords"), color: DialogOverlay.red)) }
+        if lines.isEmpty { lines.append(.init(text: L("Nothing happened"))) }
+        return lines
+    }
+
+    private func ambush(_ ambush: RunEventDef.Ambush?) {
+        guard let ambush, let type = EnemyType(rawValue: ambush.enemy) else { return }
+        hud.showBanner(L("AMBUSH!"), color: SKColor(red: 1, green: 0.35, blue: 0.3, alpha: 1), duration: 2)
+        for i in 0..<ambush.count {
+            let enemy = EnemyEntity(type: type, wave: waves.wave, target: player)
+            enemy.position = eventSpot(radiusX: 300, radiusY: 220, angle: CGFloat(i) / CGFloat(ambush.count) * 2 * .pi)
+            enemy.wantsEmerge = true
+            register(enemy)
+        }
+    }
+}
+
+// MARK: - Замер и проверки
+
+#if DEBUG
+extension GameScene {
+    /// Сборка героя для строк замера
+    var benchBuild: String {
+        "weapon=\(weaponLoadout.map(\.rawValue).joined(separator: ",")) perks=\(run.perks.map(\.rawValue).joined(separator: ",")) "
+            + "synergies=\(runCombat.synergies.map(\.id).joined(separator: ",")) curses=\(run.curses.count)"
+    }
+
+    /// Строка волны: `sec` — сколько длилась, `dealt` и `taken` — урон героя и врагов за неё
+    func logBenchWave(_ wave: Int) {
+        let taken = Bench.taken + benchTaken, start = Bench.waveStart
+        Self.benchLog("BENCHWAVE t=\(Int(Bench.time)) wave=\(wave) sec=\(String(format: "%.1f", Bench.time - start.time)) "
+            + "hp=\(player.hp)/\(player.maxHP) dealt=\(Bench.dealt - start.dealt) taken=\(taken - start.taken) "
+            + "kills=\(Bench.kills + kills) src=\(benchSources) \(benchBuild)")
+        Bench.waveStart = (Bench.time, Bench.dealt, taken)
+    }
+
+    /// Выбор класса открывает новую сцену: счётчики этой — в общие
+    func closeBenchScene() {
+        Bench.kills += kills
+        Bench.taken += benchTaken
+    }
+
+    func demoRunEvent() {
+        let args = ProcessInfo.processInfo.arguments
+        let id = args.firstIndex(of: "-demoEventID").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+        showRunEvent(id: id, evenIfOff: true)
+    }
+
+    /// Взять всё нужное для ближайшей эволюции и показать её карточку
+    func demoEvolution() {
+        guard let needs = devEvolutionNeeds() else { return }
+        for id in needs { if let perk = RunPerk(rawValue: id) { gainPerk(perk, source: "dev") } }
+        waves.debugSetWave(max(waves.wave, weaponLoadout.compactMap { $0.def.evolveNeeds?.wave }.min() ?? 1))
+        showPerkChoice { [weak self] in self?.dismissOverlay() }
+    }
+
+    private func devEvolutionNeeds() -> [String]? {
+        weaponLoadout.first { $0.def.evolvesInto != nil }?.def.evolveNeeds?.perks ?? []
+    }
+
+    /// DEV-панель: собрать следующее ещё не собранное сочетание
+    func devSynergy() {
+        guard let next = GameContent.current.synergies.first(where: { s in !runCombat.synergies.contains { $0.id == s.id } }) else { return }
+        var missing = next.needs
+        for perk in run.perks { if let i = missing.firstIndex(of: perk.rawValue) { missing.remove(at: i) } }
+        for id in missing { if let perk = RunPerk(rawValue: id) { gainPerk(perk, source: "dev") } }
+    }
+
+    /// DEV-панель: первое оружие лоадаута, у которого есть эволюция, — сразу в неё
+    func devEvolve() {
+        guard let from = weaponLoadout.first(where: { $0.def.evolvesInto != nil }),
+              let to = from.def.evolvesInto.flatMap(WeaponType.init(rawValue:)) else {
+            floatText("NO EVOLUTION", at: player.position, color: DialogOverlay.red)
+            return
+        }
+        evolve(.init(from: from, to: to))
+    }
+}
+#endif

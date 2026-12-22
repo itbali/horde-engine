@@ -146,6 +146,25 @@ extension Telemetry {
         log("select_spec", ["spec": specID, "class": classID, "tier": tier])
     }
 
+    // MARK: Забег: усиления, сочетания, эволюции, события
+
+    /// Усиление взято; `source` — boss, wave, event
+    static func perkTaken(_ id: String, rarity: String, source: String, wave: Int) {
+        log("perk_taken", ["perk": id, "rarity": rarity, "source": source, "wave": wave])
+    }
+    /// Сочетание усилений собрано
+    static func synergy(_ id: String, wave: Int) { log("synergy_ready", ["synergy": id, "wave": wave]) }
+    /// Оружие эволюционировало
+    static func weaponEvolved(from: String, to: String, wave: Int) {
+        log("weapon_evolved", ["from": from, "to": to, "wave": wave])
+    }
+    /// Событие между волнами показано
+    static func eventShown(_ id: String, wave: Int) { log("run_event", ["event": id, "wave": wave]) }
+    /// Ответ на событие: номер варианта с 1, 0 — отказ
+    static func eventAnswered(_ id: String, choice: Int, wave: Int) {
+        log("run_event_choice", ["event": id, "choice": choice, "wave": wave])
+    }
+
     // MARK: Реклама и покупки (места — `AdPlacement`: revive, double_coins, chest, interstitial)
 
     /// Кнопка видео за награду показана игроку (воронка «предложили → посмотрели»)

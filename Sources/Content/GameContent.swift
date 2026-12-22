@@ -56,6 +56,12 @@ final class GameContent {
     /// Усиления забега (выбор после босса) в порядке файла
     let perks: [PerkDef]
     private let perkIndex: [String: PerkDef]
+    /// Сочетания усилений (`perks.json` → `synergies`)
+    let synergies: [SynergyDef]
+    /// События между волнами (`events.json`, необязательный файл)
+    let events: RunEventsFile?
+    /// Результат эволюции → самое первое оружие цепочки
+    let evolutionRoot: [String: String]
     /// Комплекты и шаблоны вещей в порядке файла (`items.json`)
     let equipmentSets: [EquipmentSetDef]
     private let setIndex: [String: EquipmentSetDef]
@@ -73,11 +79,15 @@ final class GameContent {
         let weaponsFile = try file("weapons", WeaponsFile.self)
         weapons = weaponsFile.weapons
         weaponIndex = try Self.index(weapons, \.id, "weapons")
-        armoryOrder = weaponsFile.armoryOrder ?? weapons.map(\.id)
+        armoryOrder = weaponsFile.armoryOrder ?? weapons.filter { !$0.evolvedOnly }.map(\.id)
         startingWeapon = weaponsFile.starting
-        dailyWeapons = weaponsFile.dailyPool ?? weapons.map(\.id).filter { $0 != weaponsFile.starting }
+        dailyWeapons = weaponsFile.dailyPool ?? weapons.filter { !$0.evolvedOnly && $0.id != weaponsFile.starting }.map(\.id)
         for id in armoryOrder where weaponIndex[id] == nil { throw ContentError.unknownID("weapons.armoryOrder", id) }
         for id in dailyWeapons + [startingWeapon] where weaponIndex[id] == nil { throw ContentError.unknownID("weapons", id) }
+        for id in armoryOrder + dailyWeapons + [startingWeapon] where weaponIndex[id]?.evolvedOnly == true {
+            throw ContentError.badFile("weapons", "\(id): evolvedOnly — нельзя в starting, armoryOrder и dailyPool")
+        }
+        evolutionRoot = try WeaponEvolution.roots(weapons)
         // Звук — звук движка или файл пакета (`sfx/<имя>`)
         var soundNames = Set<String>()
         func sound(_ name: String?, _ field: @autoclosure () -> String) throws {
@@ -170,9 +180,26 @@ final class GameContent {
         try rules.validate(skills: Set(skills.map(\.id)))
         let tiers = rules.progression.specTiers
 
-        perks = try file("perks", PerksFile.self).perks
+        let perksFile = try file("perks", PerksFile.self)
+        perks = perksFile.perks
         perkIndex = try Self.index(perks, \.id, "perks")
         for p in perks where p.maxStacks < 1 { throw ContentError.badFile("perks", "\(p.id): maxStacks < 1") }
+        synergies = perksFile.synergies ?? []
+        let perkIndex = perkIndex
+        try PerkDef.validate(perks, synergies: synergies) { perkIndex[$0] }
+        for w in weapons {
+            for id in w.evolveNeeds?.perks ?? [] where perkIndex[id] == nil {
+                throw ContentError.unknownID("weapons.\(w.id).evolveNeeds.perks", id)
+            }
+        }
+        if load("events") != nil {
+            let file = try file("events", RunEventsFile.self)
+            let skillIDs = Set(skills.map(\.id))
+            try file.validate(perk: { perkIndex[$0] != nil }, enemy: { enemyIndex[$0] != nil }, skill: { skillIDs.contains($0) })
+            events = file
+        } else {
+            events = nil
+        }
 
         classes = try file("classes", ClassesFile.self).classes
         classIndex = try Self.index(classes, \.id, "classes")

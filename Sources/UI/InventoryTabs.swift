@@ -122,6 +122,15 @@ class InventoryListNode: SKNode {
     }
 }
 
+/// Строка усилений забега сверх самих усилений: собранное сочетание, эволюция оружия, проклятие события
+struct RunNote {
+    let texture: SKTexture?
+    let title: String
+    let details: String
+    var badge: String?
+    var harmful = false
+}
+
 /// Вкладка «Герой и баффы»: что действует прямо сейчас и сколько осталось, усиления забега, класс с его
 /// мастерством и специализациями
 final class HeroTabNode: InventoryListNode {
@@ -136,7 +145,7 @@ final class HeroTabNode: InventoryListNode {
 
     private static let harmful = SKColor(red: 1, green: 0.45, blue: 0.4, alpha: 1)
 
-    init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk]) {
+    init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk], notes: [RunNote] = []) {
         super.init()
         header(L("ACTIVE NOW"))
         if effects.isEmpty {
@@ -149,12 +158,17 @@ final class HeroTabNode: InventoryListNode {
             })
         }
         header(L("BOOSTS OF THIS RUN"))
-        if perks.isEmpty {
-            note(L("No boosts yet. Defeat a boss to choose one."))
+        if perks.isEmpty, notes.isEmpty {
+            note(GameRules.current.perkChoice == nil ? L("No boosts yet. Defeat a boss to choose one.")
+                                                     : L("No boosts yet. Clear waves to choose one."))
         } else {
             var unique: [RunPerk] = []
             for perk in perks where !unique.contains(perk) { unique.append(perk) }
-            entries(unique.map { perk in
+            // Сначала сочетания, эволюция и проклятия — их меньше, и они важнее
+            entries(notes.map {
+                Entry(texture: $0.texture, title: $0.title, details: [$0.details], badge: $0.badge,
+                      color: $0.harmful ? Self.harmful : DialogOverlay.gold)
+            } + unique.map { perk in
                 let count = perks.filter { $0 == perk }.count
                 return Entry(texture: UIIcon.texture(perk.icon), title: perk.title, details: [perk.details],
                              badge: count > 1 ? "×\(count)" : nil)

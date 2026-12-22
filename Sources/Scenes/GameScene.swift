@@ -6,7 +6,7 @@ import SpriteKit
 /// Логика сущностей — в компонентах, сцена оркестрирует и владеет списками.
 final class GameScene: SKScene {
 
-    private enum State {
+    enum State {
         case playing
         /// Герой падает замертво: мир не заморожен (эффекты доигрывают), но никто не действует
         case dying
@@ -17,7 +17,7 @@ final class GameScene: SKScene {
 
     // MARK: Мир
 
-    private let worldNode = SKNode()
+    let worldNode = SKNode()
     private let cameraNode = SKCameraNode()
     /// Отдаление камеры: как в 2.0.1; в портрете iPad — та же видимая площадь мира, что на iPhone
     private lazy var cameraZoom: CGFloat = {
@@ -33,32 +33,32 @@ final class GameScene: SKScene {
     }()
     private var biome: Biome
 
-    private var player: PlayerEntity!
+    var player: PlayerEntity!
     private var background: BackgroundManager!
-    private var props: PropsManager!
-    private var hud: HUDNode!
+    var props: PropsManager!
+    var hud: HUDNode!
     /// Туман, частицы, виньетка, кровь на земле
     private var ambience: WorldAmbience!
     private let joystick = VirtualJoystick()
-    private var waves: WaveSystem
+    var waves: WaveSystem
     private var damageNumbers: DamageNumberPool!
 
-    private let playerClass: PlayerClass?
+    let playerClass: PlayerClass?
     private let startWave: Int
 
     // MARK: Состояние забега
 
-    private var state: State = .playing
+    var state: State = .playing
     private var lastUpdateTime: TimeInterval = 0
-    private var elapsed: TimeInterval = 0
-    private var kills = 0
+    var elapsed: TimeInterval = 0
+    var kills = 0
     /// Кадры ближайших волн готовятся заранее (Prewarm)
     private let prewarm = Prewarm()
     private var runCoins = 0
     private var godMode = false
 
-    private var enemies: [EnemyEntity] = []
-    private var bosses: [BossEntity] = []
+    var enemies: [EnemyEntity] = []
+    var bosses: [BossEntity] = []
     private var projectiles: [ProjectileEntity] = []
     private var projectilePool: [ProjectileEntity] = []
     private var drops: [DropEntity] = []
@@ -77,7 +77,7 @@ final class GameScene: SKScene {
     /// Последняя вспышка выстрела — у дробовиков и миниганов не рисуем по вспышке на каждую дробину
     private var lastMuzzleFlash: TimeInterval = 0
 
-    private var allTargets: [DamageableTarget] {
+    var allTargets: [DamageableTarget] {
         var targets: [DamageableTarget] = enemies
         targets.append(contentsOf: bosses as [DamageableTarget])
         return targets
@@ -85,10 +85,12 @@ final class GameScene: SKScene {
 
     // MARK: Оружие, навыки, рывок
 
-    private var weaponLoadout: [WeaponType] = [.starting]
-    private var weaponIndex = 0
-    private var abilitySlots: [AbilitySlot] = []
+    var weaponLoadout: [WeaponType] = [.starting]
+    var weaponIndex = 0
+    var abilitySlots: [AbilitySlot] = []
     private var dashCooldownRemaining: TimeInterval = 0
+    /// Сочетания, взрывы убитых и реакции этого забега (`GameScene+Run`)
+    var runCombat = RunCombat()
 
     // MARK: Оверлеи и тексты
 
@@ -111,7 +113,7 @@ final class GameScene: SKScene {
 
     /// startWave — с какой волны начать (QUICK PLAY — с максимальной, Armory — выбранная)
     /// Ежедневное испытание: свой ствол, правило и цель (`DailyChallenge`); nil — обычный забег
-    private let daily: DailyChallenge?
+    let daily: DailyChallenge?
     private var dailyWon = false
     /// Прогресс задачи дня (волны, убийства, элита, босс) и время, оставшееся на задачу «на время»
     private var dailyProgress = 0
@@ -120,7 +122,7 @@ final class GameScene: SKScene {
     private var runBosses = 0
 
     /// Усиления, цель забега — переходят в новую сцену после «Продолжить» (`RunState`)
-    private let run: RunState
+    let run: RunState
     #if DEBUG
     private static var demoPerksGiven = false
     /// DEV-панель: враги вызываются элитными
@@ -165,7 +167,10 @@ final class GameScene: SKScene {
         let args = ProcessInfo.processInfo.arguments
         if !Self.demoPerksGiven, let i = args.firstIndex(of: "-demoPerks"), i + 1 < args.count {
             Self.demoPerksGiven = true
-            run.perks = args[i + 1].split(separator: ",").compactMap { RunPerk(rawValue: String($0)) }
+            run.perks = args[i + 1].split(separator: ",").compactMap { id in
+                if RunPerk(rawValue: String(id)) == nil { print("[demoPerks] нет усиления «\(id)»") }
+                return RunPerk(rawValue: String(id))
+            }
         }
         #endif
         self.startWave = max(1, startWave)
@@ -260,6 +265,7 @@ final class GameScene: SKScene {
         let progress = ProgressionStore.data
         weaponLoadout = progress.weaponLoadout.compactMap(WeaponType.init(rawValue:))
         if weaponLoadout.isEmpty { weaponLoadout = [.starting] }
+        weaponLoadout = WeaponEvolution.apply(run.evolved, to: weaponLoadout)
         // Испытание дня — с одним стволом дня, даже если он ещё не куплен
         if let daily {
             weaponLoadout = [daily.weapon]
@@ -283,6 +289,7 @@ final class GameScene: SKScene {
         player.position = .zero
         player.onDeath = { [weak self] in self?.gameOver() }
         player.onDodge = { [weak self] in self?.showDodge() }
+        player.onShield = { [weak self] in self?.showShieldBlock() }
         player.onHurt = { [weak self] amount in self?.playerDamageAccumulator += amount }
         player.weapon.targetProvider = { [weak self] in self?.allTargets ?? [] }
         player.weapon.fallbackTargetProvider = { [weak self] in self?.props.crates ?? [] }
@@ -412,19 +419,22 @@ final class GameScene: SKScene {
         ProgressionStore.saveNow()
     }
 
+    static func abilityCooldown(_ type: AbilityType, skillId: String, reduction: CGFloat) -> TimeInterval {
+        max(0.2, (SkillDef.named(skillId)?.cooldown ?? type.cooldown) * (1 - Double(reduction)))
+    }
+
     /// Кнопки навыков: лоадаут из Armory (до трёх в HUD 2.0.1), счётчики — из сохранения
     private func installAbilities() {
         let cdr = player.stats.cooldownReduction
         abilitySlots = ProgressionStore.data.skillLoadout.prefix(4).compactMap { id in
             guard let type = AbilityType(rawValue: id) else { return nil }
-            let base = SkillDef.named(id)?.cooldown ?? type.cooldown
-            return AbilitySlot(type: type, skillId: id, cooldown: max(0.2, base * (1 - Double(cdr))))
+            return AbilitySlot(type: type, skillId: id, cooldown: Self.abilityCooldown(type, skillId: id, reduction: cdr))
         }
         hud.installAbilities(abilitySlots)
         refreshSkillCounts()
     }
 
-    private func refreshSkillCounts() {
+    func refreshSkillCounts() {
         for button in hud.abilityButtons {
             button.setCount(ProgressionStore.skillCount(button.slot.skillId))
         }
@@ -482,6 +492,7 @@ final class GameScene: SKScene {
         physicsWorld.speed = rawDt > dt ? CGFloat(dt / rawDt) : 1
         elapsed += dt
         #if DEBUG
+        Bench.time += dt
         // `-demoHitchLog`: кадры дольше 25 мс и сколько файлов в них читалось с диска
         if Self.logHitches {
             if rawDt > 0.025 {
@@ -492,15 +503,15 @@ final class GameScene: SKScene {
             AssetStore.loadMsSinceReset = 0
         }
         // `-demoBench <сек>`: замер баланса — через N секунд печатаем убийства и толпу вокруг героя
-        if let bench = Self.benchSeconds, elapsed >= bench, elapsed - dt < bench {
+        if let bench = Self.benchSeconds, Bench.time >= bench, Bench.time - dt < bench {
             for mini in bosses where mini.type.isMini {
-                print("BENCHMINI left t=\(Int(elapsed)) type=\(mini.type.rawValue) hp=\(mini.hp)/\(mini.maxHP)")
+                print("BENCHMINI left t=\(Int(Bench.time)) type=\(mini.type.rawValue) hp=\(mini.hp)/\(mini.maxHP)")
             }
             let near = enemies.filter { hypot($0.position.x - player.position.x, $0.position.y - player.position.y) < 400 }.count
             let s = player.stats
-            Self.benchLog("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
+            Self.benchLog("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(Bench.kills + kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
         }
-        if Self.benchSeconds != nil, elapsed < Self.benchSeconds!, player.weapon.isReloading { benchReloadSeconds += dt }
+        if Self.benchSeconds != nil, Bench.time < Self.benchSeconds!, player.weapon.isReloading { benchReloadSeconds += dt }
         #endif
 
         // После каждого шага проверяем состояние: игрок мог умереть посреди кадра
@@ -514,6 +525,7 @@ final class GameScene: SKScene {
         updateProjectilesAndEffects(dt)
         PerfLog.lap("shots")
         guard state == .playing else { return }
+        updateRunCombat(dt)
         updateDrops(dt)
         guard state == .playing else { return }
         updateEvents(dt)
@@ -540,7 +552,7 @@ final class GameScene: SKScene {
 
     /// Короткая заморозка мира — вес удара (`MetaStore.hitStop`). Мелкие — не чаще раза в 0,3 с,
     /// чтобы пулемёт не дёргал картинку
-    private func hitStop(_ duration: TimeInterval, minor: Bool = false) {
+    func hitStop(_ duration: TimeInterval, minor: Bool = false) {
         guard MetaStore.hitStop, state == .playing else { return }
         if minor {
             guard elapsed >= hitStopCooldown else { return }
@@ -596,6 +608,10 @@ final class GameScene: SKScene {
             case "class": showClassChoice()
             // Выбор усиления забега, как после босса (`-demoScreen perks`)
             case "perks": showPerkChoice {}
+            // Событие между волнами: `event` — случайное, `-demoEventID <id>` — это
+            case "event": demoRunEvent()
+            // Карточка эволюции: всё нужное первому оружию лоадаута с `evolvesInto` уже взято
+            case "evolution": demoEvolution()
             // Развилка специализации: первый ярус (`-demoScreen spec`) или последний (`spec100`), класс забега или первый
             case "spec", "spec100":
                 let tiers = ClassSpecs.tiers
@@ -734,11 +750,13 @@ final class GameScene: SKScene {
     private var benchAmmoBoxes = 0
     /// Сколько раз крикун оглушил героя
     private var benchScreams = 0
-    private var benchSources: String {
+    var benchSources: String {
         player.benchTakenBySource.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: ",")
     }
     /// `-demoShots` — кадры для App Store (2.1): без счётчика кадров, подсказок первого забега и кнопки DEV
     static let shotsMode = ProcessInfo.processInfo.arguments.contains("-demoShots")
+
+    var benchTaken: Int { player.benchTakenBySource.values.reduce(0, +) }
 
     static let benchSeconds: TimeInterval? = {
         let args = ProcessInfo.processInfo.arguments
@@ -822,7 +840,9 @@ final class GameScene: SKScene {
         comboTimer = Self.comboWindow
         pendingKills += 1
         pendingBestiary[type.rawValue, default: 0] += 1
-        pendingWeaponKills[player.weapon.type.rawValue, default: 0] += 1
+        // Мастерство — исходному оружию, даже если в руках уже эволюция
+        pendingWeaponKills[player.weapon.type.baseID, default: 0] += 1
+        player.didKill()
         if elite { pendingElites += 1 }
         if player.stats.bloodlust {
             bloodlustCounter += 1
@@ -1231,7 +1251,7 @@ final class GameScene: SKScene {
 
     /// Точка на эллипсе вокруг героя не внутри препятствия: перебор углов от заданного (иначе враги
     /// застрял бы в стене и держал волну открытой)
-    private func eventSpot(radiusX: CGFloat, radiusY: CGFloat, angle: CGFloat = .random(in: 0..<(2 * .pi))) -> CGPoint {
+    func eventSpot(radiusX: CGFloat, radiusY: CGFloat, angle: CGFloat = .random(in: 0..<(2 * .pi))) -> CGPoint {
         for step in 0..<16 {
             for scale in [CGFloat(1), 0.75, 0.5] {
                 let a = angle + CGFloat(step) * .pi / 8
@@ -1323,21 +1343,22 @@ final class GameScene: SKScene {
 
     private func waveCompleted(_ wave: Int, wasBoss: Bool) {
         #if DEBUG
-        if Self.benchSeconds != nil { print("BENCHWAVE t=\(Int(elapsed)) wave=\(wave) hp=\(player.hp) src=\(benchSources)") }
+        if Self.benchSeconds != nil { logBenchWave(wave) }
         #endif
         flushMeta()
         if let daily {
             if case .survive = daily.goal, !wasBoss { advanceDaily(by: 1) }
             return
         }
-        guard wasBoss else { return }
+        if run.waveCleared() { runChanged(healing: false) }
+        guard wasBoss else { offerAfterWave(wave); return }
         // Победа над боссом: через 2 с (видно «BOSS DEFEATED!» и можно собрать лут) — сначала
         // (один раз) выбор класса, затем «Armory или дальше?»
         // Таймер на worldNode: под паузой/рюкзаком он стоит вместе с миром и не «проскакивает»
         worldNode.run(.sequence([.wait(forDuration: 2), .run { [weak self] in
             guard let self, self.state == .playing else { return }
             // Сначала усиление (1 из 3), потом (один раз) класс, потом «Armory или дальше?»
-            self.showPerkChoice { [weak self] in
+            self.showPerkChoice(afterBoss: wave) { [weak self] in
                 guard let self else { return }
                 if !ProgressionStore.data.classSelected {
                     self.showClassChoice()
@@ -1359,6 +1380,17 @@ final class GameScene: SKScene {
         guard daily == nil, let playerClass,
               let tier = ClassSpecs.pendingTiers(playerClass, completedWave: completedWave).first else { next(); return }
         let choice = SpecChoiceOverlay(sceneSize: size, options: ClassSpecs.options(playerClass, tier: tier), tier: tier)
+        #if DEBUG
+        // Бот замера берёт первую ветку
+        if Bench.bot != nil, let spec = ClassSpecs.options(playerClass, tier: tier).first {
+            var data = ProgressionStore.data
+            let chose = ClassSpecs.choose(spec, &data, completedWave: completedWave)
+            ProgressionStore.data = data
+            runChanged(healing: true)
+            if chose { showSpecChoiceIfNeeded(completedWave: completedWave, then: next) } else { next() }
+            return
+        }
+        #endif
         choice.onSelect = { [weak self, weak choice] spec in
             guard let self else { return }
             var data = ProgressionStore.data
@@ -1371,24 +1403,6 @@ final class GameScene: SKScene {
             choice?.removeFromParent()
             // На сотой без выбора 30-й: сначала 30-я, затем сразу 100-я её ветки
             if chose { self.showSpecChoiceIfNeeded(completedWave: completedWave, then: next) } else { next() }
-        }
-        presentOverlay(choice)
-    }
-
-    private func showPerkChoice(then next: @escaping () -> Void) {
-        var rng = SystemRandomNumberGenerator()
-        let offer = RunPerk.offer(taken: run.perks, using: &rng)
-        guard !offer.isEmpty else { next(); return }
-        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks)
-        choice.onSelect = { [weak self, weak choice] perk in
-            guard let self else { return }
-            self.run.perks.append(perk)
-            let hpBefore = self.player.maxHP
-            self.recomputeStats()
-            // «Живучесть» — прибавка здоровья сразу
-            if self.player.maxHP > hpBefore { self.player.heal(self.player.maxHP - hpBefore) }
-            choice?.removeFromParent()
-            next()
         }
         presentOverlay(choice)
     }
@@ -1432,7 +1446,7 @@ final class GameScene: SKScene {
 
     // MARK: Враги и боссы
 
-    private func register(_ enemy: EnemyEntity) {
+    func register(_ enemy: EnemyEntity) {
         enemy.onDamaged = { [weak self, weak enemy] amount, isCrit, point in
             self?.damageNumbers.show(amount, isCrit: isCrit, at: point)
             // Сильный крит (треть здоровья и больше) — короткая заморозка
@@ -1470,6 +1484,7 @@ final class GameScene: SKScene {
                 self.kills += 1
                 self.countKill(elite: dead.isElite, type: dead.type)
                 self.reward(from: dead)
+                self.rollKillBlast(at: dead.position)
                 if dead.isElite { self.hitStop(0.06) }
             }
         }
@@ -1778,7 +1793,7 @@ final class GameScene: SKScene {
 
     /// Монеты: Greed × серия убийств × «Золотая лихорадка» × престиж, общий множитель с потолком (`CoinMath`)
     @discardableResult
-    private func addCoins(_ amount: Int, combo: Double = 1) -> Int {
+    func addCoins(_ amount: Int, combo: Double = 1) -> Int {
         let value = CoinMath.coins(amount, greedLevel: ProgressionStore.upgradeLevel("greed"),
                                    combo: combo, perk: Double(player.stats.coinPerkMult),
                                    prestige: ProgressionStore.data.prestige)
@@ -2192,7 +2207,7 @@ final class GameScene: SKScene {
         }
     }
 
-    private func addDrop(_ drop: DropEntity) {
+    func addDrop(_ drop: DropEntity) {
         worldNode.addChild(drop)
         drops.append(drop)
     }
@@ -2302,8 +2317,8 @@ final class GameScene: SKScene {
     /// Статы героя в этом забеге с такой экипировкой (инвентарь сравнивает вещи теми же числами)
     private func stats(equipped: [GameItem]) -> PlayerStats {
         var stats = PlayerStatsBuilder.build(playerClass: playerClass, equipped: equipped)
-        // Усиления забега, взятые после боссов
-        for perk in run.perks { perk.apply(to: &stats) }
+        // Усиления забега, сочетания и проклятия — с общими потолками пакета (`perkCaps`)
+        RunEffects.apply(run.effects, caps: GameRules.current.perkCaps, to: &stats)
         // «Стеклянная пушка» испытания дня: вдвое меньше здоровья, вдвое больше урона
         if daily?.rule == .glassCannon {
             stats.maxHP = max(1, stats.maxHP / 2)
@@ -2313,11 +2328,14 @@ final class GameScene: SKScene {
     }
 
     /// Пересборка статов: апгрейды Armory + класс + экипировка с сетами
-    private func recomputeStats() { player.apply(stats: stats(equipped: InventoryStore.equipped)) }
+    func recomputeStats() {
+        player.apply(stats: stats(equipped: InventoryStore.equipped))
+        refreshRunCombat()
+    }
 
     // MARK: Всплывающие тексты
 
-    private func floatText(_ text: String, at point: CGPoint, color: SKColor) {
+    func floatText(_ text: String, at point: CGPoint, color: SKColor) {
         let label = SKLabelNode(fontNamed: Skin.boldFont)
         label.text = text
         label.fontSize = 22
@@ -2366,7 +2384,7 @@ final class GameScene: SKScene {
         return true
     }
 
-    private func presentOverlay(_ node: SKNode) {
+    func presentOverlay(_ node: SKNode) {
         state = .overlay
         setWorldFrozen(true)
         joystick.cancel()
@@ -2376,7 +2394,7 @@ final class GameScene: SKScene {
         overlay = node
     }
 
-    private func dismissOverlay() {
+    func dismissOverlay() {
         overlay?.removeFromParent()
         overlay = nil
         guard state == .overlay else { return }
@@ -2441,7 +2459,7 @@ final class GameScene: SKScene {
     private func presentInventory(tab: InventoryOverlay.Tab = .backpack) {
         guard state == .playing else { return }
         let inventory = InventoryOverlay(sceneSize: size, playerClass: playerClass, tab: tab, effects: player.heroEffects,
-                                         perks: run.perks, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
+                                         perks: run.perks, notes: runNotes, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
         inventory.onClose = { [weak self] in
             self?.recomputeStats()
             self?.dismissOverlay()
@@ -2453,6 +2471,12 @@ final class GameScene: SKScene {
     /// сначала предупреждение (19.12.2026), «Отмена» возвращает это окно. `onContinue` — своё «дальше»
     /// (после выбора класса — новая сцена), иначе волны продолжаются в этой
     private func showBossVictory(boss: BossType, reward: Int, onContinue: (() -> Void)? = nil) {
+        #if DEBUG
+        if Bench.bot != nil {
+            if let onContinue { onContinue() } else { dismissOverlay(); waves.continueAfterBoss() }
+            return
+        }
+        #endif
         let victory = BossVictoryOverlay(sceneSize: size, bossName: boss.title, reward: reward)
         victory.onArmory = { [weak self] in
             self?.confirmLosingBoosts(
@@ -2475,8 +2499,7 @@ final class GameScene: SKScene {
     /// Выбор класса после первого босса — навсегда для сохранения.
     /// Новый класс меняет героя, поэтому следующая волна начинается новой сценой.
     private func showClassChoice() {
-        let choice = ClassChoiceOverlay(sceneSize: size)
-        choice.onSelect = { [weak self] playerClass in
+        let select: (PlayerClass) -> Void = { [weak self] playerClass in
             guard let self else { return }
             ProgressionStore.data.selectedClass = playerClass.rawValue
             ProgressionStore.data.classSelected = true
@@ -2502,11 +2525,19 @@ final class GameScene: SKScene {
                 #endif
                 ProgressionStore.reachWave(next)
                 self.finishRunStats(died: false)
+                #if DEBUG
+                self.closeBenchScene()
+                #endif
                 let scene = GameScene(size: view.bounds.size, startWave: next, run: self.run)
                 scene.scaleMode = .resizeFill
                 view.presentScene(scene, transition: .fade(withDuration: 0.4))
             }
         }
+        #if DEBUG
+        if Bench.bot != nil, let first = PlayerClass.allCases.first { select(first); return }
+        #endif
+        let choice = ClassChoiceOverlay(sceneSize: size)
+        choice.onSelect = select
         presentOverlay(choice)
     }
 
@@ -2761,7 +2792,7 @@ final class GameScene: SKScene {
         return best
     }
 
-    private func forEachTarget(within radius: CGFloat, of point: CGPoint, _ action: (DamageableTarget) -> Void) {
+    func forEachTarget(within radius: CGFloat, of point: CGPoint, _ action: (DamageableTarget) -> Void) {
         for target in allTargets where !target.isDeadTarget {
             let dx = target.targetPosition.x - point.x
             let dy = target.targetPosition.y - point.y
@@ -2771,7 +2802,7 @@ final class GameScene: SKScene {
 
     /// Покадровый эффект удара по площади (`VFX`) и тонкое кольцо его радиуса;
     /// без кадров эффекта — прежнее кольцо с заливкой
-    private func burst(_ effect: String, at point: CGPoint, radius: CGFloat, color: SKColor) {
+    func burst(_ effect: String, at point: CGPoint, radius: CGFloat, color: SKColor) {
         guard VFX.play(effect, at: point, extent: radius * 2.3, in: worldNode) != nil else {
             ring(at: point, radius: radius, color: color)
             return
@@ -2843,7 +2874,7 @@ final class GameScene: SKScene {
     private enum Exit { case menu, armory(wave: Int?), retry(wave: Int), restart(wave: Int), retryDaily }
 
     /// Пишется ли забег в аналитику (`Telemetry`): полигон и задания из DEV-панели — нет
-    private var tracksTelemetry: Bool {
+    var tracksTelemetry: Bool {
         #if DEBUG
         return !Sandbox.isActive && !devSandbox
         #else
@@ -2869,7 +2900,7 @@ final class GameScene: SKScene {
         // История забегов и рекорды (`RunHistory`) — до обнуления счётчиков
         if record { RunHistory.add(RunRecord(date: Date(), startWave: startWave, endWave: waves.wave, kills: kills, coins: runCoins,
                                  seconds: Int(elapsed), bosses: runBosses, playerClass: playerClass?.rawValue,
-                                 weapons: weaponLoadout.map(\.rawValue), died: died, daily: daily != nil),
+                                 weapons: weaponLoadout.map(\.baseID), died: died, daily: daily != nil),
                        dailyWin: dailyWon) }
         // Итоги сцены — в итоги забега (`run_end` аналитики): «Продолжить» после босса — тот же забег
         run.kills += kills
@@ -2959,7 +2990,7 @@ final class GameScene: SKScene {
         guard state != .gameOver, state != .dying, !dailyWon else { return }
         #if DEBUG
         if Self.benchSeconds != nil {
-            Self.benchLog("BENCHDEATH t=\(Int(elapsed)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken)")
+            Self.benchLog("BENCHDEATH t=\(Int(Bench.time)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(Bench.kills + kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
         }
         #endif
         // Сначала герой падает (кадры смерти), потом — экран поражения
@@ -3250,6 +3281,9 @@ extension GameScene {
                 ]),
                 Section("CHOICE WINDOWS", [
                     act("BOOST CHOICE") { scene in scene.showPerkChoice { [weak scene] in scene?.dismissOverlay() } },
+                    act("EVENT", stay: GameContent.current.events == nil) { $0.showRunEvent(evenIfOff: true) },
+                    act("SYNERGY") { $0.devSynergy() },
+                    act("EVOLVE WEAPON") { $0.devEvolve() },
                 ] + ClassSpecs.tiers.map { tier in act("SPEC \(tier)") { $0.devSpecChoice(tier: tier) } }),
             ]
 
@@ -3312,13 +3346,14 @@ extension GameScene {
                     act("RANDOM BOOST") { scene in
                         var rng = SystemRandomNumberGenerator()
                         guard let perk = RunPerk.offer(taken: scene.run.perks, using: &rng).first else { return }
-                        scene.run.perks.append(perk)
-                        scene.devRefreshBuild()
+                        scene.gainPerk(perk, source: "dev")
                         scene.floatText(perk.title, at: scene.player.position, color: DialogOverlay.gold)
                     },
                     act("CLEAR BOOSTS", stay: true) { scene in
                         scene.run.perks.removeAll()
-                        scene.recomputeStats()
+                        scene.run.curses.removeAll()
+                        scene.run.announced.removeAll()
+                        scene.runChanged(healing: false)
                     },
                 ] + buffs.map { title, buff in
                     act(title) { $0.player.grant(buff, duration: PlayerBuff.chestDuration) }

@@ -102,6 +102,9 @@ final class WaveSystem {
     /// Отладка (полигон): новая волна стоит (`debugHold`), пока её не включат
     var holdNextWave = false
 
+    /// Отладка: номер волны без её перезапуска (`-demoScreen evolution`)
+    func debugSetWave(_ number: Int) { wave = number }
+
     /// Отладка (полигон): волна `number` с начала, на месте — без новой сцены
     func debugStart(wave number: Int) {
         wave = max(1, number)

@@ -17,6 +17,8 @@ struct ShotSpec {
     var look: ProjectileLook? = nil
     /// Цепная молния (tesla_gun): сколько ещё врагов рядом поражает попадание
     var chain: Int = 0
+    /// Эффекты попадания усилений забега (`CombatExtras`); nil — их нет или стреляет не герой (турель)
+    var extras: HitExtras? = nil
 }
 
 /// Вид снаряда из кадров `assets/effects/<effect>/`: ряд полёта (нарисован стволом вправо,
@@ -209,12 +211,13 @@ final class ProjectileEntity: SKNode {
             guard let next = best else { return }
             struck.insert(ObjectIdentifier(next))
             damage *= 0.7
-            let amount = max(1, Int(damage.rounded()))
+            let amount = spec.extras.damage(max(1, Int(damage.rounded())), to: next)
             next.receiveDamage(amount, isCrit: false)
             Self.onDamageDealt?(amount)
             if let status = spec.status, Double.random(in: 0..<1) < status.chance {
                 next.receiveStatus(status.kind, duration: status.duration)
             }
+            spec.extras.inflict(on: next)
             Self.drawBolt(from: from.targetPosition, to: next.targetPosition, in: parent)
             from = next
         }
@@ -255,8 +258,9 @@ final class ProjectileEntity: SKNode {
         // Откуда прилетел снаряд — против направления полёта
         let speed = max(1, hypot(velocity.dx, velocity.dy))
         let origin = CGPoint(x: position.x - velocity.dx / speed * 200, y: position.y - velocity.dy / speed * 200)
-        target.receiveShot(spec.damage, isCrit: spec.isCrit, from: origin)
-        if !(target is CrateNode) { Self.onDamageDealt?(spec.damage) }
+        let amount = spec.extras.damage(spec.damage, to: target)
+        target.receiveShot(amount, isCrit: spec.isCrit, from: origin)
+        if !(target is CrateNode) { Self.onDamageDealt?(amount) }
         // Вспышка попадания: своя у снаряда, иначе общие искры; у пламени — нет, оно и так горит на цели
         if showImpact, let parent {
             let size: CGFloat = spec.isCrit ? 54 : 38
@@ -274,6 +278,7 @@ final class ProjectileEntity: SKNode {
         if spec.bonusFrozenChance > 0, Double.random(in: 0..<1) < spec.bonusFrozenChance {
             target.receiveStatus(.frozen, duration: 1.0)
         }
+        spec.extras.inflict(on: target)
     }
 
     private func explode(at point: CGPoint, targets: [DamageableTarget]) {
@@ -346,6 +351,10 @@ protocol DamageableTarget: AnyObject {
     var aimHP: Int { get }
     /// Уязвимость: весь урон по цели +доля на `duration` секунд (Стрелок — удар оземь, Алхимик — облако)
     func expose(_ amount: CGFloat, for duration: TimeInterval)
+    /// Действует ли на цели статус (`versusStatus` усилений); боссы к статусам невосприимчивы — всегда нет
+    func hasStatus(_ kind: StatusKind) -> Bool
+    /// Босс или мини-босс (`bossDamageMult`)
+    var isBossTarget: Bool { get }
 }
 
 extension DamageableTarget {
@@ -353,6 +362,8 @@ extension DamageableTarget {
     var aimWeight: CGFloat { 1 }
     var aimHP: Int { .max }
     func expose(_ amount: CGFloat, for duration: TimeInterval) {}
+    func hasStatus(_ kind: StatusKind) -> Bool { false }
+    var isBossTarget: Bool { false }
 }
 
 /// Уязвимость цели: сильнейшая из действующих

@@ -51,6 +51,51 @@ final class PlayerEntity: Entity {
 
     /// Итоговые статы (апгрейды + класс + экипировка); пересобирает сцена
     var stats = PlayerStats()
+    /// Боевые эффекты усилений забега (`CombatExtras`): ставит сцена вместе со статами
+    var extras = CombatExtras() {
+        didSet {
+            // Новый щит сразу заряжен; без щита — пузырь убирается
+            if extras.shieldEvery == nil { shieldCharge = 0 } else if oldValue.shieldEvery == nil { shieldCharge = 1 }
+            refreshShield()
+        }
+    }
+    /// Заряд щита 0…1 (`shieldEvery`): полный снимает один удар
+    private(set) var shieldCharge: Double = 0
+    private var shieldBubble: SKShapeNode?
+    /// Щит принял удар — сцена показывает надпись
+    var onShield: (() -> Void)?
+    private var killLifeAccumulator: Double = 0
+
+    /// Убийство: лечение «1 HP за N убийств» (дробь копится)
+    func didKill() {
+        guard extras.lifePerKill > 0 else { return }
+        killLifeAccumulator += extras.lifePerKill
+        // Запас на сложение долей: пять раз по 1/5 — ровно 1
+        let whole = Int(killLifeAccumulator + 1e-9)
+        if whole > 0 { killLifeAccumulator -= Double(whole); heal(whole) }
+    }
+
+    private func refreshShield() {
+        guard shieldCharge >= 1 else {
+            shieldBubble?.removeFromParent()
+            shieldBubble = nil
+            return
+        }
+        guard shieldBubble == nil else { return }
+        let bubble = SKShapeNode(circleOfRadius: GameConfig.playerHeight * 0.62)
+        bubble.strokeColor = SKColor(red: 0.55, green: 0.85, blue: 1, alpha: 0.8)
+        bubble.fillColor = SKColor(red: 0.5, green: 0.8, blue: 1, alpha: 0.12)
+        bubble.lineWidth = 1.5
+        bubble.zPosition = 4
+        addChild(bubble)
+        shieldBubble = bubble
+    }
+
+    /// Плата здоровьем за выбор события: мимо брони и щита, не убивает
+    func payHealth(_ amount: Int) {
+        hp = max(1, hp - amount)
+        refreshHPBar()
+    }
     /// Короткая неуязвимость после рывка (2.0.1: «Dash makes you invulnerable for a short time»)
     var invulnerableRemaining: TimeInterval = 0
     /// Дробный остаток регенерации
@@ -111,6 +156,8 @@ final class PlayerEntity: Entity {
     var effectiveDamageMult: CGFloat {
         stats.damageMult * (shoutRemaining > 0 ? 1.5 : 1)
             * (stats.lastStand && CGFloat(hp) < CGFloat(maxHP) * 0.3 ? 1.3 : 1)
+            * (CGFloat(hp) < CGFloat(maxHP) * CombatExtras.lowHP ? extras.lowHpDamageMult : 1)
+            * (hp >= maxHP ? extras.fullHpDamageMult : 1)
     }
     var effectiveFireRateMult: CGFloat { stats.fireRateMult * (adrenalineRemaining > 0 ? 1.5 : 1) }
     var effectiveMoveSpeed: CGFloat {
@@ -267,6 +314,10 @@ final class PlayerEntity: Entity {
     /// Регенерация и таймеры игрока (сцена зовёт каждый кадр)
     func tick(deltaTime dt: TimeInterval) {
         invulnerableRemaining = max(0, invulnerableRemaining - dt)
+        if let every = extras.shieldEvery, shieldCharge < 1 {
+            shieldCharge = min(1, shieldCharge + dt / every)
+            if shieldCharge >= 1 { refreshShield() }
+        }
         if !buffs.isEmpty {
             for (buff, left) in buffs {
                 if left - dt <= 0 { buffs.removeValue(forKey: buff) } else { buffs[buff] = left - dt }
@@ -345,18 +396,26 @@ final class PlayerEntity: Entity {
     }
 
     /// Входящий урон от врагов: неуязвимость рывка, уворот (по виду урона), броня ×100/(100+armor)
-    func takeDamage(_ amount: Int, source: DamageSource = .melee) {
-        guard hp > 0, invulnerableRemaining <= 0 else { return }
+    /// false — урон не прошёл (неуязвимость, уворот, щит усиления)
+    @discardableResult
+    func takeDamage(_ amount: Int, source: DamageSource = .melee) -> Bool {
+        guard hp > 0, invulnerableRemaining <= 0 else { return false }
         #if DEBUG
         if Self.benchSink { benchRawDamage += amount; benchHits += 1 }
         #endif
         let dodge = dodgeChance(against: source)
         if dodge > 0, CGFloat.random(in: 0..<1) < dodge {
             #if DEBUG
-            if Self.benchSink { benchDodges += 1; return }
+            if Self.benchSink { benchDodges += 1; return false }
             #endif
             onDodge?()
-            return
+            return false
+        }
+        if shieldCharge >= 1 {
+            shieldCharge = 0
+            refreshShield()
+            onShield?()
+            return false
         }
         var scaled = CGFloat(amount) * 100 / (100 + stats.armor)
         // Боевой клич и бафф «Defence» режут урон вдвое; вместе — всё равно вдвое
@@ -364,7 +423,7 @@ final class PlayerEntity: Entity {
         let reduced = max(1, Int(scaled.rounded()))
         #if DEBUG
         benchTakenBySource["\(source)", default: 0] += reduced
-        if Self.benchSink { benchTakenDamage += reduced; return }
+        if Self.benchSink { benchTakenDamage += reduced; return true }
         #endif
         onHurt?(reduced)
         hp = max(0, hp - reduced)
@@ -375,6 +434,7 @@ final class PlayerEntity: Entity {
         if hp == 0 {
             onDeath?()
         }
+        return true
     }
 
     /// Тики DoT: не уворачиваются и не режутся бронёй

@@ -146,7 +146,7 @@ final class GameViewController: UIViewController {
             d.coins = 1_000_000
             d.maxWaveReached = max(d.maxWaveReached, 150)
             d.tutorialComplete = true
-            d.unlockedWeapons = WeaponType.allCases.map(\.rawValue)
+            d.unlockedWeapons = WeaponType.allCases.filter { !$0.def.evolvedOnly }.map(\.rawValue)
             for ability in AbilityType.allCases { d.activeSkillCounts[ability.rawValue] = 99 }
             ProgressionStore.data = d
             for _ in 0..<10 { InventoryStore.add(ItemGenerator.random(allowed: [.magic, .rare, .legendary])) }

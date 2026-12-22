@@ -20,6 +20,22 @@ struct GameRules: Decodable {
     let classMastery: Mastery
     let drops: Drops
     let progression: Progression
+    /// Выбор усиления между волнами; нет — только после босса
+    let perkChoice: PerkChoice?
+    /// Общие потолки усилений, сочетаний и проклятий забега; нет — без потолков
+    let perkCaps: PerkCaps?
+
+    /// Расписание выбора усиления: после волны `first` и через каждые `every`; после босса — `afterBoss`
+    struct PerkChoice: Decodable {
+        let first: Int
+        let every: Int
+        let afterBoss: Bool?
+
+        /// Есть ли выбор после волны; на волне босса — один, а не два подряд
+        func isDue(after wave: Int, boss: Bool) -> Bool {
+            (boss && (afterBoss ?? true)) || (wave >= first && (wave - first) % every == 0)
+        }
+    }
 
     // MARK: Общие формулы
 
@@ -351,6 +367,7 @@ struct GameRules: Decodable {
         for r in drops.crate.rolls where !Drops.Crate.kinds.contains(r.drop) { throw ContentError.unknownID("rules.drops.crate", r.drop) }
         if drops.items.boss.min < 1 || drops.items.boss.max < drops.items.boss.min { throw bad("drops.items.boss: 1 ≤ min ≤ max") }
         if weaponMastery.thresholds.isEmpty || classMastery.thresholds.isEmpty { throw bad("пороги мастерства пусты") }
+        if let c = perkChoice, c.first < 1 || c.every < 1 { throw bad("perkChoice: first и every — не меньше 1") }
         let p = progression
         if p.specTiers.isEmpty || p.specTiers != p.specTiers.sorted() { throw bad("progression.specTiers — по возрастанию, не пусто") }
         if p.respecCosts.count != p.specTiers.count { throw bad("progression.respecCosts — по цене на ярус specTiers") }

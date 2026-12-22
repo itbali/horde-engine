@@ -167,17 +167,20 @@ final class ConfirmOverlay: DialogOverlay {
         super.init(sceneSize: sceneSize, dim: 0.75)
         addLabel(title, y: 70, size: 30, bold: true)
         addLabel(message, y: 25, size: 15, color: Skin.ink(0.85, alpha: 1))
+        // Усилений бывает много (выбор между волнами) — ряд ужимается в экран
+        let step = min(Self.iconStep, (self.sceneSize.width - 60) / CGFloat(max(1, icons.count)))
+        let iconSize = min(Self.iconSize, step - 2)
         if !icons.isEmpty {
             // В забеге под центром окна всегда герой — без подложки значки сливаются с ним
             let plate = SKSpriteNode(color: Skin.ink(0, alpha: 0.85),
-                                     size: CGSize(width: CGFloat(icons.count) * Self.iconStep + 12, height: Self.iconSize + 12))
+                                     size: CGSize(width: CGFloat(icons.count) * step + 12, height: Self.iconSize + 12))
             plate.position = CGPoint(x: 0, y: Self.iconsY)
             plate.zPosition = 0.5
             addChild(plate)
         }
         for (index, icon) in icons.enumerated() {
-            guard let sprite = UIIcon.sprite(icon.name, size: Self.iconSize) else { continue }
-            sprite.position = CGPoint(x: (CGFloat(index) - CGFloat(icons.count - 1) / 2) * Self.iconStep, y: Self.iconsY)
+            guard let sprite = UIIcon.sprite(icon.name, size: iconSize) else { continue }
+            sprite.position = CGPoint(x: (CGFloat(index) - CGFloat(icons.count - 1) / 2) * step, y: Self.iconsY)
             sprite.zPosition = 1
             sprite.name = "confirmIcon"
             addChild(sprite)
@@ -188,7 +191,7 @@ final class ConfirmOverlay: DialogOverlay {
             badge.fontColor = DialogOverlay.gold
             badge.horizontalAlignmentMode = .right
             badge.verticalAlignmentMode = .bottom
-            badge.position = CGPoint(x: Self.iconSize / 2 + 3, y: -Self.iconSize / 2 - 2)
+            badge.position = CGPoint(x: iconSize / 2 + 3, y: -iconSize / 2 - 2)
             badge.zPosition = 1
             sprite.addChild(badge)
         }
@@ -213,6 +216,12 @@ enum ChoiceCard {
         /// Строки описания; не влезающие в ширину переносятся по словам
         let lines: [String]
         var footer: String?
+        /// Последняя, золотая строка описания: «+ X = Y» — усиление закроет сочетание
+        var hint: String?
+        /// Цвет названия, строки снизу и рамки (редкость усиления); nil — обычные
+        var accent: SKColor?
+
+        fileprivate var allLines: [String] { lines + (hint.map { [$0] } ?? []) }
     }
 
     static let titleFont = Skin.boldFont
@@ -289,13 +298,13 @@ enum ChoiceCard {
             CGFloat(lines.map(\.count).max() ?? 0) * lineHeight(size)
         }
         for size in stride(from: base, through: base * 0.85, by: -0.25) {
-            let lines = contents.map(\.lines)
-            let wrapped = contents.map { wrap($0.lines, size: size, width: width) }
+            let lines = contents.map(\.allLines)
+            let wrapped = contents.map { wrap($0.allLines, size: size, width: width) }
             if wrapped.map(\.count) == lines.map(\.count), height(lines, size) <= maxHeight { return (size, lines) }
         }
         var size = base
         while true {
-            let wrapped = contents.map { wrap($0.lines, size: size, width: width) }
+            let wrapped = contents.map { wrap($0.allLines, size: size, width: width) }
             if height(wrapped, size) <= maxHeight || size <= minTextSize { return (size, wrapped) }
             size -= 0.25
         }
@@ -320,6 +329,10 @@ enum ChoiceCard {
             let card = SKNode()
             let frame = SKSpriteNode(texture: AssetStore.texture(.mainMenu, "checkbox_container"), size: size)
             frame.zPosition = 1
+            if let accent = content.accent {
+                frame.color = accent
+                frame.colorBlendFactor = 0.45
+            }
             card.addChild(frame)
 
             if let icon = content.icon {
@@ -334,21 +347,23 @@ enum ChoiceCard {
             let title = titles[index], titleLineH = titleLineHeight(title.size)
             for (row, line) in title.lines.enumerated() {
                 let y = titleMid + CGFloat(title.lines.count - 1) * titleLineH / 2 - CGFloat(row) * titleLineH
-                let titleLabel = Self.label(line, font: titleFont, size: title.size, color: Skin.ink(1), y: y)
+                let titleLabel = Self.label(line, font: titleFont, size: title.size, color: content.accent ?? Skin.ink(1), y: y)
                 titleLabel.fit(width: area.width, minScale: 0.5)
                 card.addChild(titleLabel)
             }
 
+            let hintRows = content.hint.map { wrap([$0], size: text.size, width: area.width).count } ?? 0
             for (row, line) in text.lines[index].enumerated() {
+                let isHint = row >= text.lines[index].count - hintRows
                 let rowLabel = Self.label(line, font: textFont, size: text.size,
-                                          color: SKColor(red: 0.6, green: 0.95, blue: 0.6, alpha: 1),
+                                          color: isHint ? DialogOverlay.gold : SKColor(red: 0.6, green: 0.95, blue: 0.6, alpha: 1),
                                           y: textTop - lineH * (CGFloat(row) + 0.5))
                 rowLabel.fit(width: area.width, minScale: 0.5)
                 card.addChild(rowLabel)
             }
 
             if let footer = content.footer {
-                let note = Self.label(footer, font: textFont, size: footerSize, color: Skin.ink(0.6, alpha: 1),
+                let note = Self.label(footer, font: textFont, size: footerSize, color: content.accent ?? Skin.ink(0.6, alpha: 1),
                                       y: area.minY + footerHeight / 2)
                 note.fit(width: area.width)
                 card.addChild(note)
@@ -848,34 +863,68 @@ final class DailyResultOverlay: DialogOverlay {
     }
 }
 
-/// Выбор усиления после босса: три карточки (`RunPerk`) — иконка, название, описание; тап — выбор
+extension PerkRarity {
+    var title: String {
+        switch self {
+        case .common: return L("COMMON")
+        case .rare: return L("RARE")
+        case .epic: return L("EPIC")
+        }
+    }
+
+    /// Цвет карточки; у обычных — прежний вид
+    var accent: SKColor? {
+        switch self {
+        case .common: return nil
+        case .rare: return Skin.color("perk.rare", SKColor(red: 0.45, green: 0.75, blue: 1, alpha: 1))
+        case .epic: return Skin.color("perk.epic", SKColor(red: 0.85, green: 0.55, blue: 1, alpha: 1))
+        }
+    }
+}
+
+/// Выбор усиления: до трёх карточек (`RunPerk`) — иконка, название, описание; тап — выбор. Готовая эволюция
+/// оружия (`WeaponEvolution`) занимает последнюю карточку
 final class PerkChoiceOverlay: DialogOverlay {
     var onSelect: ((RunPerk) -> Void)?
-    private var cards: [(RunPerk, SKNode, CGSize)] = []
+    var onEvolve: ((WeaponEvolution.Offer) -> Void)?
+    private var cards: [(pick: () -> Void, node: SKNode, size: CGSize)] = []
 
-    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk]) {
+    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], evolution: WeaponEvolution.Offer? = nil) {
         super.init(sceneSize: sceneSize, dim: 0.8)
         addLabel(L("CHOOSE A BOOST"), y: top - 45, size: 28, bold: true, color: DialogOverlay.gold)
         addLabel(L("Lasts until the end of the run"), y: top - 75, size: 12, color: Skin.ink(0.7, alpha: 1))
         let cardSize = ChoiceCard.size(self.sceneSize)
-        let contents = perks.map { perk in
+        let perks = Array(perks.prefix(evolution == nil ? 3 : 2))
+        var contents = perks.map { perk in
             let count = taken.filter { $0 == perk }.count
+            let notes = [perk.def.rarity?.title, count > 0 ? L("Taken: %d", count) : nil].compactMap { $0 }
             return ChoiceCard.Content(icon: UIIcon.sprite(perk.icon, size: 64), title: perk.title, lines: [perk.details],
-                                      footer: count > 0 ? L("Taken: %d", count) : nil)
+                                      footer: notes.isEmpty ? nil : notes.joined(separator: " · "),
+                                      hint: SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
+        }
+        var picks: [() -> Void] = perks.map { perk in { [weak self] in self?.onSelect?(perk) } }
+        if let evolution {
+            let was = evolution.from.stats, now = evolution.to.stats
+            let lines = evolution.to.def.about.map { [L($0)] }
+                ?? [L("Damage %d → %d", was.damage * was.pellets, now.damage * now.pellets)]
+            contents.append(ChoiceCard.Content(icon: SKSpriteNode(texture: AssetStore.texture(.weapons, evolution.to.iconName)),
+                                               title: evolution.to.title, lines: lines, footer: L("EVOLUTION"),
+                                               hint: L("Replaces: %@", evolution.from.title), accent: DialogOverlay.gold))
+            picks.append { [weak self] in self?.onEvolve?(evolution) }
         }
         for (index, card) in ChoiceCard.build(contents, size: cardSize, textSize: 10).enumerated() {
-            card.position = CGPoint(x: CGFloat(index - 1) * (cardSize.width + 18), y: -cardSize.height * 0.12)
+            card.position = CGPoint(x: (CGFloat(index) - CGFloat(contents.count - 1) / 2) * (cardSize.width + 18), y: -cardSize.height * 0.12)
             addChild(card)
-            cards.append((perks[index], card, cardSize))
+            cards.append((picks[index], card, cardSize))
         }
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let point = touches.first?.location(in: self) else { return }
-        for (perk, card, size) in cards
+        for (pick, card, size) in cards
         where abs(point.x - card.position.x) < size.width / 2 && abs(point.y - card.position.y) < size.height / 2 {
             Haptics.success()
-            onSelect?(perk)
+            pick()
             return
         }
     }

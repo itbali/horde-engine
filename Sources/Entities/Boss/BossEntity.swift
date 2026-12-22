@@ -290,6 +290,9 @@ final class BossEntity: Entity {
 
     func takeDamage(_ amount: Int) {
         guard !isDead, !isEmerging, !isBlinking else { return }
+        #if DEBUG
+        Bench.dealt += min(hp, amount)
+        #endif
         hp -= amount
         healthFill?.xScale = max(0, CGFloat(hp) / CGFloat(maxHP))
         sprite.run(.sequence([
@@ -352,6 +355,7 @@ extension BossEntity: DamageableTarget {
     /// (замер 19.12.2026: 0 урона за 89 с на 35-й)
     var aimWeight: CGFloat { type.def.aimWeight ?? (type.isMini ? 0.5 : 1) }
     var aimHP: Int { hp }
+    var isBossTarget: Bool { true }
 
     func receiveDamage(_ amount: Int, isCrit: Bool) {
         guard !isPhased, !isBlinking else { return }

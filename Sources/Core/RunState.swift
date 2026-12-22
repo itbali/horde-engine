@@ -37,8 +37,7 @@ struct RunPerk: RawRepresentable, Hashable, CaseIterable, CustomStringConvertibl
 
     /// Три разных усиления на выбор (без взятых до предела)
     static func offer(taken: [RunPerk], using rng: inout some RandomNumberGenerator) -> [RunPerk] {
-        let pool = allCases.filter { perk in taken.filter { $0 == perk }.count < perk.maxStacks }
-        return Array(pool.shuffled(using: &rng).prefix(3))
+        offer(taken: taken, loadout: nil, using: &rng)
     }
 }
 
@@ -82,6 +81,37 @@ struct RunGoal: Equatable {
 /// усиления, цель и её прогресс. «Заново», Armory и меню начинают с нового `RunState`
 final class RunState {
     var perks: [RunPerk] = []
+    /// Эволюции оружия этого забега: какое → в какое (`WeaponEvolution.apply`)
+    var evolved: [String: String] = [:]
+    /// Проклятия событий с оставшимся числом волн
+    var curses: [ActiveCurse] = []
+    /// Прошлое событие — чтобы не выпало подряд
+    var lastEvent: String?
+    /// Сочетания, о которых уже объявлено баннером
+    var announced: Set<String> = []
+
+    struct ActiveCurse {
+        let effect: StatEffect
+        var wavesLeft: Int
+        /// Уже переведённые тексты
+        let title: String
+        let details: String
+        let icon: String
+    }
+
+    /// Всё, что усиливает и ослабляет героя в забеге, по порядку: усиления, собранные сочетания, проклятия
+    var effects: [StatEffect] {
+        perks.map(\.def.effect) + SynergyDef.active(perks).compactMap(\.effect) + curses.map(\.effect)
+    }
+
+    /// Волна пройдена: проклятия короче на волну; true — какое-то кончилось (статы пересобрать)
+    func waveCleared() -> Bool {
+        let before = curses.count
+        for i in curses.indices { curses[i].wavesLeft -= 1 }
+        curses.removeAll { $0.wavesLeft <= 0 }
+        return curses.count != before
+    }
+
     var goal: RunGoal?
     var goalProgress = 0
     var goalDone = false

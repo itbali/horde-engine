@@ -76,6 +76,13 @@ final class StatusEffectsComponent: Component {
         if active.count != before { refreshIcons() }
     }
 
+    /// Снять эти статусы (сгорели в реакции сочетания)
+    func clear(_ kinds: [StatusKind]) {
+        let before = active.count
+        for kind in kinds { active.removeValue(forKey: kind) }
+        if active.count != before { refreshIcons() }
+    }
+
     /// Убрать иконки статусов (носитель умер)
     func hideIcons() { iconsNode.isHidden = true }
 

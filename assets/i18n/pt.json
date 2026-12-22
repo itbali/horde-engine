@@ -642,5 +642,21 @@
  "WEAR SET": "EQUIPAR SET",
  "in backpack": "na mochila",
  "missing": "falta",
- "worn": "equipado"
+ "worn": "equipado",
+ "%d waves": "%d ondas",
+ "+ %@ = %@": "+ %@ = %@",
+ "+%d health": "+%d de vida",
+ "BLOCKED!": "BLOQUEADO!",
+ "Curse for %d waves: %@": "Maldição por %d ondas: %@",
+ "Damage %d → %d": "Dano %d → %d",
+ "EPIC": "ÉPICO",
+ "EVOLUTION": "EVOLUÇÃO",
+ "EVOLUTION: %@": "EVOLUÇÃO: %@",
+ "Item: %@": "Item: %@",
+ "No boosts yet. Clear waves to choose one.": "Ainda não há. Vença ondas para escolher um.",
+ "Nothing happened": "Nada aconteceu",
+ "Replaces: %@": "Substitui: %@",
+ "SYNERGY": "SINERGIA",
+ "SYNERGY: %@": "SINERGIA: %@",
+ "Walk away": "Seguir em frente"
 }

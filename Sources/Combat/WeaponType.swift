@@ -26,6 +26,8 @@ struct WeaponType: RawRepresentable, Hashable, CaseIterable, CustomStringConvert
     var description: String { rawValue }
 
     typealias Stats = WeaponDef.Stats
+    /// Чьё это мастерство и что писать в историю: у эволюции — исходное оружие (его id есть в сохранении)
+    var baseID: String { GameContent.current.evolutionRoot[rawValue] ?? rawValue }
 
     var stats: Stats { def.stats }
     /// Цепная молния: сколько ещё врагов рядом поражает попадание
@@ -101,6 +103,18 @@ final class WeaponDef: Decodable {
     /// Оружие ближнего боя (топор, катана, посох): бьёт дугой перед героем на `range`, без снарядов
     let melee: Melee?
     let stats: Stats
+    /// Эволюция в забеге (`WeaponEvolution`): во что превращается и что для этого нужно
+    let evolvesInto: String?
+    let evolveNeeds: EvolveNeeds?
+    /// Только результат эволюции: нет в Арсенале, задании дня и сундуках
+    let evolvedOnly: Bool
+    /// Ключ перевода: описание на карточке эволюции
+    let about: String?
+
+    struct EvolveNeeds: Decodable {
+        let perks: [String]?
+        let wave: Int?
+    }
 
     /// Удар ближнего боя: ширина дуги (градусы); эффект взмаха — `look.effect` (нет кадров — дуга цвета оружия);
     /// `chips` — что летит из задетой цели (щепки, шерсть, искры): цвета и сколько кусочков
@@ -121,7 +135,7 @@ final class WeaponDef: Decodable {
     }
 
     private enum Keys: String, CodingKey {
-        case id, name, icon, price, pierce, chain, burst, status, frozenChance, sound, look, melee
+        case id, name, icon, price, pierce, chain, burst, status, frozenChance, sound, look, melee, evolvesInto, evolveNeeds, evolvedOnly, about
         case damage, fireMs, magazine, reload, speed, spread, pellets, range, aoe, color
     }
 
@@ -139,6 +153,10 @@ final class WeaponDef: Decodable {
         sound = try c.decode(String.self, forKey: .sound)
         look = try c.decodeIfPresent(ProjectileLook.self, forKey: .look)
         melee = try c.decodeIfPresent(Melee.self, forKey: .melee)
+        evolvesInto = try c.decodeIfPresent(String.self, forKey: .evolvesInto)
+        evolveNeeds = try c.decodeIfPresent(EvolveNeeds.self, forKey: .evolveNeeds)
+        evolvedOnly = try c.decodeIfPresent(Bool.self, forKey: .evolvedOnly) ?? false
+        about = try c.decodeIfPresent(String.self, forKey: .about)
 
         let k = EnemyType.worldScale
         stats = Stats(

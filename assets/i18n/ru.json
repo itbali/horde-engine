@@ -642,5 +642,21 @@
  "WEAR SET": "НАДЕТЬ СЕТ",
  "in backpack": "в рюкзаке",
  "missing": "нет",
- "worn": "надето"
+ "worn": "надето",
+ "%d waves": "Волн: %d",
+ "+ %@ = %@": "+ %@ = %@",
+ "+%d health": "+%d здоровья",
+ "BLOCKED!": "ЩИТ!",
+ "Curse for %d waves: %@": "Проклятие, волн: %d. %@",
+ "Damage %d → %d": "Урон %d → %d",
+ "EPIC": "ЭПИЧЕСКОЕ",
+ "EVOLUTION": "ЭВОЛЮЦИЯ",
+ "EVOLUTION: %@": "ЭВОЛЮЦИЯ: %@",
+ "Item: %@": "Вещь: %@",
+ "No boosts yet. Clear waves to choose one.": "Пока нет. Проходите волны, чтобы выбирать усиления.",
+ "Nothing happened": "Ничего не произошло",
+ "Replaces: %@": "Вместо: %@",
+ "SYNERGY": "СОЧЕТАНИЕ",
+ "SYNERGY: %@": "СОЧЕТАНИЕ: %@",
+ "Walk away": "Пройти мимо"
 }

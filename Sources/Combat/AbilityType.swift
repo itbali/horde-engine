@@ -35,7 +35,10 @@ final class AbilitySlot {
     let type: AbilityType
     /// id навыка в сохранении (SkillDef.id)
     let skillId: String
-    let cooldown: TimeInterval
+    /// Меняется посреди забега (`abilityCooldownMult` усилений); начатый откат сохраняет свою долю
+    var cooldown: TimeInterval {
+        didSet { if oldValue > 0 { cooldownRemaining *= cooldown / oldValue } }
+    }
     private(set) var cooldownRemaining: TimeInterval = 0
 
     var isReady: Bool { cooldownRemaining <= 0 }
