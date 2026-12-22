@@ -10,8 +10,9 @@
     python3 scripts/kit/pack_art.py --check  # код выхода 1, если пометки разошлись с пакетом
 
 Пакетным считается файл, чьё имя выводится из данных пакета (`enemies/<sprite>`, `characters/boss_<sprite>_skill/`,
-`effects/telegraph_<стиль>`, `items/<id>`…) и которое код движка не зовёт по имени (эффект в кавычках в Sources —
-движковый: `emp`, `explosion`, `shockwave`…).
+`effects/telegraph_<стиль>`, `items/<id>`…) и которое код движка не зовёт по имени (эффект или иконка в
+кавычках в Sources — движковые: `emp`, `explosion`, `skull`…). Слои музыки по накалу (`music/<трек>_tense`, `_peak`) — тоже пакетные: они
+необязательны, и у игры со своей музыкой их может не быть.
 """
 import collections
 import json
@@ -23,6 +24,7 @@ CONTENT = ROOT / "assets/content"
 MANIFEST = ROOT / "assets/placeholder_manifest.json"
 # Декор, который код ставит по имени (ящик с лутом, сундук баффа) — движковый, даже если его называет карта
 ENGINE_PROPS = {"crate", "buff_chest", "buff_chest_open", "loot_chest"}
+MUSIC_LAYERS = ("_tense", "_peak")
 
 
 def pack_prefixes() -> set[str]:
@@ -80,12 +82,14 @@ def pack_keys(manifest: dict) -> set[str]:
             return False
         rest = key[len("assets/"):]
         stem = rest.rsplit(".", 1)[0]
+        if rest.startswith("music/") and stem.endswith(MUSIC_LAYERS):
+            return True
         for p in prefixes:
             own = stem == p or rest.startswith(p + "/")
             # кадры и картинки вариантов: enemy_<sprite>_death, <sprite>_fire, <класс>_icon_damage
             variant = stem.startswith(p + "_") and p.split("/")[0] in ("characters", "enemies", "classes")
             if own or variant:
-                return not (p.startswith("effects/") and f'"{p.split("/")[1]}"' in sources)
+                return not (p.startswith(("effects/", "ui_icons/")) and f'"{p.split("/")[1]}"' in sources)
         return False
 
     return {k for k in manifest if is_pack(k)}

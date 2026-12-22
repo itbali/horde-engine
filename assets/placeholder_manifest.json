@@ -7868,9 +7868,11 @@
 "seconds": 345.0
 },
 "assets/music/main_game_theme_peak.mp3": {
+"pack": true,
 "seconds": 345.0
 },
 "assets/music/main_game_theme_tense.mp3": {
+"pack": true,
 "seconds": 345.0
 },
 "assets/music/menu_theme.mp3": {
