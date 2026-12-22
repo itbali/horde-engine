@@ -785,5 +785,7 @@
  "Signs next to colors: rarity, loot, danger": "Signos junto al color: rareza, botín, peligro",
  "Larger numbers, cards and hints": "Números, cartas y avisos más grandes",
  "Buttons on the left, joystick on the right": "Botones a la izquierda, joystick a la derecha",
- "The world slows down at key moments": "El mundo se ralentiza en momentos clave"
+ "The world slows down at key moments": "El mundo se ralentiza en momentos clave",
+ "Evolves: %@": "Para evolucionar: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestigio: desde la oleada %d puedes reiniciar las oleadas y ganar +%d%% de daño y +%d%% de monedas para siempre. Conservas armas, objetos y mejoras."
 }

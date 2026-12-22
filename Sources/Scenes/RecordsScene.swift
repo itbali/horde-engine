@@ -112,6 +112,19 @@ final class RecordsScene: MenuPageScene {
             button.position = CGPoint(x: leftX + 85, y: y - 18)
             button.onTap = { [weak self] in self?.confirmPrestige() }
             content.addChild(button)
+            y -= 38
+        }
+        // Что такое престиж: видно всем, а не только в окне подтверждения
+        if Prestige.maxLevel > 0 {
+            let note = label(Prestige.about, size: 10, color: Self.grey)
+            note.horizontalAlignmentMode = .left
+            note.verticalAlignmentMode = .top
+            note.numberOfLines = 0
+            note.lineBreakMode = .byWordWrapping
+            note.preferredMaxLayoutWidth = 340
+            note.position = CGPoint(x: leftX, y: y + 2)
+            content.addChild(note)
+            y -= note.frame.height
         }
 
         let listX: CGFloat = portrait ? -200 : -40

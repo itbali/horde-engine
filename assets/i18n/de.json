@@ -785,5 +785,7 @@
  "Signs next to colors: rarity, loot, danger": "Zeichen neben Farben: Seltenheit, Beute, Gefahr",
  "Larger numbers, cards and hints": "Größere Zahlen, Karten und Hinweise",
  "Buttons on the left, joystick on the right": "Tasten links, Joystick rechts",
- "The world slows down at key moments": "Die Welt wird in wichtigen Momenten langsamer"
+ "The world slows down at key moments": "Die Welt wird in wichtigen Momenten langsamer",
+ "Evolves: %@": "Für Evolution: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestige: Ab Welle %d kannst du die Wellen neu starten und dauerhaft +%d%% Schaden und +%d%% Münzen erhalten. Waffen, Gegenstände und Upgrades bleiben."
 }

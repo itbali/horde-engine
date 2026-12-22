@@ -89,6 +89,9 @@ final class GameCenter {
 
     /// При запуске: вход и отправка накопленного
     static func start() {
+        #if DEBUG
+        if PlatformConfig.hasArgument("-demoGameCenter") { GameKitClient.shared.authenticate() }
+        #endif
         guard let shared else { return }
         #if !DEBUG
         GameKitClient.shared.onLogin = { shared.sync() }
@@ -216,10 +219,10 @@ final class GameCenter {
     /// false — игрок не вошёл, и окна входа система не дала: сказать, где войти
     static func openLeaderboards(from controller: UIViewController?) -> Bool {
         #if DEBUG
-        return false
-        #else
-        return GameKitClient.shared.open(from: controller)
+        // `-demoGameCenter` — настоящее окно из отладочной сборки (результаты при этом не отправляются)
+        guard PlatformConfig.hasArgument("-demoGameCenter") else { return false }
         #endif
+        return GameKitClient.shared.open(from: controller)
     }
 }
 
@@ -239,7 +242,7 @@ final class GameCenterLog: GameCenterClient {
 }
 #endif
 
-final class GameKitClient: NSObject, GameCenterClient, GKGameCenterControllerDelegate {
+final class GameKitClient: NSObject, GameCenterClient {
     static let shared = GameKitClient()
     var onLogin: (() -> Void)?
     /// Окно входа, которое предложила система: само не показывается
@@ -277,15 +280,16 @@ final class GameKitClient: NSObject, GameCenterClient, GKGameCenterControllerDel
     func open(from controller: UIViewController?) -> Bool {
         guard let controller, controller.presentedViewController == nil else { return true }
         if isAuthenticated {
-            let boards = GKGameCenterViewController(state: .leaderboards)
-            boards.gameCenterDelegate = self
-            controller.present(boards, animated: true)
+            // Не GKGameCenterViewController: с iOS 26 он устарел, а на iOS 27 его показ подвешивал игру. Плавающий значок
+            // Access Point не включаем; на обработчик не опираемся — на iOS 26 он может не вызваться
+            guard !GKAccessPoint.shared.isPresentingGameCenter else { return true }
+            GKAccessPoint.shared.trigger(state: .leaderboards) {}
             return true
         }
         guard let login else { return false }
+        // Окно входа одноразовое: второй показ того же контроллера недопустим
+        self.login = nil
         controller.present(login, animated: true)
         return true
     }
-
-    func gameCenterViewControllerDidFinish(_ controller: GKGameCenterViewController) { controller.dismiss(animated: true) }
 }

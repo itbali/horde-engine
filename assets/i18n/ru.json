@@ -785,5 +785,7 @@
  "Signs next to colors: rarity, loot, danger": "Знаки рядом с цветом: редкость, добыча, опасность",
  "Larger numbers, cards and hints": "Крупнее цифры, карточки и подсказки",
  "Buttons on the left, joystick on the right": "Кнопки слева, джойстик справа",
- "The world slows down at key moments": "Мир замедляется в важные моменты"
+ "The world slows down at key moments": "Мир замедляется в важные моменты",
+ "Evolves: %@": "Для эволюции: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Престиж: с волны %d можно начать волны заново и навсегда получить +%d%% урона и +%d%% монет. Оружие, вещи и улучшения остаются."
 }

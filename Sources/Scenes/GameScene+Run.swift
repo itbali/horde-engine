@@ -93,7 +93,7 @@ extension GameScene {
         if run.pending?.source != source { preparePerks(source: source) }
         let offer = (run.pending?.perks ?? []).compactMap(RunPerk.init(rawValue:))
         guard !offer.isEmpty || evolution != nil else { run.pending = nil; next(); return }
-        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, evolution: evolution, tools: perkToolItems,
+        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, loadout: weaponLoadout, evolution: evolution, tools: perkToolItems,
                                        held: run.tools.held, coins: ProgressionStore.data.coins)
         let finish: () -> Void = { [weak self, weak choice] in
             self?.run.pending = nil

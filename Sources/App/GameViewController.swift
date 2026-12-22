@@ -25,12 +25,12 @@ final class GameViewController: UIViewController {
         GameInput.shared.start(in: skView)
     }
 
-    /// Счётчик кадров: в отладочной сборке всегда, в релизной — по настройке SHOW FPS
+    /// Счётчик кадров и узлов: только в отладочной сборке
     static func applyFPS(to view: SKView?) {
         #if DEBUG
         let on = !ProcessInfo.processInfo.arguments.contains("-demoShots")
         #else
-        let on = MetaStore.showFPS
+        let on = false
         #endif
         view?.showsFPS = on
         view?.showsNodeCount = on
