@@ -66,19 +66,25 @@ class DeathAndSlowMotionTests: XCTestCase {
         XCTAssertEqual(player.damageLog.hits.first?.origin, .enemy(enemy.type.rawValue))
     }
 
-    /// Три строки причины не задевают ни итоги, ни кнопки, и читаются на всех языках
+    /// Причина наверху, совет — под кнопками у нижнего края, над домашней полоской: ничего не задевают и читаются на всех языках
     func testGameOverFitsCause() throws {
         let enemies = EnemyType.allCases.sorted { $0.def.name.count > $1.def.name.count }.prefix(3).map { DamageOrigin.enemy($0.rawValue) }
         for language in Language.allCases {
             Localization.choice = language
-            for size in [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 744, height: 1133), CGSize(width: 834, height: 1210)] {
-                for kind in [DamageLog.Kind.melee, .projectile, .explosion, .overTime] {
+            for (size, inset) in [(CGSize(width: 667, height: 375), 0), (CGSize(width: 844, height: 390), 21), (CGSize(width: 956, height: 440), 21),
+                                  (CGSize(width: 744, height: 1133), 20), (CGSize(width: 834, height: 1210), 20)] as [(CGSize, CGFloat)] {
+                for (kind, ads) in [(DamageLog.Kind.melee, true), (.projectile, false), (.explosion, true), (.overTime, true)] {
                     let report = DeathReport(killer: enemies[0], amount: 1234, top: enemies.map { ($0, 4321) }, kind: kind)
-                    let dead = GameOverOverlay(sceneSize: size, wave: 120, coins: 99_999, kills: 9_999, death: report)
-                    dead.setAdOffers(revive: true, doubleCoins: true)
+                    let dead = GameOverOverlay(sceneSize: size, wave: 120, coins: 99_999, kills: 9_999, death: report, bottomInset: inset)
+                    dead.setAdOffers(revive: ads, doubleCoins: ads)
                     dead.addShareButton { _ in }
                     let nodes = dead.children.dropFirst().filter { !$0.isHidden }
-                    XCTAssertEqual(nodes.filter { $0.name == "deathCause" }.count, 3)
+                    XCTAssertEqual(nodes.filter { $0.name == "deathCause" }.count, 2)
+                    let tip = nodes.filter { $0.name == "deathTip" }.map { $0.calculateAccumulatedFrame() }
+                    XCTAssertTrue((1...2).contains(tip.count), "\(language) \(size): строк \(tip.count)")
+                    let lowest = nodes.compactMap { $0 as? GameButton }.map { $0.calculateAccumulatedFrame().minY }.min() ?? 0
+                    XCTAssertLessThan(tip.map(\.maxY).max() ?? .infinity, lowest, "\(language) \(size): совет под кнопками")
+                    XCTAssertGreaterThan(tip.map(\.minY).min() ?? -.infinity, -dead.sceneSize.height / 2 + inset / dead.yScale, "\(language) \(size): за краем")
                     for (i, a) in nodes.enumerated() {
                         for b in nodes.dropFirst(i + 1) {
                             let x = a.calculateAccumulatedFrame().insetBy(dx: 0.5, dy: 0.5), y = b.calculateAccumulatedFrame().insetBy(dx: 0.5, dy: 0.5)

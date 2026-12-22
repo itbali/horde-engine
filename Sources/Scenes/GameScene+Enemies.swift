@@ -67,7 +67,7 @@ extension GameScene {
         let point = enemy.position
         let rules = GameRules.current
         // Призванные и поднятые (2.1) — монеты `coins.minion` и без вещей, половинки делящегося — `coins.split`, иначе фарм
-        let base = enemy.isMinion ? rules.coins.minion : enemy.generation > 0 ? rules.coins.split : enemy.type.coinReward
+        let base = enemy.isMinion ? rules.coins.minion : enemy.generation > 0 ? rules.coins.split : groundCoins(enemy.type.coinReward)
         let coins = DropEntity(kind: .coin(base * (enemy.isElite ? Difficulty.eliteCoins : 1)), position: point)
         coins.comboMultiplier = CoinMath.comboMultiplier(combo)
         addDrop(coins)

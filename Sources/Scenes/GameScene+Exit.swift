@@ -138,7 +138,8 @@ extension GameScene {
         // Игру могут закрыть прямо с этого экрана — результат уже записан
         recordWeekly()
         let dead = GameOverOverlay(sceneSize: size, wave: waves.wave, coins: runCoins, kills: kills,
-                                   retryTitle: isOwnRun ? nil : L("TRY AGAIN"), death: player.damageLog.report, summary: weeklySummary)
+                                   retryTitle: isOwnRun ? nil : L("TRY AGAIN"), death: player.damageLog.report, summary: weeklySummary,
+                                   bottomInset: viewInsets.bottom)
         let wave = waves.wave
         // Волна задания дня и забега недели — не волна прогресса: в оружейную без выбора волны
         dead.onArmory = { [weak self] in self?.endRun(to: .armory(wave: self?.isOwnRun == true ? wave : nil)) }

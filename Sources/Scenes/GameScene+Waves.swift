@@ -128,7 +128,7 @@ extension GameScene {
         let credited = addCoins(GameRules.current.coins.golden.int(waves.wave))
         floatText("+\(credited)", at: enemy.position, color: DialogOverlay.gold)
         for _ in 0..<6 {
-            addDrop(DropEntity(kind: .coin(10), position: CGPoint(x: enemy.position.x + .random(in: -40...40),
+            addDrop(DropEntity(kind: .coin(groundCoins(10)), position: CGPoint(x: enemy.position.x + .random(in: -40...40),
                                                                   y: enemy.position.y + .random(in: -40...40))))
         }
         SFXManager.shared.play(.pickupCoin)
