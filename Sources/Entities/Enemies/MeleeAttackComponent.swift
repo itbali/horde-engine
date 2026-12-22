@@ -51,7 +51,7 @@ final class MeleeAttackComponent: Component {
         let dx = target.position.x - entity.position.x
         let dy = target.position.y - entity.position.y
         guard dx * dx + dy * dy <= range * range else {
-            hitBarricade()
+            if !hitObjective() { hitBarricade() }
             return
         }
 
@@ -70,6 +70,18 @@ final class MeleeAttackComponent: Component {
         if explodesOnAttack, let enemy = entity as? EnemyEntity {
             enemy.explode()
         }
+    }
+
+    /// Налётчик дошёл до точки или повозки встречи — бьёт её; остальные враги — только если задели по дороге к герою
+    private func hitObjective() -> Bool {
+        guard let entity, let objective = Siege.objective, !objective.isBroken else { return false }
+        let raids = entity.component(ofType: ChaseComponent.self)?.target === objective
+        guard objective.distance(to: entity.position) <= (raids ? range : range * 0.4) else { return false }
+        timeSinceAttack = 0
+        onAttack?()
+        objective.receiveHit(damage)
+        if explodesOnAttack { (entity as? EnemyEntity)?.explode() }
+        return true
     }
 
     /// Упёрся в баррикаду инженера (`BarricadeEffect`) — бьёт её тем же ударом; подрывник подрывается о неё.

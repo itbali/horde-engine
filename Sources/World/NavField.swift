@@ -80,11 +80,11 @@ final class NavField {
         for p in [center, CGPoint(x: center.x + r, y: center.y), CGPoint(x: center.x - r, y: center.y),
                   CGPoint(x: center.x, y: center.y + r), CGPoint(x: center.x, y: center.y - r)] {
             world.enumerateBodies(at: p) { body, stop in
-                // Ящики и баррикада инженера — не стены: о них упираются и ломают. Деревья (`crush`) —
+                // Ящики, баррикада инженера и предметы встреч — не стены: о них упираются и ломают. Деревья (`crush`) —
                 // стены: большие, их обходят; упавшее дерево сбрасывает кэш (`PropsManager.version`)
                 let crate = body.node as? CrateNode
                 if body.categoryBitMask & GameConfig.Physics.obstacle != 0, crate == nil || crate?.crush != nil,
-                   !(body.node is BarricadeEffect) {
+                   !(body.node is BarricadeEffect), !(body.node is EncounterNode) {
                     hit = true
                     stop.pointee = true
                 }

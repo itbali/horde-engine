@@ -7,6 +7,8 @@ final class ChaseComponent: Component {
     weak var entity: Entity?
     weak var target: SKNode?
 
+    /// Обходить стены по карте `NavField`: она построена вокруг героя, поэтому идущему к другой цели не поможет
+    var usesNav = true
     var speed: CGFloat
     var stopDistance: CGFloat
     /// Держать дистанцию: ближе этого — отходит (spitter 350–450, screamer 105–135)
@@ -61,7 +63,7 @@ final class ChaseComponent: Component {
         navTimer -= dt
         if navTimer <= 0 {
             navTimer = 0.15
-            navDirection = NavField.shared.direction(from: entity.position, to: target.position)
+            navDirection = usesNav ? NavField.shared.direction(from: entity.position, to: target.position) : nil
         }
         var dir = navDirection ?? CGVector(dx: dx / distance, dy: dy / distance)
         if sidestep > 0 {

@@ -62,6 +62,10 @@ final class GameContent {
     let events: RunEventsFile?
     /// Погода и время суток (`world.json`, необязательный файл)
     let world: WorldFile?
+    /// Задачи, гости и тайники волны (`encounters.json`, необязательный файл)
+    let encounters: EncountersFile?
+    /// Всё, что показывается окном события: события между волнами и гости — по ним ищутся проклятия в записи забега
+    var windows: [RunEventDef] { (events?.events ?? []) + (encounters?.kinds.compactMap(\.event) ?? []) }
     /// Результат эволюции → самое первое оружие цепочки
     let evolutionRoot: [String: String]
     /// Комплекты и шаблоны вещей в порядке файла (`items.json`)
@@ -209,6 +213,18 @@ final class GameContent {
             world = file
         } else {
             world = nil
+        }
+        if let data = load("encounters") {
+            try EncountersFile.shape.check(data, file: "encounters")
+            let file = try file("encounters", EncountersFile.self)
+            let skillIDs = Set(skills.map(\.id)), eventIDs = Set(events?.events.map(\.id) ?? [])
+            try file.validate(perk: { perkIndex[$0] != nil }, enemy: { enemyIndex[$0] != nil }, skill: { skillIDs.contains($0) },
+                              map: { biomeNames.contains($0) })
+            // Проклятие в записи забега помнит только id окна
+            if let same = file.kinds.first(where: { $0.event != nil && eventIDs.contains($0.id) }) { throw ContentError.duplicateID("events и encounters", same.id) }
+            encounters = file
+        } else {
+            encounters = nil
         }
 
         classes = try file("classes", ClassesFile.self).classes

@@ -199,7 +199,7 @@ extension GameScene {
 
     /// Строки вкладки «Герой и баффы»: погода и время суток, проклятия, сочетания, эволюции
     var runNotes: [RunNote] {
-        fieldNotes + run.curses.map { RunNote(texture: UIIcon.texture($0.icon), title: $0.title, details: $0.details,
+        encounterNotes + fieldNotes + run.curses.map { RunNote(texture: UIIcon.texture($0.icon), title: $0.title, details: $0.details,
                                  badge: L("%d waves", $0.wavesLeft), harmful: true) }
             + SynergyDef.active(run.perks).map { RunNote(texture: UIIcon.texture($0.icon), title: L($0.title), details: L($0.details),
                                                          badge: L("SYNERGY")) }
@@ -338,25 +338,34 @@ extension GameScene {
               let event = file.events.first(where: { $0.id == id })
                 ?? RunEvents.pick(file.events, wave: waves.wave, last: run.lastEvent, using: &rng) else { return }
         run.lastEvent = event.id
+        openEvent(event)
+    }
+
+    /// Окно события или гостя: выбор, цена, итог. `onDeal` — вариант выбран и по карману, ещё ничего не выдано и не записано;
+    /// `then` — окно закрыто: была ли сделка
+    func openEvent(_ event: RunEventDef, onDeal: @escaping () -> Void = {}, then done: @escaping (_ dealt: Bool) -> Void = { _ in }) {
         if tracksTelemetry { Telemetry.eventShown(event.id, wave: waves.wave) }
         let window = EventOverlay(sceneSize: size, event: event, maxHP: player.maxHP) { [weak self] in self?.canPay($0) ?? false }
         window.onDecline = { [weak self] in
             guard let self else { return }
             if self.tracksTelemetry { Telemetry.eventAnswered(event.id, choice: 0, wave: self.waves.wave) }
             self.dismissOverlay()
+            done(false)
         }
         window.onChoose = { [weak self, weak window] index in
             guard let self, let window else { return }
             let choice = event.choices[index]
             guard self.canPay(choice.cost) else { return }
+            onDeal()
             if self.tracksTelemetry { Telemetry.eventAnswered(event.id, choice: index + 1, wave: self.waves.wave) }
             self.pay(choice.cost, event: event)
             var rng = SystemRandomNumberGenerator()
-            guard let outcome = RunEvents.outcomeIndex(choice, using: &rng) else { self.dismissOverlay(); return }
+            guard let outcome = RunEvents.outcomeIndex(choice, using: &rng) else { self.dismissOverlay(); done(true); return }
             let source = CurseSource(event: event.id, choice: index, outcome: outcome)
             window.showResult(self.resolve(source, event: event, using: &rng)) { [weak self] in
                 self?.dismissOverlay()
                 self?.ambush(choice.outcomes?[outcome].ambush)
+                done(true)
             }
             // Итог виден — он уже в записи: закрыть игру от проклятия не поможет
             self.saveRun()
@@ -382,19 +391,30 @@ extension GameScene {
         var lines: [EventOverlay.Line] = []
         guard let outcome = event.choices[source.choice].outcomes?[source.outcome] else { return lines }
         if let details = outcome.details { lines.append(.init(text: L(details))) }
-        let reward = outcome.reward
-        let pool = RunPerk.allCases.filter { !run.tools.banned.contains($0.rawValue) }
-        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, from: pool, using: &rng) {
-            gainPerk(perk, source: "event")
-            lines.append(.init(text: "\(perk.title): \(perk.details)", icon: UIIcon.texture(perk.icon), color: perk.rarity.accent ?? DialogOverlay.green))
-        }
-        // Проклятие раньше лечения: доля — от нового максимума здоровья
-        if let curse = RunState.ActiveCurse(source: source, events: [event]) {
+        lines += grant(outcome.reward, source: "event", using: &rng) {
+            // Проклятие раньше лечения: доля — от нового максимума здоровья
+            guard let curse = RunState.ActiveCurse(source: source, events: [event]) else { return nil }
             run.curses.append(curse)
             runChanged(healing: false)
-            lines.append(.init(text: L("Curse for %d waves: %@", curse.wavesLeft, outcome.curse?.details == nil ? curse.title : curse.details),
-                               icon: UIIcon.texture("skull"), color: DialogOverlay.red))
+            return .init(text: L("Curse for %d waves: %@", curse.wavesLeft, outcome.curse?.details == nil ? curse.title : curse.details),
+                         icon: UIIcon.texture("skull"), color: DialogOverlay.red)
         }
+        if outcome.ambush != nil { lines.append(.init(text: L("AMBUSH!"), icon: UIIcon.texture("swords"), color: DialogOverlay.red)) }
+        if lines.isEmpty { lines.append(.init(text: L("Nothing happened"))) }
+        return lines
+    }
+
+    /// Выдать награду и описать её строками — для окна или тостов. `source` — откуда усиление (аналитика); `price` — что
+    /// случается сразу после усиления, до лечения (проклятие события)
+    func grant(_ reward: RunEventDef.Reward?, source: String, using rng: inout some RandomNumberGenerator,
+               price: () -> EventOverlay.Line? = { nil }) -> [EventOverlay.Line] {
+        var lines: [EventOverlay.Line] = []
+        let pool = RunPerk.allCases.filter { !run.tools.banned.contains($0.rawValue) }
+        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, from: pool, using: &rng) {
+            gainPerk(perk, source: source)
+            lines.append(.init(text: "\(perk.title): \(perk.details)", icon: UIIcon.texture(perk.icon), color: perk.rarity.accent ?? DialogOverlay.green))
+        }
+        if let line = price() { lines.append(line) }
         if let heal = reward?.heal, heal > 0 {
             let amount = heal <= 1 ? Int((Double(player.maxHP) * heal).rounded()) : Int(heal)
             player.heal(amount)
@@ -421,8 +441,6 @@ extension GameScene {
             refreshSkillCounts()
             lines.append(.init(text: "\(SkillDef.named(ability.id).map { L($0.name) } ?? ability.id) ×\(ability.count)", color: DialogOverlay.green))
         }
-        if outcome.ambush != nil { lines.append(.init(text: L("AMBUSH!"), icon: UIIcon.texture("swords"), color: DialogOverlay.red)) }
-        if lines.isEmpty { lines.append(.init(text: L("Nothing happened"))) }
         return lines
     }
 
@@ -465,7 +483,8 @@ extension GameScene {
     func demoRunEvent() {
         let args = ProcessInfo.processInfo.arguments
         let id = args.firstIndex(of: "-demoEventID").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
-        showRunEvent(id: id, evenIfOff: true)
+        // Гость волны (`encounters.json`) — то же окно
+        if let guest = GameContent.current.windows.first(where: { $0.id == id }) { openEvent(guest) } else { showRunEvent(id: id, evenIfOff: true) }
     }
 
     /// Взять всё нужное для ближайшей эволюции и показать её карточку

@@ -31,6 +31,12 @@ final class PackTests: XCTestCase {
                 for item in biome.obstacles { XCTAssertTrue(exists("obstacles/\(item.name).webp"), "\(id): нет препятствия \(item.name)") }
                 for item in biome.props { XCTAssertTrue(exists("props/\(item.name).webp"), "\(id): нет декора \(item.name)") }
             }
+            for k in pack.encounters?.kinds ?? [] {
+                for sprite in [k.sprite, k.hidden?.sprite].compactMap({ $0 }) {
+                    XCTAssertTrue(exists("encounters/\(sprite).webp"), "\(id): нет картинки встречи \(sprite)")
+                }
+                XCTAssertTrue(exists("ui_icons/\(k.icon).webp"), "\(id): нет значка встречи \(k.icon)")
+            }
         }
     }
 

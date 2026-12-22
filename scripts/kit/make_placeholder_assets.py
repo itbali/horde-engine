@@ -167,8 +167,70 @@ def moon_sign(d, w, h):
     d.polygon([(x * w, y * h) for x, y in pts + inner], fill=(255, 235, 160, 255))
 
 
+OUTLINE = (45, 32, 28, 255)
+
+
+def shapes(d, w, h, items):
+    """Рисунок из простых фигур: (вид, точки в долях стороны, цвет)"""
+    line = max(2, w // 40)
+    for kind, box, fill in items:
+        pts = [(x * w, y * h) for x, y in zip(box[::2], box[1::2])]
+        flat = tuple(c for p in pts for c in p)
+        if kind == "oval":
+            d.ellipse(flat, fill=fill, outline=OUTLINE, width=line)
+        elif kind == "box":
+            d.rounded_rectangle(flat, radius=w // 24, fill=fill, outline=OUTLINE, width=line)
+        elif kind == "poly":
+            d.polygon(pts, fill=fill, outline=OUTLINE, width=line)
+        else:
+            d.line(flat, fill=fill, width=line * 2)
+
+
+WOOD, STONE, STEEL, GOLD, SLIME = (150, 98, 56, 255), (140, 138, 150, 255), (92, 96, 112, 255), (255, 205, 70, 255), (120, 200, 90, 255)
+
+
+def well_sign(d, w, h):
+    shapes(d, w, h, [("line", (0.24, 0.58, 0.24, 0.28), WOOD), ("line", (0.76, 0.58, 0.76, 0.28), WOOD), ("poly", (0.12, 0.32, 0.5, 0.08, 0.88, 0.32), (190, 80, 60, 255)),
+                     ("line", (0.5, 0.3, 0.5, 0.55), OUTLINE), ("box", (0.16, 0.56, 0.84, 0.92), STONE), ("oval", (0.2, 0.5, 0.8, 0.68), (70, 130, 200, 255))])
+
+
+def cart_sign(d, w, h):
+    shapes(d, w, h, [("box", (0.24, 0.2, 0.5, 0.54), GOLD), ("box", (0.48, 0.14, 0.74, 0.54), GOLD), ("poly", (0.08, 0.5, 0.92, 0.5, 0.82, 0.74, 0.18, 0.74), WOOD),
+                     ("oval", (0.16, 0.62, 0.42, 0.92), STEEL), ("oval", (0.58, 0.62, 0.84, 0.92), STEEL)])
+
+
+def nest_sign(d, w, h):
+    shapes(d, w, h, [("oval", (0.06, 0.42, 0.94, 0.94), SLIME), ("oval", (0.16, 0.2, 0.52, 0.66), SLIME), ("oval", (0.46, 0.1, 0.86, 0.64), SLIME),
+                     ("oval", (0.34, 0.54, 0.66, 0.8), (40, 60, 40, 255))])
+
+
+def chest_sign(d, w, h):
+    shapes(d, w, h, [("box", (0.08, 0.2, 0.92, 0.56), WOOD), ("box", (0.08, 0.46, 0.92, 0.88), WOOD), ("line", (0.1, 0.24, 0.9, 0.86), STEEL),
+                     ("line", (0.9, 0.24, 0.1, 0.86), STEEL), ("oval", (0.38, 0.4, 0.62, 0.66), GOLD)])
+
+
+def trader_sign(d, w, h):
+    shapes(d, w, h, [("box", (0.3, 0.46, 0.7, 0.94), (235, 215, 180, 255)), ("poly", (0.06, 0.5, 0.2, 0.22, 0.5, 0.08, 0.8, 0.22, 0.94, 0.5), (200, 60, 60, 255)),
+                     ("oval", (0.28, 0.24, 0.42, 0.36), INK), ("oval", (0.56, 0.2, 0.72, 0.34), INK), ("oval", (0.38, 0.58, 0.44, 0.66), OUTLINE),
+                     ("oval", (0.56, 0.58, 0.62, 0.66), OUTLINE)])
+
+
+def wall_sign(d, w, h):
+    rows = [(0.1, (0.06, 0.42, 0.7, 0.94)), (0.37, (0.06, 0.28, 0.6, 0.94)), (0.64, (0.06, 0.42, 0.7, 0.94))]
+    shapes(d, w, h, [("box", (a, y, b, y + 0.27), STONE) for y, xs in rows for a, b in zip(xs, xs[1:])] + [("line", (0.52, 0.12, 0.44, 0.4, 0.56, 0.62, 0.48, 0.9), OUTLINE)])
+
+
 # Значки, которым мало буквы: рядом стоят несколько похожих
-PICTOGRAMS = {"weather_rain": rain_sign, "weather_fog": fog_sign, "weather_snow": snow_sign, "time_night": moon_sign}
+PICTOGRAMS = {"weather_rain": rain_sign, "weather_fog": fog_sign, "weather_snow": snow_sign, "time_night": moon_sign,
+              "task_well": well_sign, "task_cart": cart_sign, "task_nest": nest_sign, "task_trader": trader_sign}
+# Предметы и гости встреч (`encounters/`): игрок должен узнать их с первого взгляда
+ENCOUNTERS = {"well": well_sign, "honey_cart": cart_sign, "slime_nest": nest_sign, "sealed_chest": chest_sign,
+              "mushroom_trader": trader_sign, "old_wall": wall_sign}
+
+
+def encounter(im, key, stem, night):
+    w, h = im.size
+    ENCOUNTERS.get(stem, chest_sign)(ImageDraw.Draw(im), w, h)
 
 
 def icon(im, key, stem, night):
@@ -250,6 +312,8 @@ def painter(path):
         return burst
     if top in ("obstacles", "obstacles_anim", "props"):
         return block
+    if top == "encounters":
+        return encounter
     if top == "weapons":
         return weapon
     if top == "backgrounds":

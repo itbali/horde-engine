@@ -78,7 +78,7 @@ def keys() -> list[str]:
                 found.setdefault(unescape(m.group(1)), f"{rel}")
     # Пакет игры: тексты врагов, боссов, стволов, навыков, апгрейдов, классов, вещей, комплектов, усилений
     # (в biomes.json `name` — имена картинок)
-    def walk(node, path, fields=("name", "shortName", "about", "description", "title", "details", "skillNote", "deathTip"), lists=("card",)):
+    def walk(node, path, fields=("name", "shortName", "about", "description", "title", "details", "skillNote", "deathTip", "hint"), lists=("card",)):
         if isinstance(node, dict):
             if node.get("debugOnly"):  # отладочное (полигон) не переводится
                 return

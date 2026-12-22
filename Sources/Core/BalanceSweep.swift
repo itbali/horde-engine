@@ -47,6 +47,8 @@ enum BalanceSweep {
         var perks: [String] = []
         /// Погода и время суток на весь забег; в остальных группах их нет
         var field: [String] = []
+        /// Встреча волны (`encounters.json`), которую бот должен сыграть
+        var encounter: String?
         let wave: Int
         let run: Int
     }
@@ -67,6 +69,8 @@ enum BalanceSweep {
         let takenBy: [String: Int]
         /// Сколько здоровья было всего — урон считается в долях
         let maxHP: Int
+        /// Встреча: won, lost; nil — не дошёл до неё или погиб раньше
+        var outcome: String?
     }
 
     private(set) static var isRunning = false
@@ -106,9 +110,30 @@ enum BalanceSweep {
                         out.append(Case(group: "world", id: c.id, weapon: base.rawValue, field: [c.id], wave: wave, run: run))
                     }
                 }
+                if config.groups.contains("encounters") {
+                    for e in pack.encounters?.kinds ?? [] where e.kind.isTask && wanted(e.id) {
+                        out.append(Case(group: "encounters", id: e.id, weapon: base.rawValue, perks: usualPerks(before: wave, weapon: base, run: run),
+                                        encounter: e.id, wave: wave, run: run))
+                    }
+                }
             }
         }
         return out.enumerated().filter { $0.offset % max(1, config.shards) == config.shard }.map(\.element)
+    }
+
+    /// Усиления, которые игрок уже взял бы к этой волне: столько же выборов, карточка — первая из предложенных.
+    /// Задачу меряем обычным героем, а не голым
+    static func usualPerks(before wave: Int, weapon: WeaponType, run: Int) -> [String] {
+        let rules = GameRules.current
+        var rng = RunSeed.generator(UInt64(run), "sweep", wave)
+        var taken: [RunPerk] = []
+        for w in 1..<max(1, wave) {
+            let boss = rules.waves.isBossWave(w)
+            guard rules.perkChoice?.isDue(after: w, boss: boss) ?? boss,
+                  let perk = RunPerk.offer(taken: taken, loadout: [weapon], using: &rng).first else { continue }
+            taken.append(perk)
+        }
+        return taken.map(\.rawValue)
     }
 
     /// Прогнать случаи по очереди. Сохранение игрока на время прогона подменяется и возвращается
@@ -142,6 +167,7 @@ enum BalanceSweep {
         // Усиления и события бот не берёт: меняется ровно одно — то, что проверяем
         Bench.bot = BenchBot(style: .none, seed: UInt64(test.run))
         Bench.pilot = BenchPilot()
+        Bench.encounter = nil
         Bench.time = 0; Bench.dealt = 0; Bench.taken = 0; Bench.waveStart = (0, 0, 0)
 
         let size = CGSize(width: 844, height: 390)
@@ -165,6 +191,14 @@ enum BalanceSweep {
         // Запас по кадрам: окно, которое бот не закрыл, не должно подвесить прогон
         while scene.elapsed < config.seconds, time - start < config.seconds * 2 + 30 {
             time += 1.0 / 60
+            // Встреча — через три секунды от начала, как в игре; сыграна — забег дальше не нужен
+            if let id = test.encounter, scene.encounter == nil {
+                if Bench.encounter != nil { break }
+                if scene.elapsed >= 3, let def = GameContent.current.encounters?.kinds.first(where: { $0.id == id }) {
+                    if scene.elapsed > 100 { break }
+                    scene.startEncounter(def)
+                }
+            }
             autoreleasepool { renderer.update(atTime: time) }
             if scene.player.hp <= 0 { died = true; break }
         }
@@ -172,7 +206,7 @@ enum BalanceSweep {
         let result = Result(test: test, seconds: scene.elapsed, died: died,
                             progress: Double(wave.wave - test.wave) + Double(wave.hostilesKilled) / Double(max(1, wave.total)),
                             kills: scene.kills, coins: scene.runCoins, dealt: Bench.dealt, taken: scene.benchTaken,
-                            takenBy: scene.player.benchTakenBySource, maxHP: scene.player.maxHP)
+                            takenBy: scene.player.benchTakenBySource, maxHP: scene.player.maxHP, outcome: Bench.encounter)
         renderer.scene = nil
         view.presentScene(nil)
         scene.removeAllChildren()

@@ -7242,6 +7242,42 @@
 "opaque": false,
 "w": 322
 },
+"assets/encounters/honey_cart.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/mushroom_trader.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/old_wall.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/sealed_chest.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/slime_nest.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/well.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
 "assets/enemies/bog_toad.webp": {
 "h": 734,
 "opaque": false,
@@ -8599,6 +8635,30 @@
 "assets/ui_icons/target.webp": {
 "h": 96,
 "opaque": false,
+"w": 96
+},
+"assets/ui_icons/task_cart.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/task_nest.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/task_trader.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
+"w": 96
+},
+"assets/ui_icons/task_well.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
 "w": 96
 },
 "assets/ui_icons/tasks.webp": {

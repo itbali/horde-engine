@@ -27,7 +27,7 @@ extension GameScene {
                 if killedByPlayer { self.goldenEnemyKilled(dead) }
                 return
             }
-            self.waves.registerKill()
+            if !dead.isExtra { self.waves.registerKill() }
             self.slowOnLastEnemy()
             self.rememberCorpse(dead)
             // Брызги на земле — под трупом, над фоном; труп теперь падает сам, брызги — скромнее
@@ -91,6 +91,7 @@ extension GameScene {
                     let r = radius * .random(in: 0.5...1)
                     let minion = EnemyEntity(type: kind, wave: waves.wave, target: player)
                     minion.position = CGPoint(x: enemy.position.x + cos(angle) * r, y: enemy.position.y + sin(angle) * r)
+                    if enemy.isExtra { (minion.isExtra, minion.isMinion) = (true, enemy.isMinion) }
                     register(minion)
                 }
             case .blast(let radius, let damage, let status, let effect, let color, let sound):
@@ -154,6 +155,7 @@ extension GameScene {
         for i in 0..<count {
             let child = EnemyEntity(type: enemy.type, wave: waves.wave, target: player, generation: enemy.generation + 1)
             child.isMinion = enemy.isMinion
+            child.isExtra = enemy.isExtra
             let angle = base + CGFloat(i) * .pi
             let from = enemy.position
             let to = CGPoint(x: from.x + cos(angle) * 40, y: from.y + sin(angle) * 40)

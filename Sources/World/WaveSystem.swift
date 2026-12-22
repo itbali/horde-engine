@@ -212,9 +212,9 @@ final class WaveSystem {
     // MARK: Спавн
 
     /// Враги сверх волны (события: засада, охрана сундука): тип волны, правила испытания дня.
-    /// `elite: true` — точно элита
-    func extraEnemy(target: PlayerEntity, elite: Bool = false) -> EnemyEntity? {
-        guard let type = pickType(field: target.field.weights) else { return nil }
+    /// `elite: true` — точно элита; `where` — только такие виды (никого — nil)
+    func extraEnemy(target: PlayerEntity, elite: Bool = false, where fits: (EnemyType) -> Bool = { _ in true }) -> EnemyEntity? {
+        guard let type = pickType(field: target.field.weights, where: fits) else { return nil }
         let isElite = elite || Double.random(in: 0..<1) < Difficulty.eliteChance(wave: wave) * target.field.elite
         let enemy = EnemyEntity(type: type, wave: wave, target: target, isElite: isElite)
         if speedMultiplier != 1, let chase = enemy.component(ofType: ChaseComponent.self) {
@@ -256,8 +256,8 @@ final class WaveSystem {
     var enemyWeights: [String: Double] = [:]
 
     /// Взвешенная рулетка по типам, открытым к текущей волне; `field` — веса погоды и времени суток поверх карты
-    private func pickType(field: [String: Double] = [:]) -> EnemyType? {
-        let unlocked = EnemyType.allCases.filter { $0.unlockWave <= wave }
+    private func pickType(field: [String: Double] = [:], where fits: (EnemyType) -> Bool = { _ in true }) -> EnemyType? {
+        let unlocked = EnemyType.allCases.filter { $0.unlockWave <= wave && fits($0) }
         let weights = unlocked.map { $0.spawnWeight(wave: wave) * (enemyWeights[$0.rawValue] ?? 1) * (field[$0.rawValue] ?? 1) }
         let totalWeight = weights.reduce(0, +)
         guard totalWeight > 0 else { return nil }

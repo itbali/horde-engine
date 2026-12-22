@@ -116,6 +116,8 @@ final class RunState {
 
     /// Из него — всё повторяемое в забеге (`RunSeed`): погода
     var seed = RunSeed.random()
+    /// Волна, встреча которой уже сыграна (`RunSave.encounterWave`)
+    var encounterWave: Int?
     var goal: RunGoal?
     var goalProgress = 0
     var goalDone = false

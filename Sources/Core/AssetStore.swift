@@ -4,6 +4,8 @@ import SpriteKit
 enum AssetCategory: String {
     case abilities, backgrounds, buffs, classes, hud, items
     case obstacles, props, skills, support, weapons, enemies
+    /// Задачи, гости и тайники волны (`encounters.json`)
+    case encounters
     /// Фон и кнопки главного меню и оружейной (из 2.0.1)
     case mainMenu = "main_menu"
     /// Файлы в корне assets/ (player.webp, player_damage.webp)

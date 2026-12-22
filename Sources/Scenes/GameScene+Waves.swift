@@ -17,7 +17,7 @@ extension GameScene {
         }
         if run.goal?.kind == .reachWave { advanceGoal(by: 0, setTo: wave) }
         updateField()
-        maybeStartEvent(wave)
+        startWaveEvents(wave)
         saveRun()
     }
 
@@ -57,6 +57,11 @@ extension GameScene {
     }
 
     // MARK: События волны
+
+    /// На волне — что-то одно: встреча из пакета (`encounters.json`) или событие движка
+    func startWaveEvents(_ wave: Int) {
+        if !maybeStartEncounter(wave) { maybeStartEvent(wave) }
+    }
 
     private enum WaveEvent: String { case golden, ambush, chest }
 
@@ -124,12 +129,12 @@ extension GameScene {
 
     /// Точка на эллипсе вокруг героя не внутри препятствия: перебор углов от заданного (иначе враги
     /// застрял бы в стене и держал волну открытой)
-    func eventSpot(radiusX: CGFloat, radiusY: CGFloat, angle: CGFloat = .random(in: 0..<(2 * .pi))) -> CGPoint {
+    func eventSpot(radiusX: CGFloat, radiusY: CGFloat, angle: CGFloat = .random(in: 0..<(2 * .pi)), clear: CGFloat = 40) -> CGPoint {
         for step in 0..<16 {
             for scale in [CGFloat(1), 0.75, 0.5] {
                 let a = angle + CGFloat(step) * .pi / 8
                 let point = CGPoint(x: player.position.x + cos(a) * radiusX * scale, y: player.position.y + sin(a) * radiusY * scale)
-                if !props.isBlocked(point, radius: 40) { return point }
+                if !props.isBlocked(point, radius: clear) { return point }
             }
         }
         return player.position

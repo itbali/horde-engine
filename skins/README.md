@@ -117,7 +117,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    герой и классы `characters/hero|<класс>` (+ `_attack` и `_attack_<оружие>` для ближнего боя; у эволюции без своих кадров — замах исходного оружия), `hud/*` (рамки,
    полосы, `doll_mannequin`, `slot_<тип>`), `main_menu/*` + `panel_life.json`, `cover`, иконка приложения,
    `items/<id>` (вещи из `content/items.json`), `ui_icons/<icon>` усилений (`content/perks.json`) и `book|skull|stat_damage`, `skills/` (улучшения), `abilities/`,
-   `classes/<класс>_icon` и `spec_<id>` (по значку на развилку), `support/`, `buffs/`, `sfx/` (имена как у движка), музыка `music/`.
+   `classes/<класс>_icon` и `spec_<id>` (по значку на развилку), `support/`, `buffs/`, `encounters/<sprite>` (если есть `content/encounters.json`), `sfx/` (имена как у движка), музыка `music/`.
 5. **Тексты**: ключ — английский текст движка, `i18n/<язык>.json` пакета перекрывает по ключу. Пять языков
    (en, ru, de, es, pt) с одним набором ключей; кроме имён из `content/` переодеть видимые строки движка:
    подписи характеристик (`ItemPower.swift`), приставки качества вещей (`Tempered %@`, `Damaged %@`),
@@ -149,7 +149,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    поля `skin.json`, entitlements в `project.yml` и записи в App Store Connect.
 12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
    `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
-   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoField night,rain` — погода и время суток; `-demoComfort colorMarks,bigText,leftHand` —
+   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoField night,rain` — погода и время суток; `-demoEncounter <id>` — задача, гость или тайник на первой волне; `-demoComfort colorMarks,bigText,leftHand` —
    крупный текст, знаки у цвета, левая рука; `-demoKeys 3:81,3.4:40` — нажатия клавиш по секундам (коды HID).
 
 ## Музыка по накалу боя

@@ -74,6 +74,11 @@ def pack_prefixes() -> set[str]:
         world = load("world")
         conditions = world.get("weather", {}).get("kinds", []) + world.get("dayCycle", {}).get("phases", [])
         out |= {f"ui_icons/{c['icon']}" for c in conditions if c.get("icon")}
+    if (CONTENT / "encounters.json").exists():
+        for k in load("encounters")["kinds"]:
+            out |= {f"encounters/{k['sprite']}", f"ui_icons/{k['icon']}"}
+            if k.get("hidden"):
+                out.add(f"encounters/{k['hidden']['sprite']}")
     return out
 
 

@@ -80,8 +80,19 @@ final class GameScene: SKScene {
     var allTargets: [DamageableTarget] {
         var targets: [DamageableTarget] = enemies
         targets.append(contentsOf: bosses as [DamageableTarget])
+        if let nests = encounter?.nests { targets.append(contentsOf: nests as [DamageableTarget]) }
         return targets
     }
+
+    /// Что бьётся, кроме целей героя: ящики (в них он стреляет, когда рядом нет врагов) и преграда тайника (в неё не
+    /// целится никогда — иначе выдал бы секрет сам)
+    var breakables: [DamageableTarget] {
+        guard let cover = encounter?.cover else { return props.crates }
+        return props.crates + [cover]
+    }
+
+    /// Задача, гость или тайник этой волны (`GameScene+Encounters`)
+    var encounter: Encounter?
 
     // MARK: Оружие, навыки, рывок
 
@@ -228,7 +239,7 @@ final class GameScene: SKScene {
     override func didMove(to view: SKView) {
         Telemetry.screen("game")
         // Баррикады прошлой сцены (выход посреди забега) — не в счёт
-        BarricadeEffect.active.removeAll()
+        Siege.clear()
         backgroundColor = .black
         physicsWorld.gravity = .zero
         MusicManager.shared.play(.game)
@@ -389,7 +400,7 @@ final class GameScene: SKScene {
             Telemetry.waveStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil)
         }
         // Первая волна забега идёт сразу, без `onWaveStarted` — событие для неё бросаем здесь
-        maybeStartEvent(startWave)
+        startWaveEvents(startWave)
         run.resumed = nil
         saveRun()
         // Комикс-вступление перед первым забегом (если пакет его задал), затем — название карты
@@ -531,6 +542,8 @@ final class GameScene: SKScene {
         updateDrops(dt)
         guard state == .playing else { return }
         updateEvents(dt)
+        updateEncounter(dt)
+        guard state == .playing else { return }
         PerfLog.lap("drops+events")
         updateCameraAndHUD(dt)
         updateMusic(dt)
@@ -664,9 +677,9 @@ final class GameScene: SKScene {
         for enemy in enemies { enemy.updateComponents(deltaTime: dt) }
         for boss in bosses { boss.updateComponents(deltaTime: dt) }
 
-        // Мини-босс — среди живых волны: она не закроется, пока он жив
+        // Мини-босс и идущая задача — среди живых волны: она не закроется, пока они есть
         let minis = bosses.filter(\.type.isMini).count
-        let fresh = waves.update(deltaTime: dt, aliveEnemies: enemies.reduce(0) { $0 + ($1.isBonus ? 0 : 1) } + minis,
+        let fresh = waves.update(deltaTime: dt, aliveEnemies: enemies.reduce(0) { $0 + ($1.isBonus ? 0 : 1) } + minis + (encounter?.holdsWave == true ? 1 : 0),
                                  bossAlive: bosses.count > minis, visibleRect: cameraVisibleRect(), target: player)
         for enemy in fresh { register(enemy) }
 
@@ -686,7 +699,7 @@ final class GameScene: SKScene {
     private func updateProjectilesAndEffects(_ dt: TimeInterval) {
         let targets = allTargets
         // Пули гаснут и о ящики; турели и облака (worldEffects) ящики не трогают
-        let crates = props.crates
+        let crates = breakables
         let shotTargets: [DamageableTarget] = crates.isEmpty ? targets : targets + crates
         projectiles.removeAll { projectile in
             guard !projectile.update(deltaTime: dt, targets: shotTargets) else { return false }

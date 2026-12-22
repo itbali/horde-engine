@@ -83,7 +83,7 @@ extension GameScene {
         hud.minimap.isHidden = !MetaStore.isOn(.minimap)
         if !hud.minimap.isHidden {
             hud.minimap.update(time: elapsed, center: player.position,
-                               enemies: enemies.map(\.position), bosses: bosses.map(\.position))
+                               enemies: enemies.map(\.position), bosses: bosses.map(\.position), marks: encounterMarkers.map(\.position))
         }
         let zoom = cameraZoom
         let center = cameraNode.position
@@ -94,7 +94,11 @@ extension GameScene {
         } else {
             hud.updateArrows(offsets: [])
         }
-        hud.updateLootArrows(MetaStore.isOn(.lootArrows) ? lootMarkers().map { (offset($0.position), $0.color, $0.mark) } : [])
+        // К встрече стрелка есть всегда и первой: без неё задачу за краем экрана не найти
+        let marked = encounterMarkers
+        hud.updateLootArrows((marked + (MetaStore.isOn(.lootArrows) ? lootMarkers() : [])).map { (offset($0.position), $0.color, $0.mark) },
+                             pinned: marked.count)
+        hud.setTask(taskLine?.text, icon: taskLine?.icon, urgent: taskLine?.urgent ?? false)
 
         let statusKinds = player.statuses.active.keys.sorted { $0.rawValue < $1.rawValue }
         var buffs: [String] = []

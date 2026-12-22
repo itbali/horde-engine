@@ -215,7 +215,7 @@ final class HUDNode: SKNode {
 
         // Под счётчиком волны, по центру: цель забега и серия убийств (иконки `UIIcon`, текст с тенью).
         // Слева под миникартой их закрывала тестовая панель. Высота — в `layoutInfoRows`
-        for (node, label, icon) in [(goalNode, goalLabel, "target"), (comboNode, comboLabel, "flame")] {
+        for (node, label, icon) in [(taskNode, taskLabel, "target"), (goalNode, goalLabel, "target"), (comboNode, comboLabel, "flame")] {
             node.position = CGPoint(x: waveX, y: 0)
             if let sprite = UIIcon.sprite(icon, size: 15) {
                 sprite.name = "icon"
@@ -294,16 +294,19 @@ final class HUDNode: SKNode {
         }
     }
 
-    /// Шевроны к ближайшей добыче за кадром (не больше четырёх), цвет — у каждой свой
-    func updateLootArrows(_ targets: [(offset: CGPoint, color: SKColor, mark: ColorMark)]) {
+    /// Шевроны к ближайшей добыче за кадром (не больше четырёх), цвет — у каждой свой. Первые `pinned` целей (задача волны)
+    /// важнее добычи: место им есть всегда
+    func updateLootArrows(_ targets: [(offset: CGPoint, color: SKColor, mark: ColorMark)], pinned: Int = 0) {
         let maxArrows = 4
         let inset: CGFloat = 30
         // Сверху — ниже ряда HUD (плашка волны, цель, кнопки рюкзака и паузы), иначе стрелка ложится на них
         let halfW = sceneSize.width / 2 - inset
         let topH = sceneSize.height / 2 - 130, bottomH = sceneSize.height / 2 - inset
-        let offscreen = targets.filter { abs($0.offset.x) > sceneSize.width / 2 - 14 || abs($0.offset.y) > sceneSize.height / 2 - 14 }
-            .sorted { hypot($0.offset.x, $0.offset.y) < hypot($1.offset.x, $1.offset.y) }
-            .prefix(maxArrows)
+        func nearest(_ some: ArraySlice<(offset: CGPoint, color: SKColor, mark: ColorMark)>) -> [(offset: CGPoint, color: SKColor, mark: ColorMark)] {
+            some.filter { abs($0.offset.x) > sceneSize.width / 2 - 14 || abs($0.offset.y) > sceneSize.height / 2 - 14 }
+                .sorted { hypot($0.offset.x, $0.offset.y) < hypot($1.offset.x, $1.offset.y) }
+        }
+        let offscreen = (nearest(targets.prefix(pinned)) + nearest(targets.dropFirst(pinned))).prefix(maxArrows)
         while lootArrows.count < offscreen.count {
             let path = CGMutablePath()
             path.move(to: CGPoint(x: 11, y: 0))
@@ -439,12 +442,15 @@ final class HUDNode: SKNode {
         }
     }
 
+    private let taskNode = SKNode()
+    private let taskLabel = HUDNode.makeLabel(size: 12.5)
+    private var taskIcon = "target"
     private let goalNode = SKNode()
     private let goalLabel = HUDNode.makeLabel(size: 10.5)
     private let comboNode = SKNode()
     private let comboLabel = HUDNode.makeLabel(size: 12)
 
-    /// Ряды под счётчиком волны сверху вниз: полоса босса, цель забега, серия убийств, иконки
+    /// Ряды под счётчиком волны сверху вниз: полоса босса, задача волны, цель забега, серия убийств, иконки
     /// статусов. Скрытый ряд места не занимает. Иконки — последними: мигающие баффы не двигают текст.
     /// Зовётся только при смене видимости рядов (цель и серия обновляются каждый кадр)
     private func layoutInfoRows() {
@@ -453,11 +459,36 @@ final class HUDNode: SKNode {
             bossBar.position.y = top(y + 23)  // имя босса — на 10 pt выше полосы
             y += 29
         }
-        for node in [goalNode, comboNode] where !node.isHidden {
+        for node in [taskNode, goalNode, comboNode] where !node.isHidden {
             node.position.y = top(y + 12)
             y += 19
         }
         statusRow.position.y = top(y + 13)
+    }
+
+    /// Задача волны: «Удержать колодец  0:18»; `urgent` — время или прочность на исходе; nil — скрыть
+    func setTask(_ text: String?, icon: String? = nil, urgent: Bool = false) {
+        if taskNode.isHidden != (text == nil) {
+            taskNode.isHidden = text == nil
+            layoutInfoRows()
+        }
+        guard let text else { return }
+        if let icon, icon != taskIcon, let texture = UIIcon.texture(icon) {
+            taskIcon = icon
+            (taskNode.childNode(withName: "icon") as? SKSpriteNode)?.texture = texture
+        }
+        if taskLabel.text != text {
+            taskLabel.text = text
+            // Справа от строки — кнопка рюкзака: длинное название на узком экране сжимается, а не лезет под неё
+            taskLabel.fontSize = 12.5
+            let room = 2 * (sceneSize.width / 2 - Layout.backpackFromRight - Layout.squareButton / 2 - taskNode.position.x) - 12
+            taskLabel.fit(width: room - 19)
+            let shadow = taskLabel.children.first as? SKLabelNode
+            shadow?.text = text
+            shadow?.fontSize = taskLabel.fontSize
+            Self.center(taskNode, taskLabel)
+        }
+        taskLabel.setColor(urgent ? SKColor(red: 1, green: 0.45, blue: 0.35, alpha: 1) : HUDNode.gold)
     }
 
     /// Цель забега: «Убить 3 элиты 1/3»; выполнена — зелёная; nil — скрыть
@@ -795,6 +826,7 @@ final class MinimapNode: SKNode {
     private let dotsLayer = SKNode()
     private var pool: [SKShapeNode] = []
     private var bossPool: [SKShapeNode] = []
+    private var markPool: [SKShapeNode] = []
     private var lastUpdate: TimeInterval = 0
 
     init(size: CGSize) {
@@ -816,7 +848,7 @@ final class MinimapNode: SKNode {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func update(time: TimeInterval, center: CGPoint, enemies: [CGPoint], bosses: [CGPoint]) {
+    func update(time: TimeInterval, center: CGPoint, enemies: [CGPoint], bosses: [CGPoint], marks: [CGPoint] = []) {
         guard time - lastUpdate > 0.1 else { return }
         lastUpdate = time
         let scale = (mapSize.width / 2) / worldRadius
@@ -842,6 +874,7 @@ final class MinimapNode: SKNode {
         }
         place(enemies, in: &pool, radius: 1.3, color: SKColor(red: 0.85, green: 0.15, blue: 0.15, alpha: 1))
         place(bosses, in: &bossPool, radius: 3, color: SKColor(red: 1, green: 0.3, blue: 0.1, alpha: 1))
+        place(marks, in: &markPool, radius: 2.6, color: SKColor(red: 1, green: 0.85, blue: 0.2, alpha: 1))
     }
 }
 

@@ -171,7 +171,7 @@ extension GameScene {
                     act("GUARDED CHEST") { $0.spawnGuardedChest() },
                     act("EVENT", stay: GameContent.current.events == nil) { $0.showRunEvent(evenIfOff: true) },
                 ]),
-            ] + devFieldSection
+            ] + devEncounterSection + devFieldSection
 
         case .loot:
             let rarities: [(String, ItemRarity)] = [("COMMON", .common), ("MAGIC", .magic), ("RARE", .rare),

@@ -173,6 +173,9 @@ extension Telemetry {
         log("run_event_choice", ["event": id, "choice": choice, "wave": wave])
     }
 
+    /// Встреча волны (`encounters.json`): started, won, lost
+    static func encounter(_ id: String, result: String, wave: Int) { log("run_encounter", ["encounter": id, "result": result, "wave": wave]) }
+
     // MARK: Реклама и покупки (места — `AdPlacement`: revive, double_coins, chest, interstitial)
 
     /// Кнопка видео за награду показана игроку (воронка «предложили → посмотрели»)

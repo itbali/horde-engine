@@ -141,7 +141,7 @@ extension GameScene {
     func explosion(at point: CGPoint, damage: Int, radius: CGFloat) {
         SFXManager.shared.play(.explosion, volume: 0.9)
         forEachTarget(within: radius, of: point) { $0.receiveDamage(damage, isCrit: false) }
-        for crate in props.crates where hypot(crate.position.x - point.x, crate.position.y - point.y) <= radius {
+        for crate in breakables where hypot(crate.targetPosition.x - point.x, crate.targetPosition.y - point.y) <= radius {
             crate.receiveDamage(damage, isCrit: false)
         }
 

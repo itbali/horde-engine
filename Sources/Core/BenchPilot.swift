@@ -31,8 +31,16 @@ final class BenchPilot {
         let shots = scene.enemyShots.map { CGPoint(x: $0.node.position.x + $0.velocity.dx * 0.25, y: $0.node.position.y + $0.velocity.dy * 0.25) }
         let loot = scene.drops.map(\.position).filter { hypot($0.x - me.x, $0.y - me.y) < 260 * k }
 
+        // Задача волны: к точке, повозке, сундуку и преграде — вплотную, к гнезду — на выстрел
+        let goal: (at: CGPoint, reach: CGFloat)? = scene.encounter.flatMap { e in
+            if let node = e.node { return e.stage == .running && e.def.kind == .trial ? nil : (node.position, 60) }
+            if let cover = e.cover { return (cover.position, 60) }
+            return e.nests.map(\.position).min { hypot($0.x - me.x, $0.y - me.y) < hypot($1.x - me.x, $1.y - me.y) }.map { ($0, want * 0.8) }
+        }
+
         func score(_ p: CGPoint) -> CGFloat {
             var s: CGFloat = 0
+            if let goal { s -= max(0, hypot(goal.at.x - p.x, goal.at.y - p.y) - goal.reach) / 12 }
             for t in near {
                 let d = max(8, hypot(t.at.x - p.x, t.at.y - p.y) - t.reach)
                 s -= fear / (d * d)

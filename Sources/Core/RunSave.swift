@@ -46,6 +46,8 @@ struct RunSave: Codable, Equatable {
     var segment: RunSegment?
     /// Зерно забега (`RunSeed`): после выхода из игры погода та же. Нет — запись старой версии
     var seed: UInt64?
+    /// На какой волне встреча (`encounters.json`) уже сыграна: волна начнётся заново, а награда второй раз — нет
+    var encounterWave: Int?
 
     /// Проклятие события — ссылкой на пакет: эффект и тексты берутся оттуда
     struct Curse: Codable, Equatable {
@@ -111,7 +113,7 @@ extension RunState {
         self.init()
         perks = save.perks.compactMap(RunPerk.init(rawValue:))
         evolved = save.evolved.filter { WeaponType(rawValue: $0.key) != nil && WeaponType(rawValue: $0.value) != nil }
-        let events = GameContent.current.events?.events ?? []
+        let events = GameContent.current.windows
         curses = save.curses.compactMap { ActiveCurse(source: $0.source, wavesLeft: $0.wavesLeft, events: events) }
         lastEvent = save.lastEvent
         announced = Set(save.announced)
@@ -129,6 +131,7 @@ extension RunState {
         afterBoss = save.afterBoss
         tools = save.tools
         if let seed = save.seed { self.seed = seed }
+        encounterWave = save.encounterWave
         resumed = Resumed(hp: save.hp, weapons: save.weapons, weaponIndex: save.weaponIndex)
     }
 }

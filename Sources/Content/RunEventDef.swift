@@ -85,25 +85,38 @@ extension RunEventsFile {
         var seen = Set<String>()
         for e in events {
             if !seen.insert(e.id).inserted { throw ContentError.duplicateID("events", e.id) }
-            let real = e.choices.filter { !$0.isDecline }
-            if real.isEmpty || real.count > Self.maxChoices || e.choices.count - real.count > 1 {
-                throw bad("\(e.id): choices — от 1 до \(Self.maxChoices) и не больше одного отказа")
-            }
-            for c in real {
-                if (c.outcomes ?? []).isEmpty { throw bad("\(e.id): «\(c.title)» стоит, но без outcomes") }
-                if let hp = c.cost?.hpShare, !(0..<1).contains(hp) { throw bad("\(e.id): hpShare — от 0 до 1") }
-                if !(c.outcomes ?? []).contains(where: { ($0.weight ?? 1) > 0 }) { throw bad("\(e.id): у всех outcomes вес 0") }
-                for o in c.outcomes ?? [] {
-                    let field = "events.\(e.id)"
-                    if let p = o.reward?.perk, PerkRarity(rawValue: p) == nil, !perk(p) { throw ContentError.unknownID(field + ".perk", p) }
-                    if let b = o.reward?.buff, PlayerBuff(rawValue: b) == nil { throw ContentError.unknownID(field + ".buff", b) }
-                    if let a = o.reward?.ability, !skill(a.id) { throw ContentError.unknownID(field + ".ability", a.id) }
-                    if let a = o.ambush, !enemy(a.enemy) { throw ContentError.unknownID(field + ".ambush", a.enemy) }
-                    if let a = o.ambush, !(1...30).contains(a.count) { throw bad("\(e.id): ambush.count — от 1 до 30") }
-                    if let c = o.curse, c.waves < 1 { throw bad("\(e.id): curse.waves < 1") }
-                }
+            try e.validate(file: "events", perk: perk, enemy: enemy, skill: skill)
+        }
+    }
+}
+
+extension RunEventDef {
+    /// Варианты, цены и исходы — у событий и у торговца (`encounters.json`) по одним правилам
+    func validate(file: String, perk: (String) -> Bool, enemy: (String) -> Bool, skill: (String) -> Bool) throws {
+        func bad(_ why: String) -> ContentError { .badFile(file, "\(id): \(why)") }
+        let real = choices.filter { !$0.isDecline }
+        if real.isEmpty || real.count > RunEventsFile.maxChoices || choices.count - real.count > 1 {
+            throw bad("choices — от 1 до \(RunEventsFile.maxChoices) и не больше одного отказа")
+        }
+        for c in real {
+            if (c.outcomes ?? []).isEmpty { throw bad("«\(c.title)» стоит, но без outcomes") }
+            if let hp = c.cost?.hpShare, !(0..<1).contains(hp) { throw bad("hpShare — от 0 до 1") }
+            if !(c.outcomes ?? []).contains(where: { ($0.weight ?? 1) > 0 }) { throw bad("у всех outcomes вес 0") }
+            for o in c.outcomes ?? [] {
+                try o.reward?.validate(field: "\(file).\(id)", perk: perk, skill: skill)
+                if let a = o.ambush, !enemy(a.enemy) { throw ContentError.unknownID("\(file).\(id).ambush", a.enemy) }
+                if let a = o.ambush, !(1...30).contains(a.count) { throw bad("ambush.count — от 1 до 30") }
+                if let c = o.curse, c.waves < 1 { throw bad("curse.waves < 1") }
             }
         }
+    }
+}
+
+extension RunEventDef.Reward {
+    func validate(field: String, perk isPerk: (String) -> Bool, skill: (String) -> Bool) throws {
+        if let p = perk, PerkRarity(rawValue: p) == nil, !isPerk(p) { throw ContentError.unknownID(field + ".perk", p) }
+        if let b = buff, PlayerBuff(rawValue: b) == nil { throw ContentError.unknownID(field + ".buff", b) }
+        if let a = ability, !skill(a.id) { throw ContentError.unknownID(field + ".ability", a.id) }
     }
 }
 

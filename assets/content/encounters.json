@@ -1,0 +1,43 @@
+{
+  "_comment": "Встречи волны (content/README.md): задачи (defend, escort, nests), сундук с испытанием (trial), гость (merchant) и тайник (hidden). Не больше одной на волну, не на волнах боссов",
+  "first": 3,
+  "chance": 0.5,
+  "kinds": [
+    {
+      "id": "well", "kind": "defend", "title": "Hold the Well", "details": "Stand by the well: the horde goes for it, not for you", "icon": "task_well", "sprite": "well", "height": 100, "weight": 3,
+      "seconds": 25, "hp": 420, "raiders": {"every": 2, "cap": 6},
+      "reward": {"coins": 180, "heal": 0.25}
+    },
+    {
+      "id": "honey_cart", "kind": "escort", "title": "Escort the Honey Cart", "details": "It only rolls while you walk beside it", "icon": "task_cart", "sprite": "honey_cart", "height": 78, "weight": 3, "minWave": 4,
+      "seconds": 50, "hp": 420, "distance": 750, "speed": 55, "raiders": {"every": 2.2, "cap": 5},
+      "reward": {"item": "magic", "coins": 120}
+    },
+    {
+      "id": "slime_nests", "kind": "nests", "title": "Close the Slime Nests", "details": "Smash every nest before the time runs out", "icon": "task_nest", "sprite": "slime_nest", "height": 72, "weight": 3, "minWave": 5,
+      "seconds": 50, "hp": 16, "count": 3, "raiders": {"every": 6, "cap": 6},
+      "reward": {"perk": "common"}
+    },
+    {
+      "id": "sealed_chest", "kind": "trial", "title": "Sealed Chest", "details": "Stand beside it to break the seal, then defeat every guardian in time", "icon": "chest", "sprite": "sealed_chest", "height": 66, "weight": 2, "minWave": 4,
+      "seconds": 50, "count": 7, "elites": 1,
+      "reward": {"item": "rare", "coins": 100}
+    },
+    {
+      "id": "mushroom_trader", "kind": "merchant", "title": "Mushroom Trader", "details": "“Fresh today. Mostly.”", "icon": "task_trader", "sprite": "mushroom_trader", "height": 88, "weight": 2, "minWave": 4, "wait": 40,
+      "choices": [
+        {"title": "Buy a healing broth", "details": "Restore 60% of your health", "cost": {"coins": 120}, "outcomes": [{"reward": {"heal": 0.6}}]},
+        {"title": "Buy a strange cap", "details": "A random rare boost, but -15% speed for 2 waves", "cost": {"coins": 250}, "outcomes": [
+          {"reward": {"perk": "rare"}, "curse": {"effect": {"moveSpeedMult": 0.85}, "waves": 2, "title": "Dizziness", "details": "-15% speed", "icon": "skull"}}
+        ]},
+        {"title": "Buy a sack of loot", "details": "A random rare item", "cost": {"coins": 400}, "outcomes": [{"reward": {"item": "rare"}}]}
+      ]
+    },
+    {
+      "id": "walled_cache", "kind": "trial", "title": "Walled-up Cache", "details": "Someone hid this well, and left guards", "icon": "chest", "sprite": "sealed_chest", "height": 66, "weight": 1, "minWave": 6,
+      "hidden": {"sprite": "old_wall", "height": 110, "hp": 60, "hint": "A cold draught comes from behind old stones nearby"},
+      "seconds": 55, "count": 5, "elites": 2,
+      "reward": {"item": "legendary"}
+    }
+  ]
+}

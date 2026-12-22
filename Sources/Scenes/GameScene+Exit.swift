@@ -36,7 +36,7 @@ extension GameScene {
         if savesRun { RunSaveStore.clear() }
         let died = state == .gameOver && player.hp <= 0
         state = .gameOver
-        BarricadeEffect.active.removeAll()
+        Siege.clear()
         var record = true
         if case .restart = exit, kills == 0 { record = false }
         finishRunStats(died: died, record: record)

@@ -95,10 +95,20 @@ def report(path: Path, seconds_hint=None) -> str:
         t = r["test"]
         groups[(t["group"], t["wave"])][t["id"]].append(r)
     names = {"weapons": "Оружие", "perks": "Усиления (полный набор против забега без них)", "classes": "Классы",
-             "world": "Погода и время суток (против ясного дня)"}
+             "world": "Погода и время суток (против ясного дня)", "encounters": "Встречи волны"}
     out = ["# Прогон баланса", "", f"Забегов: {len(rows)}. Бот один и тот же; сравнивайте строки между собой.", ""]
     flags = []
     for (group, wave), cases in sorted(groups.items()):
+        if group == "encounters":
+            out += [f"## Встречи волны — волна {wave}", "", "| id | выполнено | провалено | не сыграно | секунд | теряет HP | гибель |", "|---|---|---|---|---|---|---|"]
+            for cid, rs in sorted(cases.items()):
+                share = lambda what: sum(r.get("outcome") == what for r in rs) / len(rs) * 100
+                out.append(f"| `{cid}` | {share('won'):.0f}% | {share('lost'):.0f}% | {share(None):.0f}% | {st.fmean(r['seconds'] for r in rs):.0f} | "
+                           f"{st.fmean(r['taken'] / max(r['maxHP'], 1) for r in rs) * 100:.0f}% | {sum(r['died'] for r in rs) / len(rs) * 100:.0f}% |")
+                if len(rs) >= 5 and (share("won") < 35 or share("won") > 97):
+                    flags.append(f"- Встречи, волна {wave}: `{cid}` — {'почти не выполнить' if share('won') < 35 else 'не проиграть'} ({share('won'):.0f}%)")
+            out.append("")
+            continue
         base_id = {"perks": "control", "classes": "none", "world": "clear"}.get(group)
         stats = {}
         full = max(r["seconds"] for rs in cases.values() for r in rs)
@@ -150,7 +160,7 @@ def main():
     p.add_argument("--runs", type=int, default=4)
     p.add_argument("--seconds", type=float, default=150)
     p.add_argument("--waves", default="1,10")
-    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток")
+    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток, encounters — задачи волны")
     p.add_argument("--only", default="", help="только эти id, через запятую")
     p.add_argument("--weapon", help="оружие для проверки усилений и классов")
     p.add_argument("--upgrades", default="{}")
