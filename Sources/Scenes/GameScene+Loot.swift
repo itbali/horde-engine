@@ -1,0 +1,141 @@
+import SpriteKit
+
+/// Монеты, добыча, сундуки и ящики
+extension GameScene {
+    /// Монеты: Greed × серия убийств × «Золотая лихорадка» × престиж, общий множитель с потолком (`CoinMath`)
+    @discardableResult
+    func addCoins(_ amount: Int, combo: Double = 1) -> Int {
+        let value = CoinMath.coins(amount, greedLevel: ProgressionStore.upgradeLevel("greed"),
+                                   combo: combo, perk: Double(player.stats.coinPerkMult),
+                                   prestige: ProgressionStore.data.prestige)
+        runCoins += value
+        pendingCoins += value
+        ProgressionStore.data.coins += value
+        return value
+    }
+
+    // MARK: Дропы
+
+    /// Добыча для стрелок у края экрана: экипировка (цвет редкости), сундуки с баффом и аптечки.
+    /// Монеты и патроны не показываются — их на поздних волнах слишком много
+    func lootMarkers() -> [(position: CGPoint, color: SKColor)] {
+        drops.compactMap { drop in
+            switch drop.kind {
+            case .item(let item):
+                let c = item.rarity.color
+                return (drop.position, SKColor(red: c.r, green: c.g, blue: c.b, alpha: 1))
+            case .buffChest:
+                return (drop.position, DialogOverlay.gold)
+            case .medkit:
+                return (drop.position, SKColor(red: 0.45, green: 1, blue: 0.5, alpha: 1))
+            case .coin, .ammoBox:
+                return nil
+            }
+        }
+    }
+
+    func addDrop(_ drop: DropEntity) {
+        worldNode.addChild(drop)
+        drops.append(drop)
+    }
+
+    /// Сундук с баффом открывается там, где его подобрали: подпрыгивает, крышка откидывается,
+    /// изнутри бьёт свет, вылетает значок баффа; потом сундук тает
+    private func openChest(at point: CGPoint, buffIcon: String) {
+        let closed = AssetStore.texture(.props, "buff_chest")
+        let chest = SKSpriteNode(texture: closed, size: CGSize(width: 40, height: 40))
+        chest.position = point
+        chest.zPosition = GameConfig.Z.obstacles + 5
+        worldNode.addChild(chest)
+        let open = AssetStore.optionalTexture(subdirectory: "props", "buff_chest_open")
+        chest.run(.sequence([
+            .group([.moveBy(x: 0, y: 8, duration: 0.1), .scaleX(to: 0.9, y: 1.12, duration: 0.1)]),
+            .group([.moveBy(x: 0, y: -8, duration: 0.1), .scale(to: 1, duration: 0.1)]),
+            .run { [weak self] in
+                guard let self else { return }
+                if let open { chest.texture = open }
+                let rays = SKSpriteNode(texture: MenuAmbience.dotTexture)
+                rays.color = SKColor(red: 1, green: 0.85, blue: 0.4, alpha: 1)
+                rays.colorBlendFactor = 1
+                rays.blendMode = .add
+                rays.size = CGSize(width: 30, height: 30)
+                rays.position = CGPoint(x: 0, y: 6)
+                chest.addChild(rays)
+                rays.run(.group([.scale(to: 3, duration: 0.4), .sequence([.wait(forDuration: 0.15),
+                                                                           .fadeOut(withDuration: 0.4)])]))
+                if let texture = AssetStore.optionalTexture(subdirectory: "buffs", buffIcon) {
+                    let icon = SKSpriteNode(texture: texture, size: CGSize(width: 22, height: 22))
+                    icon.position = CGPoint(x: point.x, y: point.y + 10)
+                    icon.zPosition = GameConfig.Z.effects
+                    self.worldNode.addChild(icon)
+                    let rise = SKAction.moveBy(x: 0, y: 34, duration: 0.6)
+                    rise.timingMode = .easeOut
+                    icon.run(.sequence([.group([rise, .scale(to: 1.3, duration: 0.6)]),
+                                        .fadeOut(withDuration: 0.3), .removeFromParent()]))
+                }
+            },
+            .wait(forDuration: 0.7),
+            .fadeOut(withDuration: 0.35),
+            .removeFromParent(),
+        ]))
+    }
+
+    /// false — подобрать нельзя (рюкзак полон), предмет остаётся
+    func apply(drop: DropEntity) -> Bool {
+        switch drop.kind {
+        case .coin(let value):
+            addCoins(value, combo: drop.comboMultiplier)
+            SFXManager.shared.play(.pickupCoin, volume: 0.6)
+            floatText(L("+coin"), at: drop.position, color: SKColor(red: 0.35, green: 0.85, blue: 0.35, alpha: 1))
+        case .medkit:
+            player.heal(25)
+            SFXManager.shared.play(.pickupItem, volume: 0.8)
+            floatText(L("+%d HP", 25), at: player.position, color: SKColor(red: 0.4, green: 1, blue: 0.4, alpha: 1))
+        case .ammoBox:
+            #if DEBUG
+            benchAmmoBoxes += 1
+            #endif
+            player.weapon.instantReload()
+            SFXManager.shared.play(.pickupItem, volume: 0.8)
+        case .buffChest:
+            let buff = PlayerBuff.chestPool.randomElement()!
+            player.grant(buff, duration: PlayerBuff.chestDuration)
+            SFXManager.shared.play(.levelup, volume: 0.7)
+            Haptics.light()
+            hud.showToast(iconCategory: .buffs, iconName: buff.iconName, text: buff.title)
+            openChest(at: drop.position, buffIcon: buff.iconName)
+        case .item(let item):
+            guard InventoryStore.add(item) else {
+                if inventoryFullTextCooldown <= 0 {
+                    floatText(L("INVENTORY FULL!"), at: player.position, color: DialogOverlay.red)
+                    inventoryFullTextCooldown = 2
+                }
+                return false
+            }
+            SFXManager.shared.play(.pickupItem, volume: 0.9)
+            Haptics.light()
+            hud.showToast(iconCategory: .items, iconName: item.iconName, text: item.displayName)
+        }
+        return true
+    }
+
+    /// Лут разбитого ящика — таблица `drops.crate` пакета. Зомби-игра: TS DestructibleObject давал 20% вещь, 25% сундук
+    /// баффа, 40% аптечка/патроны/монеты, 15% пусто; ящиков у нас больше, чем в TS, а рюкзак на 20 мест — вещь 10%,
+    /// сундук 35%, и вещь без легендарных, как с врагов.
+    func crateLoot(at point: CGPoint) {
+        SFXManager.shared.play(.explosion, volume: 0.25)
+        let crate = GameRules.current.drops.crate
+        switch crate.drop(roll: Double.random(in: 0..<1), items: daily == nil) {
+        case "item":
+            let item = ItemGenerator.random(allowed: Set(crate.itemRarities))
+            addDrop(DropEntity(kind: .item(item), position: point))
+        case "chest":
+            addDrop(DropEntity(kind: .buffChest, position: point))
+        case "supply":
+            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(crate.coins)]
+            addDrop(DropEntity(kind: kinds.randomElement()!, position: point))
+        default:
+            break
+        }
+    }
+}
