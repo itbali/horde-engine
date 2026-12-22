@@ -747,5 +747,7 @@
  "Your progress from iCloud is on this device.": "Прогресс из iCloud теперь на этом устройстве.",
  "The slimes are still coming. Beat my wave!": "Слизни всё идут. Побей мою волну!",
  "Fresh slimes, fresh daily challenge!": "Свежие слизни, свежее задание дня!",
- "One challenge, a few minutes, a pile of coins.": "Одно задание, пара минут, горсть монет."
+ "One challenge, a few minutes, a pile of coins.": "Одно задание, пара минут, горсть монет.",
+ "Evolves: %@": "Для эволюции: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Престиж: с волны %d можно начать волны заново и навсегда получить +%d%% урона и +%d%% монет. Оружие, вещи и улучшения остаются."
 }

@@ -747,5 +747,7 @@
  "Your progress from iCloud is on this device.": "Dein Fortschritt aus iCloud ist auf diesem Gerät.",
  "The slimes are still coming. Beat my wave!": "Die Schleime kommen weiter. Schlag meine Welle!",
  "Fresh slimes, fresh daily challenge!": "Frische Schleime, frische Herausforderung!",
- "One challenge, a few minutes, a pile of coins.": "Eine Herausforderung, ein paar Minuten, ein Haufen Münzen."
+ "One challenge, a few minutes, a pile of coins.": "Eine Herausforderung, ein paar Minuten, ein Haufen Münzen.",
+ "Evolves: %@": "Für Evolution: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestige: Ab Welle %d kannst du die Wellen neu starten und dauerhaft +%d%% Schaden und +%d%% Münzen erhalten. Waffen, Gegenstände und Upgrades bleiben."
 }
