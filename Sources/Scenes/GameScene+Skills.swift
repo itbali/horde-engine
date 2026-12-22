@@ -5,7 +5,7 @@ extension GameScene {
     /// Кнопки навыков: лоадаут из Armory (до трёх в HUD 2.0.1), счётчики — из сохранения
     func installAbilities() {
         let cdr = player.stats.cooldownReduction
-        abilitySlots = ProgressionStore.data.skillLoadout.prefix(4).compactMap { id in
+        abilitySlots = hero.skillLoadout.prefix(4).compactMap { id in
             guard let type = AbilityType(rawValue: id) else { return nil }
             return AbilitySlot(type: type, skillId: id, cooldown: Self.abilityCooldown(type, skillId: id, reduction: cdr))
         }
@@ -15,7 +15,7 @@ extension GameScene {
 
     func refreshSkillCounts() {
         for button in hud.abilityButtons {
-            button.setCount(ProgressionStore.skillCount(button.slot.skillId))
+            button.setCount(skillCount(button.slot.skillId))
         }
     }
 
@@ -32,7 +32,7 @@ extension GameScene {
             }
             barricadeSpot = spot
         }
-        guard ProgressionStore.consumeSkill(slot.skillId) else {
+        guard consumeSkill(slot.skillId) else {
             floatText(L("No %@!", SkillDef.named(slot.skillId).map { L($0.name) } ?? L("charges")), at: player.position, color: DialogOverlay.red)
             return
         }
@@ -83,8 +83,8 @@ extension GameScene {
             burst("ice_burst", at: player.position, radius: 250 * k, color: SKColor(red: 0.6, green: 0.9, blue: 1, alpha: 1))
         case .ground_slam:
             // Прокачка навыка класса (`ClassSkillUpgrade`): радиус, оглушение, урон; специализации (`SkillMod`)
-            let slam = ClassSkillUpgrade.slam(ClassSkillUpgrade.level("ground_slam"))
-            let mod = ClassSpecs.skillMod(playerClass)
+            let slam = ClassSkillUpgrade.slam(ClassSkillUpgrade.level("ground_slam", hero))
+            let mod = ClassSpecs.skillMod(playerClass, hero)
             let radius = 200 * k * slam.radius * (1 + mod.slamRadius)
             let damage = Int((CGFloat(slam.damage) * (1 + mod.slamDamage)).rounded())
             groundSlam(radius: radius, damage: damage, stun: slam.stun, mod: mod)
@@ -103,8 +103,8 @@ extension GameScene {
             worldNode.addChild(turret)
             worldEffects.append(turret)
         case .trap_mine:
-            let upgrade = ClassSkillUpgrade.mine(ClassSkillUpgrade.level("trap_mine"))
-            let mod = ClassSpecs.skillMod(playerClass)
+            let upgrade = ClassSkillUpgrade.mine(ClassSkillUpgrade.level("trap_mine", hero))
+            let mod = ClassSpecs.skillMod(playerClass, hero)
             let mine = MineEffect(damage: upgrade.damage * (1 + mod.mineDamage), radius: upgrade.radius,
                                   rearm: mod.mineRearm, freeze: mod.mineFreeze, cluster: mod.mineCluster)
             mine.position = player.position
@@ -114,9 +114,9 @@ extension GameScene {
             guard let spot = barricadeSpot else { break }
             // Новая заменяет прежнюю: стоит одна, иначе босс за стеной из баррикад застрял бы до конца волны
             BarricadeEffect.active.forEach { $0.crumble() }
-            let mod = ClassSpecs.skillMod(playerClass)
+            let mod = ClassSpecs.skillMod(playerClass, hero)
             let wall = BarricadeEffect(wave: waves.wave, classMult: playerClass?.def.barricadeMult ?? 1, angle: spot.angle,
-                                       durability: ClassSkillUpgrade.barricade(ClassSkillUpgrade.level("barricade"))
+                                       durability: ClassSkillUpgrade.barricade(ClassSkillUpgrade.level("barricade", hero))
                                            * (1 + mod.wallDurability),
                                        mod: mod)
             wall.position = spot.point
@@ -124,8 +124,8 @@ extension GameScene {
             worldEffects.append(wall)
             BarricadeEffect.active.append(wall)
         case .poison_cloud:
-            let upgrade = ClassSkillUpgrade.cloud(ClassSkillUpgrade.level("poison_cloud"))
-            let mod = ClassSpecs.skillMod(playerClass)
+            let upgrade = ClassSkillUpgrade.cloud(ClassSkillUpgrade.level("poison_cloud", hero))
+            let mod = ClassSpecs.skillMod(playerClass, hero)
             let cloud = PoisonCloudEffect(radius: upgrade.radius, duration: upgrade.duration, mod: mod)
             // Чумной: облако идёт за героем — ставится сразу на него
             cloud.position = mod.cloudFollow ? player.position : aimPoint

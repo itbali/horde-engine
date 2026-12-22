@@ -57,6 +57,16 @@
       {"kind": "runs", "goals": [5, 10, 15], "rewards": [1000, 2000, 3000]}
     ]
   },
+  "weeklyRun": {
+    "startWave": 4,
+    "unlockWave": 5,
+    "weapons": ["seed_spreader", "longbow", "triple_bow", "crossbow", "pot_thrower", "ember_staff", "frost_wand", "thorn_bow", "spark_wand", "sun_lance", "moon_orb", "boomerang", "sword"],
+    "weaponCount": 2,
+    "upgrades": {"vitality": 5, "agility": 2, "magnetism": 2, "ballistics": 4, "trigger_happy": 2, "crit_chance": 2, "sleight_hand": 2},
+    "skills": [{"id": "medkit", "count": 3}, {"id": "grenade", "count": 5}],
+    "classSkills": 3,
+    "rewards": [{"wave": 7, "coins": 500}, {"wave": 10, "coins": 1000}, {"wave": 14, "coins": 1500}, {"wave": 20, "coins": 2500}]
+  },
   "streak": {"perDay": 0.1, "max": 0.5},
   "prestige": {"requiredWave": 100, "maxLevel": 10, "damagePerLevel": 0.05, "coinsPerLevel": 0.1},
   "weaponMastery": {"thresholds": [50, 150, 350, 700, 1200, 2000, 3000, 4500, 6500, 9000], "damagePerLevel": 0.02},

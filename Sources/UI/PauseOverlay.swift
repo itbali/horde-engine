@@ -15,7 +15,8 @@ final class PauseOverlay: SKNode, FocusLayer {
     var onMainMenu: (() -> Void)?
     var onDev: (() -> Void)?
 
-    init(sceneSize: CGSize) {
+    /// `restartTitle` — вместо «Волна заново», если заново начинается весь забег
+    init(sceneSize: CGSize, restartTitle: String? = nil) {
         super.init()
         // Перехватываем касания, чтобы они не уходили в джойстик под оверлеем
         isUserInteractionEnabled = true
@@ -41,7 +42,7 @@ final class PauseOverlay: SKNode, FocusLayer {
         let items: [(String, CGFloat, SKColor?, () -> Void)] = [
             (L("RESUME"), 168.5, SKColor(red: 0.45, green: 0.85, blue: 0.65, alpha: 1), { [weak self] in self?.onResume?() }),
             (L("SETTINGS"), 224.5, SKColor(red: 0.55, green: 0.6, blue: 1, alpha: 1), { [weak self] in self?.onSettings?() }),
-            (L("RESTART WAVE"), 280.5, SKColor(red: 1, green: 0.7, blue: 0.4, alpha: 1), { [weak self] in self?.onRestart?() }),
+            (restartTitle ?? L("RESTART WAVE"), 280.5, SKColor(red: 1, green: 0.7, blue: 0.4, alpha: 1), { [weak self] in self?.onRestart?() }),
             (L("MAIN MENU"), 336.5, nil, { [weak self] in self?.onMainMenu?() }),
         ]
         for (title, y, tint, action) in items {

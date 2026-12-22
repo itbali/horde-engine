@@ -6,10 +6,10 @@ extension GameScene {
 
 
     /// Комикс пакета (`story/story.json`), если сцену `id` ещё не показывали: мир на паузе, пока игрок листает;
-    /// `then` — после закрытия. В задании дня комиксов нет
+    /// `then` — после закрытия. В задании дня и забеге недели комиксов нет
     @discardableResult
     func presentStory(_ id: String, then: (() -> Void)? = nil) -> Bool {
-        guard daily == nil, state == .playing, let story = StoryStore.unseen(id) else { return false }
+        guard isOwnRun, state == .playing, let story = StoryStore.unseen(id) else { return false }
         StoryStore.markSeen(id)
         joystick.cancel()
         let comic = ComicOverlay(sceneSize: size, story: story, insets: viewInsets)
@@ -46,7 +46,7 @@ extension GameScene {
         // Поверх победы над боссом, выбора класса и смерти пауза не открывается —
         // иначе RESUME закрыл бы их и забег завис бы между волнами
         guard state == .playing || (returning && state == .overlay) else { return }
-        let pause = PauseOverlay(sceneSize: size)
+        let pause = PauseOverlay(sceneSize: size, restartTitle: weekly == nil ? nil : L("TRY AGAIN"))
         pause.onResume = { [weak self] in self?.dismissOverlay() }
         pause.onSettings = { [weak self] in self?.presentSettings() }
         pause.onRestart = { [weak self] in self?.confirmRestart() }
@@ -67,8 +67,8 @@ extension GameScene {
     /// Как повтор после смерти, усиления забега пропадают (иначе пауза при малом здоровье спасала бы
     /// от смерти со всеми усилениями) — если они есть, сначала окно с их значками
     private func confirmRestart() {
-        let exit: Exit = daily != nil ? .retryDaily : .restart(wave: waves.wave)
-        confirmLosingBoosts(title: L("RESTART WAVE"), confirmTitle: L("RESTART"),
+        let exit: Exit = daily != nil ? .retryDaily : weekly != nil ? .retryWeekly : .restart(wave: waves.wave)
+        confirmLosingBoosts(title: weekly == nil ? L("RESTART WAVE") : L("TRY AGAIN"), confirmTitle: L("RESTART"),
                             back: { [weak self] in self?.presentPause(returning: true) },
                             leave: { [weak self] in self?.endRun(to: exit) })
     }
@@ -100,7 +100,7 @@ extension GameScene {
     func presentInventory(tab: InventoryOverlay.Tab = .backpack) {
         guard state == .playing else { return }
         let inventory = InventoryOverlay(sceneSize: size, playerClass: playerClass, tab: tab, effects: player.heroEffects,
-                                         perks: run.perks, notes: runNotes, companion: companionNote, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
+                                         perks: run.perks, notes: runNotes, companion: companionNote, borrowed: kit, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
         inventory.onClose = { [weak self] in
             self?.recomputeStats()
             self?.dismissOverlay()
@@ -118,6 +118,13 @@ extension GameScene {
             return
         }
         #endif
+        // Забег недели: в Арсенал идти незачем — герой не свой, а результат и так записан
+        if weekly != nil {
+            run.afterBoss = nil
+            dismissOverlay()
+            waves.continueAfterBoss()
+            return
+        }
         let victory = BossVictoryOverlay(sceneSize: size, bossName: boss.title, reward: reward)
         victory.onArmory = { [weak self] in
             self?.confirmLosingBoosts(

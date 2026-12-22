@@ -281,8 +281,17 @@ final class GameViewController: UIViewController {
             skView.presentScene(scene)
             return
         }
+        // `-demoWeeklyRun [2026-W52]` — сразу забег недели (этой или названной)
+        if args.contains("-demoWeeklyRun"), let rules = GameRules.current.weeklyRun {
+            let week = arg("-demoWeeklyRun").flatMap { $0.contains("-W") ? $0 : nil } ?? WeeklyRun.weekKey()
+            let scene = GameScene(size: skView.bounds.size, weekly: .forWeek(week, rules: rules))
+            scene.scaleMode = .resizeFill
+            skView.presentScene(scene)
+            BenchDriver.shared.drive(skView)
+            return
+        }
         // `-demoRecords` / `-demoTasks` / `-demoCollection` — страницы меню; `-demoMenu` — меню без загрузки
-        // (с `-demoDaily` — окно испытания)
+        // (с `-demoDaily` — окно испытания, с `-demoWeekly` — окно забега недели)
         if ["-demoRecords", "-demoTasks", "-demoCollection", "-demoMenu"].contains(where: args.contains) {
             let size = skView.bounds.size
             let scene: SKScene = args.contains("-demoRecords") ? RecordsScene(size: size)

@@ -55,6 +55,23 @@ final class GameCenter {
         var evolutions: Set<String> = []
         var synergies: Set<String> = []
         var player: String?
+        /// Результат забега недели — только за свою неделю. Поля, добавленные позже, — необязательные: иначе состояние
+        /// прежней версии не прочтётся, и очередь пропадёт
+        var weekly: Int?
+        var weeklyWeek: String?
+        var sentWeekly: Int?
+        var sentWeeklyWeek: String?
+    }
+
+    /// Таблица, которая начинается заново: задание дня — каждый день, забег недели — каждую неделю
+    private struct Recurring {
+        let board: KeyPath<PlatformConfig.Leaderboards, String?>
+        let points: WritableKeyPath<State, Int?>, period: WritableKeyPath<State, String?>
+        let sent: WritableKeyPath<State, Int?>, sentPeriod: WritableKeyPath<State, String?>
+
+        static let daily = Recurring(board: \.daily, points: \.daily, period: \.dailyDay, sent: \.sentDaily, sentPeriod: \.sentDailyDay)
+        static let weekly = Recurring(board: \.weekly, points: \.weekly, period: \.weeklyWeek, sent: \.sentWeekly,
+                                      sentPeriod: \.sentWeeklyWeek)
     }
 
     let config: PlatformConfig.GameCenter
@@ -108,11 +125,17 @@ final class GameCenter {
         flush()
     }
 
-    func dailyFinished(day: String, points: Int) {
-        guard config.leaderboards.daily != nil else { return }
-        if state.dailyDay != day { state.daily = nil; state.dailyDay = day }
-        if state.sentDailyDay == day, let sent = state.sentDaily, sent >= points { return }
-        state.daily = max(state.daily ?? 0, points)
+    func dailyFinished(day: String, points: Int) { finished(.daily, period: day, points: points) }
+    func weeklyFinished(week: String, points: Int) { finished(.weekly, period: week, points: points) }
+
+    private func finished(_ kind: Recurring, period: String, points: Int) {
+        guard config.leaderboards[keyPath: kind.board] != nil else { return }
+        if state[keyPath: kind.period] != period {
+            state[keyPath: kind.points] = nil
+            state[keyPath: kind.period] = period
+        }
+        if state[keyPath: kind.sentPeriod] == period, let sent = state[keyPath: kind.sent], sent >= points { return }
+        state[keyPath: kind.points] = max(state[keyPath: kind.points] ?? 0, points)
         flush()
     }
 
@@ -161,6 +184,8 @@ final class GameCenter {
         let records = RunHistory.records
         record(records.bestWave, on: config.leaderboards.bestWave)
         record(records.mostKills, on: config.leaderboards.kills)
+        // Сыграл без сети или пришло из облака — лучший результат этой недели ещё не поздно отправить
+        if let weekly = ProgressionStore.data.weeklyRun, let best = weekly.best, best > 0 { weeklyFinished(week: weekly.week, points: best) }
         evaluate(Self.currentProgress())
     }
 
@@ -171,15 +196,29 @@ final class GameCenter {
                         bestiary: Bestiary.all.filter { Bestiary.isKnown($0, data: data) }.count)
     }
 
-    func flush(today: String = DailyChallenge.todayKey) {
-        if state.dailyDay != nil, state.dailyDay != today { state.daily = nil; state.dailyDay = nil }
+    func flush(today: String = DailyChallenge.todayKey, week: String = WeeklyRun.weekKey()) {
+        // Вчерашнее в сегодняшнюю таблицу не идёт, прошлая неделя — в эту
+        let recurring = [(Recurring.daily, today), (.weekly, week)]
+        for (kind, now) in recurring {
+            guard let period = state[keyPath: kind.period], period != now else { continue }
+            state[keyPath: kind.points] = nil
+            state[keyPath: kind.period] = nil
+        }
         guard client.isAuthenticated else { return }
         if let player = client.playerKey, player != state.player {
             // Другой аккаунт: принятое прежним — не его
             if state.player != nil {
                 for (board, value) in state.sent { state.scores[board] = max(state.scores[board] ?? 0, value) }
                 state.pending.formUnion(state.unlocked)
-                state.sent = [:]; state.unlocked = []; state.sentDaily = nil; state.sentDailyDay = nil
+                state.sent = [:]; state.unlocked = []
+                for (kind, now) in recurring {
+                    if let sent = state[keyPath: kind.sent], state[keyPath: kind.sentPeriod] == now {
+                        state[keyPath: kind.points] = max(state[keyPath: kind.points] ?? 0, sent)
+                        state[keyPath: kind.period] = now
+                    }
+                    state[keyPath: kind.sent] = nil
+                    state[keyPath: kind.sentPeriod] = nil
+                }
             }
             state.player = player
         }
@@ -193,14 +232,16 @@ final class GameCenter {
                 if self.state.scores[board] == value { self.state.scores[board] = nil }
             }
         }
-        if let board = config.leaderboards.daily, let points = state.daily, let day = state.dailyDay, inFlight.insert(board).inserted {
+        for (kind, _) in recurring {
+            guard let board = config.leaderboards[keyPath: kind.board], let points = state[keyPath: kind.points],
+                  let period = state[keyPath: kind.period], inFlight.insert(board).inserted else { continue }
             client.submit(score: points, leaderboard: board) { [weak self] ok in
                 guard let self else { return }
                 self.inFlight.remove(board)
                 guard ok, self.state.player == player else { return }
-                self.state.sentDaily = points
-                self.state.sentDailyDay = day
-                if self.state.daily == points, self.state.dailyDay == day { self.state.daily = nil }
+                self.state[keyPath: kind.sent] = points
+                self.state[keyPath: kind.sentPeriod] = period
+                if self.state[keyPath: kind.points] == points, self.state[keyPath: kind.period] == period { self.state[keyPath: kind.points] = nil }
             }
         }
         for id in state.pending where inFlight.insert(id).inserted {
@@ -216,7 +257,9 @@ final class GameCenter {
 
     // MARK: Окно таблиц (кнопка в «Рекордах»)
 
-    /// false — игрок не вошёл, и окна входа система не дала: сказать, где войти
+    static var signInHint: [String] { [L("You are not signed in to Game Center."), L("Sign in: iOS Settings, Game Center.")] }
+
+    /// false — игрок не вошёл, и окна входа система не дала: сказать, где войти (`signInHint`)
     static func openLeaderboards(from controller: UIViewController?) -> Bool {
         #if DEBUG
         // `-demoGameCenter` — настоящее окно из отладочной сборки (результаты при этом не отправляются)

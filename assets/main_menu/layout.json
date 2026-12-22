@@ -194,6 +194,26 @@
     "fontSize": 12
    },
    {
+    "id": "weekly_run",
+    "kind": "button",
+    "title": "WEEKLY RUN",
+    "icon": "crown",
+    "frame": "screen",
+    "at": [
+     0,
+     1
+    ],
+    "offset": [
+     258,
+     120
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
     "id": "sandbox",
     "kind": "button",
     "title": "SANDBOX",
@@ -401,6 +421,26 @@
     "offset": [
      80,
      -74
+    ],
+    "size": [
+     150,
+     38
+    ],
+    "fontSize": 12
+   },
+   {
+    "id": "weekly_run",
+    "kind": "button",
+    "title": "WEEKLY RUN",
+    "icon": "crown",
+    "frame": "background",
+    "at": [
+     0.5,
+     0.419921875
+    ],
+    "offset": [
+     80,
+     14
     ],
     "size": [
      150,

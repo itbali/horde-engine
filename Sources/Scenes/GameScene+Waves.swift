@@ -7,9 +7,9 @@ extension GameScene {
     func waveStarted(_ wave: Int) {
         // Волну сменила отладка, пока герой в мини-карте
         leaveDungeon(quiet: true)
-        // Задание дня на достигнутую волну не влияет
-        if daily == nil { ProgressionStore.reachWave(wave) }
-        if tracksTelemetry { Telemetry.waveStart(wave: wave, classID: playerClass?.rawValue, daily: daily != nil) }
+        // Задание дня и забег недели на достигнутую волну не влияют
+        if isOwnRun { ProgressionStore.reachWave(wave) }
+        if tracksTelemetry { Telemetry.waveStart(wave: wave, classID: playerClass?.rawValue, daily: daily != nil, weekly: weekly != nil) }
         prewarm.schedule(wave: wave)
         let newMap = switchBiome(to: Self.biome(wave: wave, daily: daily))
         hud.showBanner(L("Wave %d", wave), duration: 1.5)
@@ -84,8 +84,9 @@ extension GameScene {
         // В полигоне случайных событий нет (засада на пустой карте мешала бы) — они во вкладке EVENTS DEV-панели
         if forced == nil, Sandbox.isActive { return }
         #endif
-        guard forced != nil || (daily == nil && !waves.isBossWave && wave >= 3 && Double.random(in: 0..<1) < 0.25) else { return }
-        let event = forced ?? [WaveEvent.golden, .ambush, .chest].randomElement()!
+        var rng = run.dice("surprise", wave: wave)
+        guard forced != nil || (daily == nil && !waves.isBossWave && wave >= 3 && rng.unit() < 0.25) else { return }
+        let event = forced ?? [WaveEvent.golden, .ambush, .chest][rng.index(3)]
         worldNode.run(.sequence([.wait(forDuration: 2), .run { [weak self] in
             guard let self, self.state == .playing else { return }
             switch event {
@@ -181,6 +182,7 @@ extension GameScene {
             if case .survive = daily.goal, !wasBoss { advanceDaily(by: 1) }
             return
         }
+        weeklyWaveCleared(wave)
         if run.waveCleared() { runChanged(healing: false) }
         if wasBoss { checkAchievements() }
         guard wasBoss else {
@@ -208,6 +210,8 @@ extension GameScene {
     func showBossChoices(wave: Int, resumed: Bool = false, then next: @escaping () -> Void) {
         let rest: () -> Void = { [weak self] in
             guard let self else { return }
+            // Герой недели уже собран: ни класс, ни ветку в чужом забеге не выбирают
+            guard self.isOwnRun else { next(); return }
             if !ProgressionStore.data.classSelected {
                 self.showClassChoice(resumed: resumed)
             } else {
@@ -219,7 +223,7 @@ extension GameScene {
 
     /// Окно развилки (`SpecChoiceOverlay`): первая открытая и не выбранная; в задании дня — нет
     private func showSpecChoiceIfNeeded(completedWave: Int, then next: @escaping () -> Void) {
-        guard daily == nil, let playerClass,
+        guard isOwnRun, let playerClass,
               let tier = ClassSpecs.pendingTiers(playerClass, completedWave: completedWave).first else { next(); return }
         let choice = SpecChoiceOverlay(sceneSize: size, options: ClassSpecs.options(playerClass, tier: tier), tier: tier)
         #if DEBUG

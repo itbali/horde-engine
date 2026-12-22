@@ -129,6 +129,12 @@ final class GameScene: SKScene {
     /// startWave — с какой волны начать (QUICK PLAY — с максимальной, Armory — выбранная)
     /// Ежедневное испытание: свой ствол, правило и цель (`DailyChallenge`); nil — обычный забег
     let daily: DailyChallenge?
+    /// Забег недели (`WeeklyRun`, `GameScene+Weekly`); nil — обычный забег или задание дня
+    let weekly: WeeklyRun?
+    /// Лучший результат недели до этого забега: лучше него — строка цели зеленеет
+    lazy var weeklyBestAtStart = weekly.flatMap { WeeklyRunState.current(ProgressionStore.data, week: $0.week).best } ?? 0
+    /// Герой недели вместо прогресса игрока: прокачка, навыки с зарядами, оружие. nil — герой свой
+    var kit: ProgressionData?
     var dailyWon = false
     /// Прогресс задачи дня (волны, убийства, элита, босс) и время, оставшееся на задачу «на время»
     var dailyProgress = 0
@@ -173,9 +179,12 @@ final class GameScene: SKScene {
     var pendingCoins = 0
     var bloodlustCounter = 0
 
-    init(size: CGSize, startWave: Int, daily: DailyChallenge? = nil, run: RunState = RunState()) {
+    init(size: CGSize, startWave: Int, daily: DailyChallenge? = nil, run: RunState = RunState(), weekly: WeeklyRun? = nil) {
         self.daily = daily
         self.run = run
+        self.weekly = weekly
+        kit = weekly?.hero
+        if let weekly { run.seed = weekly.seed }
         #if DEBUG
         // `-demoPerks heavyRounds,heavyRounds,chain` — усиления в первом забеге процесса
         // (проверка окна «Волна заново»: после перезапуска их уже нет)
@@ -189,9 +198,9 @@ final class GameScene: SKScene {
         }
         #endif
         self.startWave = max(1, startWave)
-        self.playerClass = ProgressionStore.playerClass
+        self.playerClass = weekly == nil ? ProgressionStore.playerClass : weekly?.playerClass
         self.biome = Self.biome(wave: self.startWave, daily: daily)
-        self.waves = WaveSystem(startWave: self.startWave)
+        self.waves = WaveSystem(startWave: self.startWave, seed: run.seed)
         self.waves.enemyWeights = biome.enemies ?? [:]
         super.init(size: size)
     }
@@ -269,8 +278,7 @@ final class GameScene: SKScene {
         damageNumbers = DamageNumberPool(worldNode: worldNode)
 
         // Лоадаут оружия из Armory (минимум один ствол)
-        let progress = ProgressionStore.data
-        weaponLoadout = progress.weaponLoadout.compactMap(WeaponType.init(rawValue:))
+        weaponLoadout = hero.weaponLoadout.compactMap(WeaponType.init(rawValue:))
         // Продолженный забег — со своим оружием: лоадаут Арсенала мог поменяться
         if let resumed = run.resumed {
             weaponLoadout = resumed.weapons.compactMap(WeaponType.init(rawValue:))
@@ -298,6 +306,7 @@ final class GameScene: SKScene {
         }
 
         player = PlayerEntity(playerClass: playerClass, weapon: weaponLoadout[weaponIndex])
+        player.weapon.masteryKills = kit?.weaponKills
         player.position = .zero
         player.onDeath = { [weak self] in self?.gameOver() }
         player.onDodge = { [weak self] in self?.showDodge() }
@@ -334,7 +343,7 @@ final class GameScene: SKScene {
         // Зомби не появляются внутри крупных препятствий
         waves.isBlocked = { [weak self] point in self?.props.isBlocked(point) ?? false }
         waves.onWaveCompleted = { [weak self] wave, wasBoss in self?.waveCompleted(wave, wasBoss: wasBoss) }
-        ProgressionStore.reachWave(startWave)
+        if isOwnRun { ProgressionStore.reachWave(startWave) }
         PerfLog.startRun()
         prewarm.schedule(wave: startWave)
         #if DEBUG
@@ -380,13 +389,18 @@ final class GameScene: SKScene {
             self?.hud.showBanner(L("SET COLLECTED! +%d", coins), color: DialogOverlay.gold, duration: 2.5)
         }
         // Цель забега — одна на забег (после «Продолжить» та же, `RunState`)
-        if run.goal == nil, daily == nil {
+        if run.goal == nil, isOwnRun {
             var rng = SystemRandomNumberGenerator()
             run.goal = RunGoal.make(startWave: startWave, using: &rng)
         }
         if let daily {
             run(.sequence([.wait(forDuration: 1.7), .run { [weak self] in
                 self?.hud.showBanner(L("DAILY: %@", daily.rule.title), color: DialogOverlay.gold, duration: 2.5)
+            }]))
+        }
+        if weekly != nil {
+            run(.sequence([.wait(forDuration: 1.7), .run { [weak self] in
+                self?.hud.showBanner(L("WEEKLY RUN"), color: DialogOverlay.gold, duration: 2.5)
             }]))
         }
         let newRun = run.firstWave == nil
@@ -399,9 +413,10 @@ final class GameScene: SKScene {
             if newRun {
                 ReviewPrompt.runStarted(finished: RunHistory.records.runs)
                 Telemetry.runStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil,
-                                   weapons: weaponLoadout.count, runsBefore: RunHistory.records.runs, companion: companion?.def.id)
+                                   weapons: weaponLoadout.count, runsBefore: RunHistory.records.runs, companion: companion?.def.id,
+                                   weekly: weekly != nil)
             }
-            Telemetry.waveStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil)
+            Telemetry.waveStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil, weekly: weekly != nil)
         }
         // Первая волна забега идёт сразу, без `onWaveStarted` — событие для неё бросаем здесь
         startWaveEvents(startWave)
@@ -827,7 +842,10 @@ final class GameScene: SKScene {
 
     /// Статы героя в этом забеге с такой экипировкой (инвентарь сравнивает вещи теми же числами)
     func stats(equipped: [GameItem]) -> PlayerStats {
-        var stats = PlayerStatsBuilder.build(playerClass: playerClass, equipped: equipped)
+        let hero = self.hero
+        // Герой недели — без вещей, что бы ни было надето
+        var stats = PlayerStatsBuilder.build(playerClass: playerClass, upgrades: hero.upgradeLevels, equipped: kit == nil ? equipped : [],
+                                             prestige: hero.prestige, classKills: hero.classKills, specs: ClassSpecs.bonus(playerClass, hero))
         // Усиления забега, сочетания и проклятия — с общими потолками пакета (`perkCaps`)
         RunEffects.apply(run.effects + player.field.hero, caps: GameRules.current.perkCaps, to: &stats)
         // «Стеклянная пушка» испытания дня: вдвое меньше здоровья, вдвое больше урона
@@ -840,7 +858,7 @@ final class GameScene: SKScene {
 
     /// Пересборка статов: апгрейды Armory + класс + экипировка с сетами
     func recomputeStats() {
-        player.apply(stats: stats(equipped: InventoryStore.equipped))
+        player.apply(stats: stats(equipped: equipped))
         refreshRunCombat()
     }
 

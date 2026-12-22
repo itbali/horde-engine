@@ -6,7 +6,8 @@ import SpriteKit
 enum BalanceSweep {
     /// Настройка прогона (JSON из переменной окружения `SWEEP`)
     struct Config: Decodable {
-        /// Что сравнивать: `weapons`, `perks`, `classes`, `world` (погода и время суток — `world.json`), `encounters`, `companions`
+        /// Что сравнивать: `weapons`, `perks`, `classes`, `world` (погода и время суток — `world.json`), `encounters`, `companions`,
+        /// `weekly` (забеги этой и следующих недель: не достался ли какой-то неделе слабый или непобедимый герой)
         var groups: [String] = ["weapons", "perks", "classes"]
         /// Повторов каждого случая
         var runs = 4
@@ -84,6 +85,15 @@ enum BalanceSweep {
         let base = config.weapon.flatMap(WeaponType.init(rawValue:)) ?? .starting
         func wanted(_ id: String) -> Bool { config.only.isEmpty || config.only.contains(id) }
         var out: [Case] = []
+        if config.groups.contains("weekly"), let rules = GameRules.current.weeklyRun {
+            for week in weeks(config) {
+                let weekly = WeeklyRun.forWeek(week, rules: rules)
+                for run in 0..<config.runs {
+                    out.append(Case(group: "weekly", id: week, weapon: weekly.weapons.map(\.rawValue).joined(separator: "+"),
+                                    classID: weekly.playerClass?.rawValue, wave: weekly.startWave, run: run))
+                }
+            }
+        }
         for wave in config.waves {
             for run in 0..<config.runs {
                 if config.groups.contains("weapons") {
@@ -131,6 +141,12 @@ enum BalanceSweep {
             }
         }
         return out.enumerated().filter { $0.offset % max(1, config.shards) == config.shard }.map(\.element)
+    }
+
+    /// Эта неделя и одиннадцать следующих — или названные в `only`
+    private static func weeks(_ config: Config) -> [String] {
+        let named = config.only.filter { $0.contains("-W") }
+        return named.isEmpty ? (0..<12).map { WeeklyRun.weekKey(Date(timeIntervalSinceNow: Double($0) * 7 * 86_400)) } : named
     }
 
     /// Усиления, которые игрок уже взял бы к этой волне: столько же выборов, карточка — первая из предложенных.
@@ -181,7 +197,9 @@ enum BalanceSweep {
         ProgressionStore.data = data
         InventoryStore.reset()
         // Усиления и события бот не берёт: меняется ровно одно — то, что проверяем
-        Bench.bot = BenchBot(style: .none, seed: UInt64(test.run))
+        // (в забеге недели сравниваются недели, и усиления решают — берёт лучшие)
+        let weekly = test.group == "weekly" ? GameRules.current.weeklyRun.map { WeeklyRun.forWeek(test.id, rules: $0) } : nil
+        Bench.bot = BenchBot(style: weekly == nil ? .none : .best, seed: UInt64(test.run))
         Bench.pilot = BenchPilot()
         Bench.encounter = nil
         Bench.time = 0; Bench.dealt = 0; Bench.taken = 0; Bench.waveStart = (0, 0, 0)
@@ -190,8 +208,9 @@ enum BalanceSweep {
         let view = SKView(frame: CGRect(origin: .zero, size: size))
         let state = RunState()
         state.perks = test.perks.compactMap(RunPerk.init(rawValue:))
-        let scene = GameScene(size: size, startWave: test.wave, run: state)
-        scene.devField = test.field
+        let scene = weekly.map { GameScene(size: size, weekly: $0) } ?? GameScene(size: size, startWave: test.wave, run: state)
+        // Погода у забега недели своя, в остальных случаях — только заданная
+        if weekly == nil { scene.devField = test.field }
         view.presentScene(scene)
         if scene.player == nil { scene.didMove(to: view) }
         view.isPaused = true

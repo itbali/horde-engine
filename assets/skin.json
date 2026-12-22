@@ -30,7 +30,8 @@
     "leaderboards": {
       "bestWave": "dev.hordeengine.lb.bestWave",
       "daily": "dev.hordeengine.lb.daily",
-      "kills": "dev.hordeengine.lb.kills"
+      "kills": "dev.hordeengine.lb.kills",
+      "weekly": "dev.hordeengine.lb.weekly"
     },
     "achievements": [
       {

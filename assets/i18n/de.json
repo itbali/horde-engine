@@ -847,5 +847,16 @@
  "Kettle Drone": "Kesseldrohne",
  "A brass kettle that fetches loot and lobs boiling drops": "Messingkessel, der Beute holt und mit kochendem Wasser spritzt",
  "TAKE ALONG": "MITNEHMEN",
- "STAY HOME": "DALASSEN"
+ "STAY HOME": "DALASSEN",
+ "WEEKLY RUN": "WOCHENLAUF",
+ "WEEKLY REWARD! +%d": "WOCHENPREIS! +%d",
+ "Weekly run: %d points": "Wochenlauf: %d Punkte",
+ "Wave %d · %d points · week's best %d": "Welle %d · %d Punkte · Wochenbestwert %d",
+ "Changes in %d days": "Tage bis zum nächsten: %d",
+ "Everyone gets the same hero, enemies and boosts.": "Alle haben denselben Helden, dieselben Gegner und Boosts.",
+ "Your gear, upgrades and coins stay outside.": "Deine Ausrüstung, Upgrades und Münzen zählen hier nicht.",
+ "Your best this week: %d points": "Dein Wochenbestwert: %d Punkte",
+ "Not played this week yet": "Diese Woche noch nicht gespielt",
+ "Reach wave %d in a normal run to unlock": "Öffnet sich ab Welle %d in einem normalen Lauf",
+ "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Dieser Held ist für alle gleich. Deine Ausrüstung und Upgrades warten draußen auf dich."
 }

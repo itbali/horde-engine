@@ -18,6 +18,8 @@ struct PlatformConfig: Decodable {
         var daily: String?
         /// Больше всего убийств за один забег
         var kills: String?
+        /// Очки забега недели (`WeeklyRun.points`): таблица, которая начинается заново в понедельник в 00:00 UTC
+        var weekly: String?
     }
 
     struct Achievement {
@@ -52,7 +54,7 @@ struct PlatformConfig: Decodable {
     private struct RawShare: Decodable { var enabled: Bool?; var title: String?; var url: String? }
     private struct RawReminder: Decodable { var enabled: Bool?; var hour: Int?; var texts: [String]? }
     private struct RawGameCenter: Decodable {
-        struct Boards: Decodable { var bestWave: String?; var daily: String?; var kills: String? }
+        struct Boards: Decodable { var bestWave: String?; var daily: String?; var kills: String?; var weekly: String? }
         struct Achievement: Decodable {
             struct When: Decodable {
                 let kind: String
@@ -83,7 +85,7 @@ struct PlatformConfig: Decodable {
         if let raw = try c.decodeIfPresent(RawGameCenter.self, forKey: .gameCenter), raw.enabled != false {
             let boards = raw.leaderboards
             gameCenter = GameCenter(
-                leaderboards: Leaderboards(bestWave: boards?.bestWave, daily: boards?.daily, kills: boards?.kills),
+                leaderboards: Leaderboards(bestWave: boards?.bestWave, daily: boards?.daily, kills: boards?.kills, weekly: boards?.weekly),
                 achievements: (raw.achievements ?? []).compactMap { a in
                     guard let kind = Achievement.Kind(rawValue: a.when.kind) else {
                         assertionFailure("skin.json: достижение \(a.id) — неизвестный вид «\(a.when.kind)»")

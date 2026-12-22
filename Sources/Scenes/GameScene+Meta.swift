@@ -54,6 +54,11 @@ extension GameScene {
             hud.setGoal(text, done: dailyWon)
             return
         }
+        // Зелёная — уже лучше прежнего результата недели
+        if weekly != nil {
+            hud.setGoal(L("Weekly run: %d points", weeklyPoints), done: weeklyPoints > weeklyBestAtStart && weeklyBestAtStart > 0)
+            return
+        }
         guard let goal = run.goal else { hud.setGoal(nil, done: false); return }
         let progress = goal.kind == .reachWave ? "" : "  \(min(run.goalProgress, goal.target))/\(goal.target)"
         hud.setGoal(goal.title + progress, done: run.goalDone)
@@ -63,8 +68,8 @@ extension GameScene {
     /// недельные задания. В конце каждой волны и забега
     func flushMeta() {
         guard !pendingWeaponKills.isEmpty || pendingKills > 0 || pendingBosses > 0 || pendingCoins > 0 else { return }
-        // Задание дня на прогресс не влияет: ни мастерства ствола и класса, ни недельных заданий, ни бестиария
-        if daily != nil {
+        // Задание дня и забег недели на прогресс не влияют: ни мастерства ствола и класса, ни недельных заданий, ни бестиария
+        if !isOwnRun {
             pendingWeaponKills.removeAll()
             pendingBestiary.removeAll()
             pendingKills = 0; pendingElites = 0; pendingBosses = 0; pendingCoins = 0

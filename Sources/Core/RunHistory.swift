@@ -15,6 +15,8 @@ struct RunRecord: Codable, Equatable {
     var died: Bool
     /// Ежедневное испытание (`DailyChallenge`)
     var daily: Bool = false
+    /// Забег недели (`WeeklyRun`). Необязательное: в прежних записях поля нет, а без него не прочлась бы вся история
+    var weekly: Bool? = nil
 }
 
 /// Рекорды по истории (наше, в 2.0.1 было только «Best: Wave N | coins | kills» в меню)
@@ -64,10 +66,13 @@ enum RunHistory {
         if s.runs.count > limit { s.runs.removeLast(s.runs.count - limit) }
         s.runsTotal += 1
         // Волну задания дня выбирает игра — в рекорд волны она не идёт
-        if !run.daily { s.bestWave = max(s.bestWave, run.endWave) }
-        s.mostKills = max(s.mostKills, run.kills)
-        s.mostCoins = max(s.mostCoins, run.coins)
-        s.longestSeconds = max(s.longestSeconds, run.seconds)
+        if !run.daily, run.weekly != true { s.bestWave = max(s.bestWave, run.endWave) }
+        // В забеге недели герой чужой: рекорды там свои (`WeeklyRunState`)
+        if run.weekly != true {
+            s.mostKills = max(s.mostKills, run.kills)
+            s.mostCoins = max(s.mostCoins, run.coins)
+            s.longestSeconds = max(s.longestSeconds, run.seconds)
+        }
         s.bosses += run.bosses
         s.totalSeconds += run.seconds
         if dailyWin { s.dailyWins += 1 }

@@ -96,7 +96,8 @@ def report(path: Path, seconds_hint=None) -> str:
         groups[(t["group"], t["wave"])][t["id"]].append(r)
     names = {"weapons": "Оружие", "perks": "Усиления (полный набор против забега без них)", "classes": "Классы",
              "world": "Погода и время суток (против ясного дня)", "encounters": "Встречи волны",
-             "companions": "Спутники на первом и последнем уровне (против забега без них)"}
+             "companions": "Спутники на первом и последнем уровне (против забега без них)",
+             "weekly": "Забеги недели (герой, стволы и враги каждой недели)"}
     out = ["# Прогон баланса", "", f"Забегов: {len(rows)}. Бот один и тот же; сравнивайте строки между собой.", ""]
     flags = []
     for (group, wave), cases in sorted(groups.items()):
@@ -161,7 +162,7 @@ def main():
     p.add_argument("--runs", type=int, default=4)
     p.add_argument("--seconds", type=float, default=150)
     p.add_argument("--waves", default="1,10")
-    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток, encounters — задачи волны, companions — спутники")
+    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток, encounters — задачи волны, companions — спутники, weekly — забеги этой и 11 следующих недель (волны — свои)")
     p.add_argument("--only", default="", help="только эти id, через запятую")
     p.add_argument("--weapon", help="оружие для проверки усилений и классов")
     p.add_argument("--upgrades", default="{}")

@@ -28,6 +28,7 @@ final class MenuLayoutTests: XCTestCase {
         case "tasks": return CGPoint(x: base.x, y: base.y - 44)
         case "collection": return CGPoint(x: base.x + 162, y: base.y - 44)
         case "sandbox": return CGPoint(x: base.x, y: base.y + 44)
+        case "weekly_run": return CGPoint(x: base.x + 162, y: base.y + 44)
         default: return nil
         }
     }
@@ -47,7 +48,7 @@ final class MenuLayoutTests: XCTestCase {
             XCTAssertEqual(screen.background, iPad ? "background_ipad" : "background")
             XCTAssertEqual(Set(screen.elements.map(\.id)),
                            ["quick_play", "armory", "new_game", "settings", "best", "records", "daily", "tasks",
-                            "collection", "sandbox"])
+                            "collection", "sandbox", "weekly_run"])
             for element in screen.elements {
                 let expected = try XCTUnwrap(old(element.id, iPad: iPad, bg: bg, scene: scene), element.id)
                 let got = element.position(background: bg, scene: scene)

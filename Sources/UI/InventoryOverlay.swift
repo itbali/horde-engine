@@ -23,6 +23,11 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     private let perks: [RunPerk]
     private let notes: [RunNote]
     private let companion: RunNote?
+    /// Герой недели (`WeeklyRun.hero`): вещей у него нет — ни рюкзака, ни сетов, ни продажи, только вкладка героя
+    private let borrowed: ProgressionData?
+    /// Чьи вещи показывать: у героя недели — ничьи
+    private var inventory: InventoryData { borrowed == nil ? InventoryStore.data : InventoryData() }
+    private var worn: [GameItem] { borrowed == nil ? InventoryStore.equipped : [] }
     /// Характеристики героя с такой экипировкой: в забеге — с его усилениями (`GameScene.stats(equipped:)`)
     private let statsFor: ([GameItem]) -> PlayerStats
     private var regions: [(frame: CGRect, action: () -> Void)] = []
@@ -99,8 +104,10 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     private static let designWidth: CGFloat = 880
 
     init(sceneSize: CGSize, playerClass: PlayerClass?, tab: Tab = .backpack, effects: [HeroEffect] = [],
-         perks: [RunPerk] = [], notes: [RunNote] = [], companion: RunNote? = nil, stats: (([GameItem]) -> PlayerStats)? = nil) {
-        self.tab = tab
+         perks: [RunPerk] = [], notes: [RunNote] = [], companion: RunNote? = nil, borrowed: ProgressionData? = nil,
+         stats: (([GameItem]) -> PlayerStats)? = nil) {
+        self.tab = borrowed == nil ? tab : .hero
+        self.borrowed = borrowed
         self.effects = effects
         self.perks = perks
         self.notes = notes
@@ -170,7 +177,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
         cards.removeAll()
         slots.removeAll()
         regions.removeAll()
-        let data = InventoryStore.data
+        let data = inventory
 
         let title = label(L("INVENTORY"), size: 20)
         title.position = p(Layout.dollX, Layout.titleY)
@@ -182,16 +189,18 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
         close.role = .back
         close.onTap = { [weak self] in
             // Всё, что лежит в рюкзаке сейчас, — уже увиденное (метка «НОВОЕ» гаснет)
-            InventoryStore.markAllSeen()
+            if self?.borrowed == nil { InventoryStore.markAllSeen() }
             self?.onClose?()
         }
         content.addChild(close)
 
-        let sell = GameButton(title: L("SELL ALL"), size: CGSize(width: 116, height: 36),
-                              tint: SKColor(red: 1, green: 0.75, blue: 0.85, alpha: 1), fontSize: 13)
-        sell.position = p(Layout.sellAll.x, Layout.sellAll.y)
-        sell.onTap = { [weak self] in self?.showSellAll() }
-        content.addChild(sell)
+        if borrowed == nil {
+            let sell = GameButton(title: L("SELL ALL"), size: CGSize(width: 116, height: 36),
+                                  tint: SKColor(red: 1, green: 0.75, blue: 0.85, alpha: 1), fontSize: 13)
+            sell.position = p(Layout.sellAll.x, Layout.sellAll.y)
+            sell.onTap = { [weak self] in self?.showSellAll() }
+            content.addChild(sell)
+        }
 
         buildDoll(data)
         buildStats()
@@ -200,7 +209,8 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
         buildSetLines()
         switch tab {
         case .backpack: buildGrid(sorted(data.backpack))
-        case .hero: buildList(HeroTabNode(playerClass: playerClass, effects: effects, perks: perks, notes: notes, companion: companion))
+        case .hero: buildList(HeroTabNode(playerClass: playerClass, effects: effects, perks: perks, notes: notes, companion: companion,
+                                         borrowed: borrowed))
         case .sets:
             buildList(SetsTabNode(playerClass: playerClass, onItem: { [weak self] in self?.showDetail($0, equipped: $1) },
                                   onWear: { [weak self] in self?.wear($0) }))
@@ -218,11 +228,11 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
             .hero: L("Hero & buffs") + (effects.isEmpty ? "" : " (\(effects.count))"),
             .sets: L("Sets") + (completing == 0 ? "" : " (+\(completing))"),
         ]
-        for (tab, place) in zip(Tab.allCases, Layout.tabs) {
+        for (tab, place) in zip(Tab.allCases, Layout.tabs) where borrowed == nil || tab == .hero {
             let button = GameButton(title: titles[tab] ?? "", size: CGSize(width: place.width, height: Layout.tabHeight),
                                     tint: tab == self.tab ? DialogOverlay.green : nil, fontSize: 10.5)
             button.name = "tab"
-            button.position = p(place.x + place.width / 2, Layout.backpackY)
+            button.position = p((borrowed == nil ? place.x : Layout.gridLeft) + place.width / 2, Layout.backpackY)
             button.onTap = { [weak self] in self?.select(tab) }
             content.addChild(button)
         }
@@ -349,7 +359,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
 
     /// Характеристики героя — под манекеном, две колонки по четыре строки
     private func buildStats() {
-        let s = statsFor(InventoryStore.equipped)
+        let s = statsFor(worn)
         let k = EnemyType.worldScale
         let left: [(String, String)] = [
             ("stat_hp", L("HP") + ": \(s.maxHP)"),
@@ -620,7 +630,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     /// +25% крит. урона» цветом сета; пока бонуса нет — серым, что даст вторая вещь. Раньше всё шло одной-двумя
     /// строками в 8 pt с ужатием под ширину — на телефоне выходило 4–5 pt, не читалось (18.12.2026)
     private func buildSetLines() {
-        let counts = EquipmentSets.pieceCounts(equipped: InventoryStore.equipped)
+        let counts = EquipmentSets.pieceCounts(equipped: worn)
         let cls = playerClass?.rawValue
         let width = Layout.dollPanel.width - 16
         let worn = EquipmentSets.all.enumerated()
@@ -659,7 +669,8 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     private var maxScroll: CGFloat { max(0, gridHeight - gridViewport.height + 6) }
 
     private func buildSkillBar() {
-        let ids = ProgressionStore.data.skillLoadout.prefix(4)
+        let hero = borrowed ?? ProgressionStore.data
+        let ids = hero.skillLoadout.prefix(4)
         let c = Layout.dollX
         // iPad (портрет): места под панелью много — ряд внизу экрана
         let portrait = ScreenLayout.isPortrait(sceneSize)
@@ -677,7 +688,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
             let iconNode = SKSpriteNode(texture: AssetStore.texture(.abilities, id), size: CGSize(width: 26, height: 26))
             iconNode.zPosition = 1
             box.addChild(iconNode)
-            let count = label("\(ProgressionStore.skillCount(id))", size: 9, color: DialogOverlay.gold)
+            let count = label("\(hero.activeSkillCounts[id] ?? 0)", size: 9, color: DialogOverlay.gold)
             count.position = CGPoint(x: 11, y: -11)
             count.zPosition = 2
             box.addChild(count)
@@ -1024,7 +1035,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     var focusAreas: [FocusArea] {
         guard popup == nil else { return [] }
         let worn = slots.compactMap { slot in
-            InventoryStore.data.equipment[slot.type].map { item in
+            inventory.equipment[slot.type].map { item in
                 FocusArea(rect: slot.frame, space: content) { [weak self] in self?.showDetail(item, equipped: true) }
             }
         }
@@ -1057,7 +1068,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard popup == nil, !didScroll, let point = touches.first?.location(in: self) else { return }
         if let slot = slots.first(where: { $0.frame.contains(point) }),
-           let item = InventoryStore.data.equipment[slot.type] {
+           let item = inventory.equipment[slot.type] {
             showDetail(item, equipped: true)
             return
         }

@@ -847,5 +847,16 @@
  "Kettle Drone": "Чайник-дрон",
  "A brass kettle that fetches loot and lobs boiling drops": "Латунный чайник: носит добычу и плещет кипятком",
  "TAKE ALONG": "ВЗЯТЬ",
- "STAY HOME": "ОСТАВИТЬ"
+ "STAY HOME": "ОСТАВИТЬ",
+ "WEEKLY RUN": "ЗАБЕГ НЕДЕЛИ",
+ "WEEKLY REWARD! +%d": "НАГРАДА НЕДЕЛИ! +%d",
+ "Weekly run: %d points": "Забег недели, очков: %d",
+ "Wave %d · %d points · week's best %d": "Волна %d · очков: %d · лучший за неделю: %d",
+ "Changes in %d days": "Дней до следующего: %d",
+ "Everyone gets the same hero, enemies and boosts.": "У всех одинаковые герой, враги и усиления.",
+ "Your gear, upgrades and coins stay outside.": "Свои вещи, прокачка и монеты здесь не действуют.",
+ "Your best this week: %d points": "Лучший результат недели, очков: %d",
+ "Not played this week yet": "На этой неделе вы ещё не играли",
+ "Reach wave %d in a normal run to unlock": "Откроется, когда дойдёте до волны %d в обычном забеге",
+ "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Этот герой у всех одинаковый. Ваши вещи и прокачка ждут вас снаружи."
 }

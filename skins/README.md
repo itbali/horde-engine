@@ -207,19 +207,19 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 | событие | когда | параметры |
 |---|---|---|
 | `screen_view` | открылся экран: menu, armory, collection, records, settings, tasks, game | `screen_name` |
-| `run_start` | новый забег («Продолжить» после босса — тот же забег) | `wave`, `class`, `daily`, `weapons`, `run_number`, `companion` (если есть) |
+| `run_start` | новый забег («Продолжить» после босса — тот же забег) | `wave`, `class`, `daily`, `weekly` (только в забеге недели), `weapons`, `run_number`, `companion` (если есть) |
 | `run_suspend`, `run_resume` | забег отложен из паузы; продолжен из записи (`resumeRun`) | `wave`; `hours` — сколько ждал (у `run_resume`) |
 | `perk_tool` | перемешали, убрали или отложили карточку усиления (`perkTools`) | `tool` (reroll, ban, hold), `perk`, `wave` |
-| `wave_start` | началась волна; последняя без `run_end` — игру закрыли посреди боя | `wave`, `class`, `daily` |
+| `wave_start` | началась волна; последняя без `run_end` — игру закрыли посреди боя | `wave`, `class`, `daily`, `weekly` |
 | `boss_defeated` | убит босс волны | `boss`, `wave` |
-| `run_end` | забег кончился, числа за весь забег | `result` (died, quit, restart, daily_won), `start_wave`, `end_wave`, `waves`, `seconds`, `kills`, `coins`, `bosses`, `class`, `daily` |
+| `run_end` | забег кончился, числа за весь забег | `result` (died, quit, restart, daily_won), `start_wave`, `end_wave`, `waves`, `seconds`, `kills`, `coins`, `bosses`, `class`, `daily`, `weekly` |
 | `earn_virtual_currency` | монеты за забег | `value` |
 | `spend_virtual_currency` | покупка в Арсенале | `value`, `item_name` (id), `item_category` (weapon, upgrade, skill, skill_level, respec) |
 | `select_class`, `select_spec` | выбран класс, ветка класса | `class`, `spec`, `tier`, `wave` |
 | `review_request` | попросили систему показать окно оценки (показала ли — неизвестно) | `version` |
 | `share_open`, `share` | открыто окно «Поделиться»; отправлено | `wave`, `method` (id приложения; у `share`) |
 | `unlock_achievement` | заслужено достижение Game Center | `achievement_id` |
-| `leaderboards_open` | нажата кнопка таблиц в «Рекордах» | |
+| `leaderboards_open` | нажата кнопка таблиц в «Рекордах» или в окне забега недели | |
 | `reminder_answer`, `reminder_open` | ответ на окно о напоминаниях; вход в игру по уведомлению | `answer` (allowed, denied, not_now; у `reminder_answer`) |
 | `cloud_choice`, `cloud_restore` | выбор из двух сохранений; прогресс взят из облака | `choice` (device, cloud, later); `wave` |
 
@@ -255,7 +255,8 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
   "review": {"enabled": true},
   "share": {"title": "Beat my wave!", "url": "https://apps.apple.com/app/id0000000000"},
   "gameCenter": {
-    "leaderboards": {"bestWave": "…lb.bestWave", "daily": "…lb.daily", "kills": "…lb.kills"},
+    "leaderboards": {"bestWave": "…lb.bestWave", "daily": "…lb.daily", "kills": "…lb.kills",
+                     "weekly": "…lb.weekly"},
     "achievements": [
       {"id": "…ach.wave10", "when": {"kind": "wave", "value": 10}},
       {"id": "…ach.queen", "when": {"kind": "boss", "value": "queen"}}
@@ -284,11 +285,13 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
   - Задана `daily` — день задания считается **по UTC**, чтобы у всех в одну дату было одно задание (серия и награда
     тоже). Не задана — по часам игрока, как прежде. Новичку, у которого волна задания урезана до достигнутой, результат в
     таблицу не идёт: задание у него легче.
+  - `weekly` — очки забега недели (`rules.json` → `weeklyRun`): пройденная волна — 1000, начатая — доля убитых. Уходит только
+    результат своей недели, лучший; прошлая неделя в новую таблицу не попадёт.
   - `when.kind`: `wave` (волна), `boss` (сколько боссов убито или id босса), `kills` (всего убийств), `evolution`
     (сколько разных эволюций или id оружия), `synergy` (сколько разных сочетаний или id), `prestige`, `bestiary`
     (открыто записей). Прошлые заслуги засчитываются при первом запуске.
   - App Store Connect: таблицы — целое число, больше — лучше; `daily` — повторяющаяся (recurring), начало 00:00 UTC,
-    длительность и повтор — сутки. В `project.yml` игры — entitlement `com.apple.developer.game-center: true`,
+    длительность и повтор — сутки; `weekly` — тоже повторяющаяся: начало — понедельник 00:00 UTC, длительность и повтор — 7 дней. В `project.yml` игры — entitlement `com.apple.developer.game-center: true`,
     у App ID — возможность Game Center.
 - **dailyReminder** — одно местное уведомление в день в `hour` часов по времени игрока, если задание дня не пройдено.
   Окно игры спрашивает о нём один раз после первого пройденного задания, и лишь после «да» — система. Выключатель —

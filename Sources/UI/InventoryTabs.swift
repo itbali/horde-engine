@@ -147,8 +147,11 @@ final class HeroTabNode: InventoryListNode {
 
     private static let harmful = SKColor(red: 1, green: 0.45, blue: 0.4, alpha: 1)
 
-    init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk], notes: [RunNote] = [], companion: RunNote? = nil) {
+    /// `borrowed` — герой недели: мастерство и специализации показываются его, а не игрока
+    init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk], notes: [RunNote] = [], companion: RunNote? = nil,
+         borrowed: ProgressionData? = nil) {
         super.init()
+        if borrowed != nil { note(L("This hero is the same for everyone. Your gear and upgrades wait for you outside.")) }
         let current = notes.filter(\.now), notes = notes.filter { !$0.now }
         header(L("ACTIVE NOW"))
         if effects.isEmpty, current.isEmpty {
@@ -184,20 +187,20 @@ final class HeroTabNode: InventoryListNode {
             entries([Entry(texture: companion.texture, title: companion.title, details: [companion.details], badge: companion.badge)])
         }
         header(L("CLASS"))
-        if let playerClass { buildClass(playerClass) } else { note(L("No class yet")) }
+        if let playerClass { buildClass(playerClass, hero: borrowed ?? ProgressionStore.data) } else { note(L("No class yet")) }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    private func buildClass(_ playerClass: PlayerClass) {
-        let kills = ProgressionStore.data.classKills[playerClass.rawValue] ?? 0
+    private func buildClass(_ playerClass: PlayerClass, hero: ProgressionData) {
+        let kills = hero.classKills[playerClass.rawValue] ?? 0
         let level = ClassMastery.level(kills: kills)
         var list = [Entry(texture: AssetStore.texture(.classes, "\(playerClass.rawValue)_icon"), title: playerClass.title,
                           details: playerClass.def.card.map { L($0) }, color: playerClass.ringColor)]
         list.append(Entry(texture: UIIcon.texture("medal"), title: L("Mastery"),
                           details: [ClassMastery.summary(kills: kills)], badge: "\(level)/\(ClassMastery.maxLevel)"))
-        for spec in ClassSpecs.path(playerClass) {
+        for spec in ClassSpecs.path(playerClass, hero) {
             list.append(Entry(texture: AssetStore.optionalTexture(subdirectory: "classes", spec.icon), title: L(spec.name),
                               details: [L(spec.description)] + (spec.skillNote.isEmpty ? [] : [L(spec.skillNote)])))
         }

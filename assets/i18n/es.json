@@ -847,5 +847,16 @@
  "Kettle Drone": "Dron tetera",
  "A brass kettle that fetches loot and lobs boiling drops": "Tetera de latón que trae botín y lanza agua hirviendo",
  "TAKE ALONG": "LLEVAR",
- "STAY HOME": "DEJAR"
+ "STAY HOME": "DEJAR",
+ "WEEKLY RUN": "PARTIDA SEMANAL",
+ "WEEKLY REWARD! +%d": "¡PREMIO SEMANAL! +%d",
+ "Weekly run: %d points": "Partida semanal: %d puntos",
+ "Wave %d · %d points · week's best %d": "Oleada %d · %d puntos · récord semanal %d",
+ "Changes in %d days": "Días hasta el próximo: %d",
+ "Everyone gets the same hero, enemies and boosts.": "Todos tienen el mismo héroe, enemigos y mejoras.",
+ "Your gear, upgrades and coins stay outside.": "Tu equipo, mejoras y monedas no cuentan aquí.",
+ "Your best this week: %d points": "Tu récord de la semana: %d puntos",
+ "Not played this week yet": "Aún no has jugado esta semana",
+ "Reach wave %d in a normal run to unlock": "Se abre al llegar a la oleada %d en una partida normal",
+ "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Este héroe es igual para todos. Tu equipo y tus mejoras te esperan fuera."
 }

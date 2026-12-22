@@ -65,10 +65,19 @@ final class WaveSystem {
     /// Волна закрыта (номер, была ли боссовой)
     var onWaveCompleted: ((Int, Bool) -> Void)?
 
-    init(startWave: Int) {
+    /// `seed` — зерно забега (`RunState.seed`): из него — кто выйдет, по номеру волны и выхода. Два забега с одним зерном видят
+    /// одних и тех же врагов в одном порядке. Где именно они появятся — случайно: место зависит от экрана и препятствий
+    init(startWave: Int, seed: UInt64 = RunSeed.random()) {
         wave = max(1, startWave)
         total = WaveSystem.enemyCount(for: wave)
+        self.seed = seed
     }
+
+    private var seed: UInt64
+    /// Который по счёту враг сверх волны (`extraEnemy`)
+    private var extras = 0
+
+    private func dice(_ stream: String, _ number: Int) -> SeededGenerator { RunSeed.generator(seed, stream, wave * 100_000 + number) }
 
     static func enemyCount(for wave: Int) -> Int { rules.enemies.int(wave) }
 
@@ -193,7 +202,8 @@ final class WaveSystem {
     }
 
     private func startNextWave() {
-        if !repeatWave { wave += 1 }
+        // Полигон: та же волна снова — но враги другие
+        if repeatWave { seed = RunSeed.random() } else { wave += 1 }
         if holdNextWave { debugHold = true }
         resetWave()
     }
@@ -205,6 +215,7 @@ final class WaveSystem {
         spawnTimer = 0
         timer = 0
         miniBossReleased = false
+        extras = 0
         phase = .spawning
         onWaveStarted?(wave)
     }
@@ -215,9 +226,11 @@ final class WaveSystem {
     /// `elite: true` — точно элита; `levels` — на сколько волн сильнее нынешней (мини-карта); `where` — только такие виды
     /// (никого — nil)
     func extraEnemy(target: PlayerEntity, elite: Bool = false, levels: Int = 0, where fits: (EnemyType) -> Bool = { _ in true }) -> EnemyEntity? {
+        var rng = dice("extra", extras)
+        extras += 1
         let wave = wave + levels
-        guard let type = pickType(wave: wave, field: target.field.weights, where: fits) else { return nil }
-        let isElite = elite || Double.random(in: 0..<1) < Difficulty.eliteChance(wave: wave) * target.field.elite
+        guard let type = pickType(wave: wave, field: target.field.weights, where: fits, using: &rng) else { return nil }
+        let isElite = elite || rng.unit() < Difficulty.eliteChance(wave: wave) * target.field.elite
         let enemy = EnemyEntity(type: type, wave: wave, target: target, isElite: isElite)
         if speedMultiplier != 1, let chase = enemy.component(ofType: ChaseComponent.self) {
             chase.speed *= speedMultiplier
@@ -226,16 +239,17 @@ final class WaveSystem {
     }
 
     private func spawnEnemy(visibleRect: CGRect, target: PlayerEntity) -> EnemyEntity? {
-        guard let type = pickType(wave: wave, field: target.field.weights) else { return nil }
+        var rng = dice("spawn", spawned)
+        guard let type = pickType(wave: wave, field: target.field.weights, using: &rng) else { return nil }
         let eliteChance = eliteMultiplier > 1 ? max(0.1, Difficulty.eliteChance(wave: wave) * eliteMultiplier)
                                              : Difficulty.eliteChance(wave: wave)
-        let elite = Double.random(in: 0..<1) < eliteChance * target.field.elite
+        let elite = rng.unit() < eliteChance * target.field.elite
         let enemy = EnemyEntity(type: type, wave: wave, target: target, isElite: elite)
         if speedMultiplier != 1, let chase = enemy.component(ofType: ChaseComponent.self) {
             chase.speed *= speedMultiplier
         }
         // Часть волны вылезает из земли в кадре, не ближе `EnemyEmerge.minDistance` к герою
-        if Double.random(in: 0..<1) < EnemyEmerge.share(wave: wave), let point = emergePoint(in: visibleRect, near: target.position) {
+        if rng.unit() < EnemyEmerge.share(wave: wave), let point = emergePoint(in: visibleRect, near: target.position) {
             enemy.position = point
             enemy.wantsEmerge = true
         } else {
@@ -258,17 +272,11 @@ final class WaveSystem {
     var enemyWeights: [String: Double] = [:]
 
     /// Взвешенная рулетка по типам, открытым к текущей волне; `field` — веса погоды и времени суток поверх карты
-    private func pickType(wave: Int, field: [String: Double] = [:], where fits: (EnemyType) -> Bool = { _ in true }) -> EnemyType? {
+    private func pickType(wave: Int, field: [String: Double] = [:], where fits: (EnemyType) -> Bool = { _ in true },
+                          using rng: inout SeededGenerator) -> EnemyType? {
         let unlocked = EnemyType.allCases.filter { $0.unlockWave <= wave && fits($0) }
         let weights = unlocked.map { $0.spawnWeight(wave: wave) * (enemyWeights[$0.rawValue] ?? 1) * (field[$0.rawValue] ?? 1) }
-        let totalWeight = weights.reduce(0, +)
-        guard totalWeight > 0 else { return nil }
-        var roll = Double.random(in: 0..<totalWeight)
-        for (type, weight) in zip(unlocked, weights) {
-            roll -= weight
-            if roll < 0 { return type }
-        }
-        return unlocked.last
+        return Weighted.pick(weights, using: &rng).map { unlocked[$0] }
     }
 
     /// Точка внутри препятствия — такие места для появления пропускаем

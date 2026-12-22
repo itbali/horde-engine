@@ -30,8 +30,13 @@ indirect enum PackShape {
         }
     }
 
-    func check(_ data: Data, file: String) throws {
-        guard let root = try? JSONSerialization.jsonObject(with: data) else { return }
-        if let bad = unknown(in: root) { throw ContentError.badFile(file, "незнакомое поле «\(bad)»") }
+    /// `field` — проверить только этот раздел файла
+    func check(_ data: Data, file: String, field: String? = nil) throws {
+        guard var root = try? JSONSerialization.jsonObject(with: data) else { return }
+        if let field {
+            guard let part = (root as? [String: Any])?[field] else { return }
+            root = part
+        }
+        if let bad = unknown(in: root, at: field ?? "") { throw ContentError.badFile(file, "незнакомое поле «\(bad)»") }
     }
 }

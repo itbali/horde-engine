@@ -45,6 +45,7 @@ final class MenuScene: SKScene {
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoDaily") { showDaily() }
+        if ProcessInfo.processInfo.arguments.contains("-demoWeekly") { showWeekly() }
         if ProcessInfo.processInfo.arguments.contains("-demoSandboxMenu") { showSandbox() }
         #endif
         if LegacyNotice.pending { showLegacyNotice() } else { runPlatform() }
@@ -189,6 +190,11 @@ final class MenuScene: SKScene {
             highlight = WeeklyTasks.tasks(week: week).contains {
                 (weekly.progress[$0.id] ?? 0) >= $0.goal && !weekly.claimed.contains($0.id)
             }
+        // Забег недели — пока в нём не сыграл
+        case .weekly:
+            highlight = GameRules.current.weeklyRun.map {
+                WeeklyRun.isUnlocked(ProgressionStore.data, rules: $0) && WeeklyRunState.current(ProgressionStore.data).best == nil
+            } ?? false
         case .sandbox: highlight = true
         // Сундук за видео: готов — подсвечен, иначе приглушён и с обратным отсчётом (`refreshChest`)
         case .freeChest: highlight = Ads.chestReady()
@@ -317,6 +323,37 @@ final class MenuScene: SKScene {
         classOverlay = overlay
     }
 
+    private func showWeekly() {
+        guard classOverlay == nil, let weekly = WeeklyRun.current else { return }
+        let data = ProgressionStore.data
+        let overlay = WeeklyOverlay(sceneSize: size, weekly: weekly, state: .current(data, week: weekly.week),
+                                    unlocked: WeeklyRun.isUnlocked(data, rules: weekly.rules), daysLeft: WeeklyRun.daysLeft(),
+                                    hasBoard: PlatformConfig.current.gameCenter?.leaderboards.weekly != nil)
+        overlay.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        overlay.zPosition = 100
+        let close: () -> Void = { [weak self] in
+            self?.classOverlay?.removeFromParent()
+            self?.classOverlay = nil
+        }
+        overlay.onClose = close
+        overlay.onStart = { [weak self] in
+            guard let self, let view = self.view else { return }
+            // Окно могли открыть в воскресенье, а нажать уже в новой неделе
+            let scene = GameScene(size: view.bounds.size, weekly: WeeklyRun.current ?? weekly)
+            scene.scaleMode = .resizeFill
+            view.presentScene(scene, transition: .fade(withDuration: 0.5))
+        }
+        overlay.onLeaderboards = { [weak self] in
+            guard let self else { return }
+            Telemetry.leaderboardsOpened()
+            guard !GameCenter.openLeaderboards(from: self.view?.window?.rootViewController) else { return }
+            close()
+            self.showMessage("Game Center", GameCenter.signInHint)
+        }
+        addChild(overlay)
+        classOverlay = overlay
+    }
+
     private func handle(_ action: MenuLayout.Action) {
         guard classOverlay == nil else { return }
         switch action {
@@ -334,6 +371,8 @@ final class MenuScene: SKScene {
             present(RecordsScene(size: size))
         case .daily:
             showDaily()
+        case .weekly:
+            showWeekly()
         case .tasks:
             present(TasksScene(size: size))
         case .collection:

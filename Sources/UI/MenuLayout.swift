@@ -24,12 +24,15 @@ struct MenuLayout: Decodable {
     enum Action: String, Decodable, CaseIterable {
         case quickPlay = "quick_play", armory, newGame = "new_game", settings
         case records, daily, tasks, collection, sandbox, best
+        /// Забег недели: только если он есть в правилах игры (`rules.json` → `weeklyRun`)
+        case weekly = "weekly_run"
         /// Реклама (`Ads`, есть только у игры с рекламой): сундук за видео раз в несколько часов, «Без рекламы»
         case freeChest = "free_chest", shop
 
         /// Элемент показывается в этой сборке: рекламные — только если игра включила рекламу
         var isAvailable: Bool {
             switch self {
+            case .weekly: return GameRules.current.weeklyRun != nil
             case .freeChest: return Ads.enabled
             case .shop: return Ads.enabled && (Ads.policy.config.removeAdsProduct != nil || Ads.privacyOptionsRequired)
             default: return true

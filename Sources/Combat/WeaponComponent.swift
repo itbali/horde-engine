@@ -348,9 +348,13 @@ final class WeaponComponent: Component {
         return strikeDamage * magazine / max(0.01, cycle)
     }
 
+    /// Убийства оружием, из которых считается мастерство; nil — из сохранения игрока
+    var masteryKills: [String: Int]?
+
     /// Мастерство ствола (у эволюции — исходного)
     private var masteryMult: CGFloat {
-        1 + CGFloat(WeaponMastery.damageBonus(level: WeaponMastery.level(kills: ProgressionStore.data.weaponKills[type.baseID] ?? 0)))
+        let kills = (masteryKills ?? ProgressionStore.data.weaponKills)[type.baseID] ?? 0
+        return 1 + CGFloat(WeaponMastery.damageBonus(level: WeaponMastery.level(kills: kills)))
     }
 
     /// Снаряд с учётом всех множителей игрока и броска крита

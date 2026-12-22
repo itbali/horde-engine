@@ -55,7 +55,7 @@ extension RunPerk {
                       using rng: inout some RandomNumberGenerator) -> [RunPerk] {
         var left = eligible(taken: taken, loadout: loadout, from: pool)
         guard pool.contains(where: { $0.def.weight != nil || $0.def.rarity != nil }) else {
-            return Array(left.shuffled(using: &rng).prefix(count))
+            return Array(rng.shuffled(left).prefix(count))
         }
         let boost = max(1, GameRules.current.perkChoice?.evolutionBoost ?? 1)
         let wanted = boost > 1 ? WeaponEvolution.missing(loadout ?? [], taken: taken) : []
@@ -136,7 +136,7 @@ enum Weighted {
     static func pick(_ weights: [Double], using rng: inout some RandomNumberGenerator) -> Int? {
         let total = weights.reduce(0) { $0 + max(0, $1) }
         guard total > 0 else { return nil }
-        var roll = Double.random(in: 0..<total, using: &rng)
+        var roll = rng.unit() * total
         for (i, w) in weights.enumerated() where w > 0 {
             roll -= w
             if roll < 0 { return i }

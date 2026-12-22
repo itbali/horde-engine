@@ -94,10 +94,12 @@ extension Telemetry {
     }
 
     /// Новый забег (не «Продолжить» после босса — это тот же забег)
-    static func runStart(wave: Int, classID: String?, daily: Bool, weapons: Int, runsBefore: Int, companion: String? = nil) {
+    static func runStart(wave: Int, classID: String?, daily: Bool, weapons: Int, runsBefore: Int, companion: String? = nil,
+                         weekly: Bool = false) {
         var params: [String: TelemetryValue] = ["wave": wave, "class": classID ?? "none", "daily": daily,
                                      "weapons": weapons, "run_number": runsBefore + 1]
         params["companion"] = companion
+        if weekly { params["weekly"] = true }
         log("run_start", params)
     }
 
@@ -106,8 +108,10 @@ extension Telemetry {
     static func runResumed(wave: Int, hours: Int) { log("run_resume", ["wave": wave, "hours": hours]) }
 
     /// Волна началась. Последняя `wave_start` забега без `run_end` — игру закрыли посреди боя
-    static func waveStart(wave: Int, classID: String?, daily: Bool) {
-        log("wave_start", ["wave": wave, "class": classID ?? "none", "daily": daily])
+    static func waveStart(wave: Int, classID: String?, daily: Bool, weekly: Bool = false) {
+        var params: [String: TelemetryValue] = ["wave": wave, "class": classID ?? "none", "daily": daily]
+        if weekly { params["weekly"] = true }
+        log("wave_start", params)
     }
 
     static func bossDefeated(boss: String, wave: Int) {
@@ -128,10 +132,12 @@ extension Telemetry {
 
     /// Забег закончился. Числа — за весь забег, со всеми «Продолжить» после боссов
     static func runEnd(result: RunResult, startWave: Int, endWave: Int, seconds: Int, kills: Int, coins: Int,
-                       bosses: Int, classID: String?, daily: Bool) {
-        log("run_end", ["result": result.rawValue, "start_wave": startWave, "end_wave": endWave,
+                       bosses: Int, classID: String?, daily: Bool, weekly: Bool = false) {
+        var params: [String: TelemetryValue] = ["result": result.rawValue, "start_wave": startWave, "end_wave": endWave,
                         "waves": max(0, endWave - startWave + 1), "seconds": seconds, "kills": kills,
-                        "coins": coins, "bosses": bosses, "class": classID ?? "none", "daily": daily])
+                        "coins": coins, "bosses": bosses, "class": classID ?? "none", "daily": daily]
+        if weekly { params["weekly"] = true }
+        log("run_end", params)
         if coins > 0 { log("earn_virtual_currency", ["virtual_currency_name": "coins", "value": coins]) }
     }
 

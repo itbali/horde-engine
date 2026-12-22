@@ -90,13 +90,15 @@ final class GameOverOverlay: DialogOverlay {
     private(set) var reviveButton: GameButton?
     private(set) var doubleButton: GameButton?
 
-    /// `death` — кто добил, кто нанёс больше всего и совет (`DamageLog`); нет — экран как раньше
-    init(sceneSize: CGSize, wave: Int, coins: Int, kills: Int, retryTitle: String? = nil, death: DeathReport? = nil) {
+    /// `death` — кто добил, кто нанёс больше всего и совет (`DamageLog`); нет — экран как раньше. `summary` — итог вместо
+    /// «Дожил до волны N» (забег недели)
+    init(sceneSize: CGSize, wave: Int, coins: Int, kills: Int, retryTitle: String? = nil, death: DeathReport? = nil,
+         summary: String? = nil) {
         super.init(sceneSize: sceneSize, dim: 0.8)
         // С причиной гибели заголовок и итоги — выше и теснее: под ними три строки
         let compact = death != nil
         addLabel(L("YOU DIED"), y: top - (compact ? 54 : 90), size: compact ? 40 : 46, bold: true, color: DialogOverlay.red)
-        addLabel(L("Survived until Wave %d", wave), y: top - (compact ? 94 : 145), size: compact ? 16 : 17, bold: true)
+        addLabel(summary ?? L("Survived until Wave %d", wave), y: top - (compact ? 94 : 145), size: compact ? 16 : 17, bold: true)
         coinsLabel = addLabel(L("+%d coins   |   %d kills", coins, kills), y: top - (compact ? 117 : 175), size: 13, color: DialogOverlay.gold)
         if let death { addCause(death) }
         self.retryTitle = retryTitle ?? L("RETRY WAVE %d", wave)

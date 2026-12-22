@@ -32,6 +32,8 @@ struct GameRules: Decodable {
     let slowMotion: SlowMotionRules?
     /// Накал боя для слоёв музыки (`MusicMood`); nil — обычные числа
     let music: MusicRules?
+    /// Забег недели, один на всех игроков (`WeeklyRun`); нет — его нет в игре
+    let weeklyRun: WeeklyRun?
 
     /// Другие карточки (`reroll`), убрать карточку до конца забега (`ban`), отложить на следующий выбор (`hold`).
     /// Нет инструмента — нет его кнопки

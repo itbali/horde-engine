@@ -148,7 +148,7 @@ extension GameScene {
         let before = runCoins
         addCoins(GameRules.current.coins.boss)
         lastBossReward = runCoins - before
-        if daily == nil, !ProgressionStore.data.defeatedBosses.contains(boss.type.rawValue) {
+        if isOwnRun, !ProgressionStore.data.defeatedBosses.contains(boss.type.rawValue) {
             ProgressionStore.data.defeatedBosses.append(boss.type.rawValue)
         }
         hud.showBanner(L("BOSS DEFEATED! +%d", lastBossReward), color: DialogOverlay.gold, duration: 2.5)
@@ -163,7 +163,7 @@ extension GameScene {
         // Предметы босса сразу в рюкзак: следом открывается выбор «Armory / дальше»,
         // и лежащие на земле вещи пропали бы при выходе из забега
         if case .boss = daily?.goal { advanceDaily(by: 1) }
-        for item in daily == nil ? ItemGenerator.bossDrops(playerClassRaw: playerClass?.rawValue) : [] {
+        for item in isOwnRun ? ItemGenerator.bossDrops(playerClassRaw: playerClass?.rawValue) : [] {
             #if DEBUG
             print("BOSSDROP \(item.templateId) \(item.rarity.rawValue) set=\(item.set.map { $0.name } ?? "-")")
             #endif
@@ -189,7 +189,7 @@ extension GameScene {
         #endif
         kills += 1
         pendingBestiary[Bestiary.Entry.boss(boss.type).id, default: 0] += 1
-        if daily == nil, !ProgressionStore.data.defeatedBosses.contains(boss.type.rawValue) {
+        if isOwnRun, !ProgressionStore.data.defeatedBosses.contains(boss.type.rawValue) {
             ProgressionStore.data.defeatedBosses.append(boss.type.rawValue)
         }
         let reward = addCoins(GameRules.current.coins.miniBoss)
@@ -199,7 +199,7 @@ extension GameScene {
         Haptics.heavy()
         bossDeathEffects(boss)
         addDrop(DropEntity(kind: .buffChest, position: CGPoint(x: boss.position.x + 50, y: boss.position.y)))
-        if daily == nil {
+        if isOwnRun {
             addDrop(DropEntity(kind: .item(ItemGenerator.miniBossDrop()),
                                position: CGPoint(x: boss.position.x - 50, y: boss.position.y)))
         }

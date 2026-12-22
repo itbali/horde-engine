@@ -255,6 +255,13 @@ final class GameContent {
                 throw ContentError.badFile("classes", "\(spec.id): ярус \(spec.tier) без parent")
             }
         }
+        if let weekly = rules.weeklyRun {
+            if let data = load("rules") { try GameRules.WeeklyRun.shape.check(data, file: "rules", field: "weeklyRun") }
+            let classIDs = Set(classes.map(\.id)), weaponIDs = Set(weapons.filter { !$0.evolvedOnly }.map(\.id))
+            let upgradeIDs = Set(upgrades.map(\.id)), skillIDs = Set(skills.map(\.id))
+            try weekly.validate(isClass: { classIDs.contains($0) }, isWeapon: { weaponIDs.contains($0) },
+                                isUpgrade: { upgradeIDs.contains($0) }, isSkill: { skillIDs.contains($0) })
+        }
         for c in classes {
             if let skill = c.startSkill, !skills.contains(where: { $0.id == skill }) {
                 throw ContentError.unknownID("classes.\(c.id).startSkill", skill)

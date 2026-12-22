@@ -407,7 +407,7 @@ extension GameScene {
         if tracksTelemetry { Telemetry.encounter(e.def.id, result: won ? "won" : "lost", wave: waves.wave) }
         hud.showBanner(won ? L("TASK COMPLETE!") : L("TASK FAILED"), color: won ? DialogOverlay.green : DialogOverlay.red, duration: 2)
         if won {
-            var rng = SystemRandomNumberGenerator()
+            var rng = run.dice("reward", wave: waves.wave)
             for line in grant(e.def.reward, source: "encounter", using: &rng) {
                 hud.showToast(texture: line.icon, text: line.text, seconds: 2.6)
             }

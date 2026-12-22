@@ -310,6 +310,9 @@ extension GameScene {
                 }
             }
             launches.append(act("TODAY'S", tint: green) { $0.devStartMission(today) })
+            if let weekly = WeeklyRun.current {
+                launches.append(act("WEEKLY RUN", tint: green) { $0.devStart(GameScene(size: $0.size, weekly: weekly)) })
+            }
             let bosses = BossType.allCases.filter { !$0.isMini }
             let weapons = DailyChallenge.weapons
             return [
@@ -534,7 +537,7 @@ extension GameScene {
         isExiting = true
         flushMeta()
         keepSandboxHold()
-        let scene = GameScene(size: view.bounds.size, startWave: wave, run: daily == nil ? run : RunState())
+        let scene = GameScene(size: view.bounds.size, startWave: wave, run: isOwnRun ? run : RunState())
         scene.scaleMode = .resizeFill
         view.presentScene(scene, transition: .fade(withDuration: 0.3))
     }
@@ -778,10 +781,15 @@ extension GameScene {
 
     /// Задание дня из панели: своя цель, правило, ствол; награда не начисляется (`devSandbox`)
     private func devStartMission(_ challenge: DailyChallenge) {
+        devStart(GameScene(size: size, startWave: challenge.startWave, daily: challenge))
+    }
+
+    /// Особый забег прямо из боя: ни результата, ни наград
+    private func devStart(_ scene: GameScene) {
         guard !isExiting, let view else { return }
         isExiting = true
         flushMeta()
-        let scene = GameScene(size: view.bounds.size, startWave: challenge.startWave, daily: challenge)
+        scene.size = view.bounds.size
         scene.devSandbox = true
         scene.scaleMode = .resizeFill
         view.presentScene(scene, transition: .fade(withDuration: 0.3))

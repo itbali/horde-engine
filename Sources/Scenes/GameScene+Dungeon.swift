@@ -255,7 +255,7 @@ extension GameScene {
     private func clearFloor(_ d: Dungeon) {
         d.isCleared = true
         hud.showBanner(L("FLOOR CLEARED!"), color: DialogOverlay.green, duration: 1.8)
-        var rng = SystemRandomNumberGenerator()
+        var rng = run.dice("floor", wave: waves.wave)
         for line in grant(d.def.floor(d.floor)?.reward, source: "dungeon", using: &rng) {
             hud.showToast(texture: line.icon, text: line.text, seconds: 2.6)
         }

@@ -29,7 +29,7 @@ extension GameScene {
 
     /// Боевая часть усилений — вместе со статами (`recomputeStats`)
     func refreshRunCombat() {
-        let level = playerClass.map { ClassMastery.level(kills: ProgressionStore.data.classKills[$0.rawValue] ?? 0) } ?? 0
+        let level = playerClass.map { ClassMastery.level(kills: hero.classKills[$0.rawValue] ?? 0) } ?? 0
         let mastery = (playerClass?.def.perks ?? []).filter { level >= $0.level }.map(\.effect)
         player.extras = CombatExtras(base: mastery, run: run.effects + player.field.hero, caps: GameRules.current.perkCaps)
         runCombat.synergies = SynergyDef.active(run.perks)
@@ -55,7 +55,7 @@ extension GameScene {
         hud.showBanner(L("EVOLUTION: %@", offer.to.title), color: DialogOverlay.gold, duration: 2.5)
         SFXManager.shared.play(.levelup)
         if tracksTelemetry { Telemetry.weaponEvolved(from: offer.from.rawValue, to: offer.to.rawValue, wave: waves.wave) }
-        if tracksTelemetry { GameCenter.shared?.evolved(to: offer.to.rawValue); checkAchievements() }
+        if tracksTelemetry, isOwnRun { GameCenter.shared?.evolved(to: offer.to.rawValue); checkAchievements() }
         #if DEBUG
         if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) evolution=\(offer.to.rawValue)") }
         #endif
@@ -66,7 +66,7 @@ extension GameScene {
         #if DEBUG
         if Bench.bot != nil { return }
         #endif
-        var rng = SystemRandomNumberGenerator()
+        var rng = run.dice("perks", wave: waves.wave)
         let offer = RunPerk.roll(taken: run.perks, loadout: weaponLoadout, tools: run.tools, using: &rng)
         run.pending = PendingOffer(perks: offer.map(\.rawValue), source: source)
         // Отложенное показано — дальше как все; в этом же окне можно отложить снова
@@ -94,7 +94,7 @@ extension GameScene {
         let offer = (run.pending?.perks ?? []).compactMap(RunPerk.init(rawValue:))
         guard !offer.isEmpty || evolution != nil else { run.pending = nil; next(); return }
         let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, loadout: weaponLoadout, evolution: evolution, tools: perkToolItems,
-                                       held: run.tools.held, coins: ProgressionStore.data.coins)
+                                       held: run.tools.held, coins: purse)
         let finish: () -> Void = { [weak self, weak choice] in
             self?.run.pending = nil
             choice?.removeFromParent()
@@ -126,7 +126,7 @@ extension GameScene {
         return PerkTool.allCases.compactMap { tool in
             guard rules.rule(tool) != nil else { return nil }
             let left = rules.left(tool, state: run.tools), cost = rules.cost(tool, wave: waves.wave, state: run.tools)
-            return .init(tool: tool, left: left, cost: cost, enabled: left > 0 && ProgressionStore.data.coins >= cost)
+            return .init(tool: tool, left: left, cost: cost, enabled: left > 0 && purse >= cost)
         }
     }
 
@@ -134,9 +134,9 @@ extension GameScene {
     func usePerkTool(_ tool: PerkTool, on perk: RunPerk?) -> Bool {
         guard let rules = GameRules.current.perkTools, rules.left(tool, state: run.tools) > 0, var pending = run.pending else { return false }
         let cost = rules.cost(tool, wave: waves.wave, state: run.tools)
-        guard ProgressionStore.data.coins >= cost else { return false }
+        guard purse >= cost else { return false }
         let shown = pending.perks.compactMap(RunPerk.init(rawValue:))
-        var rng = SystemRandomNumberGenerator()
+        var rng = run.dice("perks.\(tool.rawValue)", wave: waves.wave)
         var tools = run.tools
         switch tool {
         case .reroll:
@@ -159,11 +159,8 @@ extension GameScene {
         tools.uses[tool.rawValue, default: 0] += 1
         run.tools = tools
         run.pending = pending
-        ProgressionStore.data.coins -= cost
-        if tracksTelemetry {
-            Telemetry.perkTool(tool.rawValue, perk: perk?.rawValue, wave: waves.wave)
-            if cost > 0 { Telemetry.spend(coins: cost, item: tool.rawValue, category: "perk_tool") }
-        }
+        if tracksTelemetry { Telemetry.perkTool(tool.rawValue, perk: perk?.rawValue, wave: waves.wave) }
+        pay(coins: cost, item: tool.rawValue, category: "perk_tool")
         return true
     }
 
@@ -241,7 +238,7 @@ extension GameScene {
         SFXManager.shared.play(.levelup)
         Haptics.success()
         if tracksTelemetry { Telemetry.synergy(new.id, wave: waves.wave) }
-        if tracksTelemetry { GameCenter.shared?.synergyReady(new.id); checkAchievements() }
+        if tracksTelemetry, isOwnRun { GameCenter.shared?.synergyReady(new.id); checkAchievements() }
         #if DEBUG
         if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) synergy=\(new.id)") }
         #endif
@@ -333,8 +330,9 @@ extension GameScene {
             return
         }
         #endif
-        var rng = SystemRandomNumberGenerator()
-        guard evenIfOff || Double.random(in: 0..<1, using: &rng) < file.chance,
+        var rng = run.dice("event", wave: waves.wave)
+        let happens = rng.unit() < file.chance
+        guard evenIfOff || happens,
               let event = file.events.first(where: { $0.id == id })
                 ?? RunEvents.pick(file.events, wave: waves.wave, last: run.lastEvent, using: &rng) else { return }
         run.lastEvent = event.id
@@ -359,7 +357,7 @@ extension GameScene {
             onDeal()
             if self.tracksTelemetry { Telemetry.eventAnswered(event.id, choice: index + 1, wave: self.waves.wave) }
             self.pay(choice.cost, event: event)
-            var rng = SystemRandomNumberGenerator()
+            var rng = self.run.dice("outcome.\(event.id).\(index)", wave: self.waves.wave)
             guard let outcome = RunEvents.outcomeIndex(choice, using: &rng) else { self.dismissOverlay(); done(true); return }
             let source = CurseSource(event: event.id, choice: index, outcome: outcome)
             window.showResult(self.resolve(source, event: event, using: &rng)) { [weak self] in
@@ -374,14 +372,11 @@ extension GameScene {
     }
 
     private func canPay(_ cost: RunEventDef.Cost?) -> Bool {
-        RunEvents.canPay(cost, coins: ProgressionStore.data.coins, hp: player.hp, maxHP: player.maxHP)
+        RunEvents.canPay(cost, coins: purse, hp: player.hp, maxHP: player.maxHP)
     }
 
     private func pay(_ cost: RunEventDef.Cost?, event: RunEventDef) {
-        if let coins = cost?.coins, coins > 0 {
-            ProgressionStore.data.coins -= coins
-            if tracksTelemetry { Telemetry.spend(coins: coins, item: event.id, category: "event") }
-        }
+        pay(coins: cost?.coins ?? 0, item: event.id, category: "event")
         let hp = RunEvents.hpCost(cost, maxHP: player.maxHP)
         if hp > 0 { player.payHealth(hp) }
     }
@@ -437,8 +432,7 @@ extension GameScene {
             lines.append(.init(text: "\(buff.shortTitle): \(buff.details)", icon: AssetStore.texture(.buffs, buff.iconName), color: DialogOverlay.green))
         }
         if let ability = reward?.ability {
-            ProgressionStore.data.activeSkillCounts[ability.id, default: 0] += ability.count
-            refreshSkillCounts()
+            gainSkill(ability.id, count: ability.count)
             lines.append(.init(text: "\(SkillDef.named(ability.id).map { L($0.name) } ?? ability.id) ×\(ability.count)", color: DialogOverlay.green))
         }
         return lines

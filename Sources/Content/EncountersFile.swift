@@ -169,7 +169,7 @@ enum Encounters {
     static func pick(wave: Int, map: String, seed: UInt64, file: EncountersFile?) -> EncounterDef? {
         guard let file, wave >= file.first else { return nil }
         var rng = RunSeed.generator(seed, "encounter", wave)
-        guard Double.random(in: 0..<1, using: &rng) < file.chance else { return nil }
+        guard rng.unit() < file.chance else { return nil }
         let pool = file.kinds.filter { ($0.minWave ?? 1) <= wave && ($0.maps?.contains(map) ?? true) }
         return Weighted.pick(pool.map { $0.weight ?? 1 }, using: &rng).map { pool[$0] }
     }

@@ -84,10 +84,10 @@ struct RunSegment: Codable, Equatable {
 
 extension RunState {
     /// Конец сцены забега: недельные задания, история и рекорды, итоги забега
-    func close(_ s: RunSegment, died: Bool, daily: Bool = false, dailyWon: Bool = false, record: Bool = true) {
+    func close(_ s: RunSegment, died: Bool, daily: Bool = false, dailyWon: Bool = false, record: Bool = true, weekly: Bool = false) {
         let week = WeeklyTasks.weekKey(Date())
         // «Продолжить» после босса — тот же забег: засчитываем его один раз, волны — от его начала
-        if !daily {
+        if !daily, !weekly {
             if !countedForWeekly {
                 countedForWeekly = true
                 WeeklyTasks.record(.runs, amount: 1, state: &ProgressionStore.data.weekly, week: week)
@@ -98,7 +98,7 @@ extension RunState {
         if record {
             RunHistory.add(RunRecord(date: Date(), startWave: s.startWave, endWave: s.endWave, kills: s.kills, coins: s.coins,
                                      seconds: s.seconds, bosses: s.bosses, playerClass: s.playerClass, weapons: s.weapons,
-                                     died: died, daily: daily), dailyWin: dailyWon)
+                                     died: died, daily: daily, weekly: weekly ? true : nil), dailyWin: dailyWon)
         }
         // Итоги сцены — в итоги забега (`run_end` аналитики)
         kills += s.kills

@@ -181,7 +181,7 @@ enum WorldClock {
         guard let rules, wave >= rules.first else { return nil }
         let spell = (wave - rules.first) / rules.waves, day = (wave - rules.first) % rules.waves
         var rng = RunSeed.generator(seed, "weather", spell)
-        guard Double.random(in: 0..<1, using: &rng) < rules.chance else { return nil }
+        guard rng.unit() < rules.chance else { return nil }
         // Порог волны — по началу погоды: посреди срока она не меняется
         let start = wave - day
         let pool = rules.kinds.filter { ($0.minWave ?? 1) <= start && ($0.maps?.contains(map) ?? true) }

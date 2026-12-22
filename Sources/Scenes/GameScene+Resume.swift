@@ -2,9 +2,10 @@ import SpriteKit
 
 /// Незаконченный забег (`RunSave`, `rules.json` → `resumeRun`): когда пишется, что в записи и как продолжается
 extension GameScene {
-    /// Пишется ли этот забег: задание дня, полигон, задания DEV-панели и замеры — нет
+    /// Пишется ли этот забег: задание дня, полигон, задания DEV-панели и замеры — нет. Забег недели — тоже: закрыть игру перед гибелью
+    /// и начать волну заново в общей таблице было бы нечестно
     var savesRun: Bool {
-        guard RunSaveStore.isEnabled, daily == nil else { return false }
+        guard RunSaveStore.isEnabled, isOwnRun else { return false }
         #if DEBUG
         if Sandbox.isActive || devSandbox || Bench.bot != nil || Self.benchSeconds != nil || BalanceSweep.isRunning { return false }
         #endif

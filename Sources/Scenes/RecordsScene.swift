@@ -24,9 +24,7 @@ final class RecordsScene: MenuPageScene {
     private func openLeaderboards() {
         Telemetry.leaderboardsOpened()
         guard !GameCenter.openLeaderboards(from: view?.window?.rootViewController) else { return }
-        let message = MessageOverlay(sceneSize: size, title: "Game Center", lines: [
-            L("You are not signed in to Game Center."), L("Sign in: iOS Settings, Game Center."),
-        ])
+        let message = MessageOverlay(sceneSize: size, title: "Game Center", lines: GameCenter.signInHint)
         message.position = CGPoint(x: size.width / 2, y: size.height / 2)
         message.zPosition = 100
         message.onClose = { [weak message] in message?.removeFromParent() }
@@ -146,14 +144,15 @@ final class RecordsScene: MenuPageScene {
             content.addChild(empty)
         }
         for run in runs {
-            // Итог иконкой: испытание дня — календарь, погиб — череп, ушёл сам — галочка
-            if let icon = UIIcon.sprite(run.daily ? "calendar" : (run.died ? "skull" : "check"), size: 13) {
+            // Итог иконкой: испытание дня — календарь, забег недели — корона, погиб — череп, ушёл сам — галочка
+            let special = run.daily || run.weekly == true
+            if let icon = UIIcon.sprite(run.daily ? "calendar" : special ? "crown" : (run.died ? "skull" : "check"), size: 13) {
                 icon.position = CGPoint(x: listX + 6, y: ly)
                 content.addChild(icon)
             }
             let text = "\(formatter.string(from: run.date))  " +
                 L("W%d→%d", run.startWave, run.endWave) + "  " + L("%d kills", run.kills) + "  +\(run.coins)"
-            let line = label(text, size: 11, color: run.daily ? Self.gold : (run.died ? Self.grey : Skin.ink(1)))
+            let line = label(text, size: 11, color: special ? Self.gold : (run.died ? Self.grey : Skin.ink(1)))
             line.horizontalAlignmentMode = .left
             line.position = CGPoint(x: listX + 18, y: ly)
             line.fit(width: 440)

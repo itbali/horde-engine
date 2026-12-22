@@ -5,9 +5,9 @@ extension GameScene {
     /// Монеты: Greed × серия убийств × «Золотая лихорадка» × престиж, общий множитель с потолком (`CoinMath`)
     @discardableResult
     func addCoins(_ amount: Int, combo: Double = 1) -> Int {
-        let value = CoinMath.coins(amount, greedLevel: ProgressionStore.upgradeLevel("greed"),
+        let value = CoinMath.coins(amount, greedLevel: hero.upgradeLevels["greed"] ?? 0,
                                    combo: combo, perk: Double(player.stats.coinPerkMult),
-                                   prestige: ProgressionStore.data.prestige)
+                                   prestige: hero.prestige)
         runCoins += value
         pendingCoins += value
         ProgressionStore.data.coins += value
@@ -127,7 +127,7 @@ extension GameScene {
     func crateLoot(at point: CGPoint) {
         SFXManager.shared.play(.explosion, volume: 0.25)
         let crate = GameRules.current.drops.crate
-        switch crate.drop(roll: Double.random(in: 0..<1), items: daily == nil) {
+        switch crate.drop(roll: Double.random(in: 0..<1), items: isOwnRun) {
         case "item":
             let item = ItemGenerator.random(allowed: Set(crate.itemRarities))
             addDrop(DropEntity(kind: .item(item), position: point))

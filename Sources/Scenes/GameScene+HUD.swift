@@ -72,7 +72,7 @@ extension GameScene {
 
     func refreshHUD() {
         hud.update(hp: player.hp, maxHP: player.maxHP, elapsed: elapsed, kills: kills,
-                   coins: ProgressionStore.data.coins)
+                   coins: purse)
         if let d = dungeon {
             hud.setCounter(L("Floor %d", d.floor), killed: max(0, d.spawned - enemies.count), total: d.plan.enemies)
         } else {

@@ -11,8 +11,17 @@ final class BenchPilot {
     func steer(_ scene: GameScene) -> CGVector {
         if scene.elapsed < nextThink, scene.elapsed > nextThink - 1 { return direction }
         nextThink = scene.elapsed + Self.thinkEvery
+        changeWeapon(scene)
         direction = choose(scene)
         return direction
+    }
+
+    /// Раненый рубака берёт ствол, если он есть (иначе убегал бы до конца забега), а подлечившись — снова клинок
+    private func changeWeapon(_ scene: GameScene) {
+        let health = CGFloat(scene.player.hp) / CGFloat(max(1, scene.player.maxHP))
+        let isMelee = scene.weaponLoadout.map { $0.def.melee != nil }
+        guard isMelee.first == true, let gun = isMelee.firstIndex(of: false) else { return }
+        if health < 0.4 { scene.switchWeapon(to: gun) } else if health > 0.7 { scene.switchWeapon(to: 0) }
     }
 
     private func choose(_ scene: GameScene) -> CGVector {

@@ -3,7 +3,7 @@ import SpriteKit
 /// Спутник героя (`companions.json`). В задании дня его нет: там у всех всё поровну
 extension GameScene {
     func installCompanion() {
-        guard daily == nil, let (def, level) = Companions.current(ProgressionStore.data) else { return }
+        guard isOwnRun, let (def, level) = Companions.current(ProgressionStore.data) else { return }
         setCompanion(def, level: level)
     }
 

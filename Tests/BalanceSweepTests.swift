@@ -36,6 +36,23 @@ final class BalanceSweepTests: XCTestCase {
         XCTAssertNil(Bench.pilot)
     }
 
+    /// Забеги недели: эта и одиннадцать следующих — разные; можно назвать свои
+    func testWeeklyCases() throws {
+        var config = BalanceSweep.Config()
+        config.groups = ["weekly"]
+        config.runs = 2
+        guard GameRules.current.weeklyRun != nil else {
+            XCTAssertTrue(BalanceSweep.cases(config).isEmpty)
+            return
+        }
+        let ids = BalanceSweep.cases(config).map(\.id)
+        XCTAssertEqual(ids.count, 24)
+        XCTAssertEqual(Set(ids).count, 12)
+        XCTAssertEqual(ids.first, WeeklyRun.weekKey())
+        config.only = ["2026-W52"]
+        XCTAssertEqual(BalanceSweep.cases(config).map(\.id), ["2026-W52", "2026-W52"])
+    }
+
     func testShardsCoverEveryCaseOnce() {
         var config = BalanceSweep.Config()
         config.runs = 2

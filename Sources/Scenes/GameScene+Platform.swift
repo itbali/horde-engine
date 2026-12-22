@@ -35,6 +35,7 @@ extension GameScene {
 
     /// Забег кончился: результат — в таблицы, достижения. Урезанное для новичка задание дня в общую таблицу не идёт
     func sendResults(daily: DailyChallenge?, won: Bool, progress: Int, seconds: Int) {
+        guard weekly == nil else { recordWeekly(); return }
         guard let center = GameCenter.shared else { return }
         guard let daily else {
             center.runFinished(wave: waves.wave, kills: run.kills)
@@ -47,7 +48,7 @@ extension GameScene {
     }
 
     func checkAchievements() {
-        guard tracksTelemetry, daily == nil else { return }
+        guard tracksTelemetry, isOwnRun else { return }
         GameCenter.shared?.evaluate(GameCenter.currentProgress())
     }
 }

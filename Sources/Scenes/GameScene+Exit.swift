@@ -6,7 +6,7 @@ extension GameScene {
 
     /// `retry` — заново с волны, на которой погиб; `armory(wave:)` — в оружейную с этой волной в выборе
     /// restart — «RESTART WAVE» из паузы: та же волна, тот же забег (перки, цель, счёт для недельных заданий)
-    enum Exit { case menu, armory(wave: Int?), retry(wave: Int), restart(wave: Int), retryDaily }
+    enum Exit { case menu, armory(wave: Int?), retry(wave: Int), restart(wave: Int), retryDaily, retryWeekly }
 
     /// Пишется ли забег в аналитику (`Telemetry`): полигон и задания из DEV-панели — нет
     var tracksTelemetry: Bool {
@@ -20,7 +20,7 @@ extension GameScene {
     /// record — в историю забегов (`RunHistory`); пустой отрезок перед «Волна заново» не пишется
     func finishRunStats(died: Bool, record: Bool = true) {
         flushMeta()
-        run.close(segment, died: died, daily: daily != nil, dailyWon: dailyWon, record: record)
+        run.close(segment, died: died, daily: daily != nil, dailyWon: dailyWon, record: record, weekly: weekly != nil)
         // Неподобранные вещи с земли — в рюкзак, пока есть место (иначе пропали бы с забегом); из мини-карты — и те, что ждут наверху
         for drop in drops + (dungeon?.surface.drops ?? []) {
             if case .item(let item) = drop.kind { InventoryStore.add(item) }
@@ -46,7 +46,7 @@ extension GameScene {
             if dailyWon { result = .dailyWon } else if died { result = .died } else if case .restart = exit { result = .restart } else { result = .quit }
             Telemetry.runEnd(result: result, startWave: run.firstWave ?? startWave, endWave: waves.wave,
                              seconds: run.seconds, kills: run.kills, coins: run.coins, bosses: run.bosses,
-                             classID: playerClass?.rawValue, daily: daily != nil)
+                             classID: playerClass?.rawValue, daily: daily != nil, weekly: weekly != nil)
             Telemetry.updatePlayer(bestWave: RunHistory.records.bestWave, runs: RunHistory.records.runs)
             sendResults(daily: daily, won: dailyWon, progress: dailyProgress, seconds: Int(elapsed))
         }
@@ -87,6 +87,9 @@ extension GameScene {
             retry?.devSandbox = devSandbox
             #endif
             next = retry ?? MenuScene(size: view.bounds.size)
+        case .retryWeekly:
+            // Неделя могла смениться — тогда уже новый
+            next = WeeklyRun.current.map { GameScene(size: view.bounds.size, weekly: $0) } ?? MenuScene(size: view.bounds.size)
         }
         next.scaleMode = .resizeFill
         Ads.onChange = nil
@@ -132,14 +135,17 @@ extension GameScene {
     #endif
 
     private func showGameOver() {
+        // Игру могут закрыть прямо с этого экрана — результат уже записан
+        recordWeekly()
         let dead = GameOverOverlay(sceneSize: size, wave: waves.wave, coins: runCoins, kills: kills,
-                                   retryTitle: daily != nil ? L("TRY AGAIN") : nil, death: player.damageLog.report)
+                                   retryTitle: isOwnRun ? nil : L("TRY AGAIN"), death: player.damageLog.report, summary: weeklySummary)
         let wave = waves.wave
-        // Волна задания дня — не волна прогресса: в оружейную без выбора волны
-        dead.onArmory = { [weak self] in self?.endRun(to: .armory(wave: self?.daily == nil ? wave : nil)) }
+        // Волна задания дня и забега недели — не волна прогресса: в оружейную без выбора волны
+        dead.onArmory = { [weak self] in self?.endRun(to: .armory(wave: self?.isOwnRun == true ? wave : nil)) }
         dead.onMenu = { [weak self] in self?.endRun(to: .menu) }
-        // Задание дня — заново с начала, а не обычный забег с этой волны
-        dead.onRetry = { [weak self] in self?.endRun(to: self?.daily != nil ? .retryDaily : .retry(wave: wave)) }
+        // Задание дня и забег недели — заново с начала, а не обычный забег с этой волны
+        let retry: Exit = daily != nil ? .retryDaily : weekly != nil ? .retryWeekly : .retry(wave: wave)
+        dead.onRetry = { [weak self] in self?.endRun(to: retry) }
         dead.onRevive = { [weak self] in self?.watchRevive() }
         dead.onDoubleCoins = { [weak self] in self?.watchDoubleCoins() }
         addShare(to: dead)
@@ -154,7 +160,8 @@ extension GameScene {
 
     private func refreshAdOffers() {
         guard state == .gameOver, let dead = overlay as? GameOverOverlay else { return }
-        var revive = Ads.canRevive(revivedThisRun: run.revived, daily: daily != nil)
+        // Забег недели — в общую таблицу: второй шанс там, только если его разрешила игра
+        var revive = (weekly == nil || weekly?.rules.revive == true) && Ads.canRevive(revivedThisRun: run.revived, daily: daily != nil)
         var double = Ads.canDoubleCoins(runCoins: runCoins, doubled: coinsDoubled)
         #if DEBUG
         if Sandbox.isActive || devSandbox { revive = false; double = false }

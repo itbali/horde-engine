@@ -114,8 +114,20 @@ final class RunState {
         return curses.count != before
     }
 
-    /// Из него — всё повторяемое в забеге (`RunSeed`): погода
+    /// Из него — всё повторяемое в забеге (`RunSeed`): погода, встречи, кто выйдет на волне, карточки усилений, события
     var seed = RunSeed.random()
+    /// Сколько раз на этой волне уже тянули из ряда (`dice`)
+    private var draws: [String: Int] = [:]
+    /// Потрачено за забег — у забега недели свой кошелёк (`GameScene.purse`)
+    var spent = 0
+
+    /// Генератор для случая `stream` на волне: что выпадет, зависит только от зерна, волны и который это раз. Поэтому выход из игры
+    /// карточки не перемешивает, а в забеге недели при тех же решениях у всех выпадает одно и то же
+    func dice(_ stream: String, wave: Int) -> SeededGenerator {
+        let key = "\(stream).\(wave)"
+        defer { draws[key, default: 0] += 1 }
+        return RunSeed.generator(seed, key, draws[key] ?? 0)
+    }
     /// Волна, встреча которой уже сыграна (`RunSave.encounterWave`)
     var encounterWave: Int?
     var goal: RunGoal?

@@ -847,5 +847,16 @@
  "Kettle Drone": "Drone chaleira",
  "A brass kettle that fetches loot and lobs boiling drops": "Chaleira de latão que traz itens e lança água fervente",
  "TAKE ALONG": "LEVAR",
- "STAY HOME": "DEIXAR"
+ "STAY HOME": "DEIXAR",
+ "WEEKLY RUN": "PARTIDA SEMANAL",
+ "WEEKLY REWARD! +%d": "PRÊMIO SEMANAL! +%d",
+ "Weekly run: %d points": "Partida semanal: %d pontos",
+ "Wave %d · %d points · week's best %d": "Onda %d · %d pontos · recorde semanal %d",
+ "Changes in %d days": "Dias até a próxima: %d",
+ "Everyone gets the same hero, enemies and boosts.": "Todos têm o mesmo herói, inimigos e melhorias.",
+ "Your gear, upgrades and coins stay outside.": "Seus itens, melhorias e moedas não valem aqui.",
+ "Your best this week: %d points": "Seu recorde da semana: %d pontos",
+ "Not played this week yet": "Você ainda não jogou nesta semana",
+ "Reach wave %d in a normal run to unlock": "Abre ao chegar à onda %d em uma partida normal",
+ "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Este herói é igual para todos. Seus itens e melhorias esperam por você lá fora."
 }
