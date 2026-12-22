@@ -31,8 +31,12 @@ final class PlatformTests: XCTestCase {
 
     /// Другая игра на движке не получает служб демо-игры
     func testSkinDoesNotInheritServices() {
-        XCTAssertNil(Skin.load(id: "night").platform.gameCenter)
-        XCTAssertFalse(Skin.load(id: "night").platform.cloudSave)
+        var base = Skin.current
+        base.platform.gameCenter = .init()
+        base.platform.cloudSave = true
+        let skin = SkinConfig().apply(to: base, id: "other", roots: ["other"], bundle: .main)
+        XCTAssertNil(skin.platform.gameCenter)
+        XCTAssertFalse(skin.platform.cloudSave)
     }
 
     func testFieldsAreRead() throws {

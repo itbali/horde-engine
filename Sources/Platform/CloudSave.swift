@@ -372,7 +372,7 @@ extension CloudSave {
         guard PlatformConfig.current.cloudSave else { return nil }
         #if DEBUG
         // Отладочная сборка облако игрока не трогает: `-cloudSave` — настоящее, `-demoCloud` — ненастоящее, с чужим сохранением
-        if PlatformConfig.hasArgument("-demoCloud") { return demo() }
+        if PlatformConfig.hasArgument("-demoCloud") || PlatformConfig.hasArgument("-demoCloudNew") { return demo() }
         guard PlatformConfig.hasArgument("-cloudSave") else { return nil }
         #endif
         return CloudSave(store: NSUbiquitousKeyValueStore.default, device: UIDevice.current.model, load: loadGame, apply: applyGame)
@@ -399,7 +399,8 @@ extension CloudSave {
         func synchronize() -> Bool { true }
     }
 
-    /// `-demoCloud`: в «облаке» лежит сохранение другого устройства; выбор облака только печатается, сохранение не меняется
+    /// `-demoCloud`: в «облаке» лежит сохранение другого устройства; выбор облака только печатается, сохранение не меняется.
+    /// `-demoCloudNew` — то же на новом устройстве: облако берётся само
     private static func demo() -> CloudSave? {
         guard var other = loadGame() else { return nil }
         other.wave += 14
@@ -415,7 +416,7 @@ extension CloudSave {
         defaults.removePersistentDomain(forName: "demo_cloud")
         return CloudSave(store: store, defaults: defaults, device: UIDevice.current.model, load: {
             var save = loadGame()
-            save?.isFresh = false
+            save?.isFresh = PlatformConfig.hasArgument("-demoCloudNew")
             return save
         }, apply: { save in
             print("CLOUD demo: взяли бы облако, волна \(save.wave)")

@@ -295,7 +295,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 **Отладка.** Отладочная сборка наружу ничего не отправляет, запуски `-demo…` и тесты сами окон не показывают.
 Аргументы: `-demoReview` — просить оценку после каждого босса; `-gameCenterLog` — печатать, что ушло бы в Game Center;
 `-demoReminder` — окно о напоминании сразу и список поставленных уведомлений в лог; `-demoCloud` — окно двух сохранений с
-ненастоящим облаком (прогресс не меняется); `-cloudSave` — настоящий iCloud из отладочной сборки. В DEV-панели:
+ненастоящим облаком (прогресс не меняется), `-demoCloudNew` — новое устройство берёт прогресс из такого облака; `-cloudSave` — настоящий iCloud из отладочной сборки. В DEV-панели:
 WAVE → CHOICE WINDOWS → BOSS VICTORY, GAME OVER, SHARE CARD. Настоящие Game Center и iCloud проверяются в
 TestFlight, облако — на двух устройствах с одним Apple ID.
 

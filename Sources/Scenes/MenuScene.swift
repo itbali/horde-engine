@@ -61,15 +61,22 @@ final class MenuScene: SKScene {
             Self.restored = false
             showMessage(L("PROGRESS RESTORED"), [L("Your progress from iCloud is on this device.")])
         }
-        CloudSave.shared?.onExternalChange = { [weak self] in self?.checkCloud() }
+        CloudSave.shared?.onExternalChange = { [weak self] in self?.whenOnScreen { $0.checkCloud() } }
         checkCloud()
         if classOverlay == nil, DailyReminder.shouldAsk { showReminder() }
         DailyReminder.refresh()
     }
 
+    /// Меню появляется и уходит с переходом, и всё это время `view.scene` — другая сцена. Появится — сделаем после
+    /// перехода; уходит — действия сцены стоят, и работа не выполнится: сохранение под начавшимся забегом не меняем
+    private func whenOnScreen(_ work: @escaping (MenuScene) -> Void) {
+        if view?.scene === self { return work(self) }
+        run(.sequence([.wait(forDuration: 0.1), .run { [weak self] in self?.whenOnScreen(work) }]))
+    }
+
     private func checkCloud() {
-        // Окно открыто или меню уже уходит с экрана — сверка в следующий показ меню
-        guard let cloud = CloudSave.shared, classOverlay == nil, view?.scene === self else { return }
+        // Окно открыто — сверка в следующий показ меню
+        guard let cloud = CloudSave.shared, classOverlay == nil else { return }
         switch cloud.sync(canReplace: true) {
         case .adopted(let restored):
             if restored { Telemetry.cloudRestored(wave: ProgressionStore.data.maxWaveReached) }
@@ -83,10 +90,11 @@ final class MenuScene: SKScene {
     private func reload(restored: Bool) {
         Self.restored = restored
         DispatchQueue.main.async { [weak self] in
-            guard let self, let view = self.view, view.scene === self else { return }
-            let fresh = MenuScene(size: self.size)
-            fresh.scaleMode = self.scaleMode
-            view.presentScene(fresh)
+            self?.whenOnScreen { menu in
+                let fresh = MenuScene(size: menu.size)
+                fresh.scaleMode = menu.scaleMode
+                menu.view?.presentScene(fresh)
+            }
         }
     }
 
