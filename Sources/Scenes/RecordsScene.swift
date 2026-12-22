@@ -165,7 +165,7 @@ final class RecordsScene: MenuPageScene {
         let next = ProgressionStore.data.prestige + 1
         let confirm = ConfirmOverlay(
             sceneSize: size, title: L("PRESTIGE %d?", next),
-            message: L("Waves start from 1. Forever: +%d%% damage, +%d%% coins", 5 * next, 10 * next),
+            message: Prestige.offer(next),
             confirmTitle: L("PRESTIGE"))
         confirm.position = CGPoint(x: size.width / 2, y: size.height / 2)
         confirm.zPosition = 100

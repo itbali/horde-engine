@@ -96,6 +96,21 @@ final class MetaTests: XCTestCase {
 
     // MARK: Престиж и мастерство
 
+    /// Проценты в подписи и в окне подтверждения — те же, что действуют в бою
+    func testPrestigeTextsUseRules() {
+        let language = Localization.choice
+        defer { Localization.choice = language }
+        Localization.choice = .en
+        let rules = GameRules.current.prestige
+        for level in [1, 3, rules.maxLevel] {
+            let bonus = Prestige.bonus(level)
+            XCTAssertEqual(Double(bonus.damage), rules.damagePerLevel * Double(level) * 100, accuracy: 0.5)
+            XCTAssertEqual(Double(bonus.coins), rules.coinsPerLevel * Double(level) * 100, accuracy: 0.5)
+            XCTAssertTrue(Prestige.offer(level).contains("+\(bonus.damage)% damage, +\(bonus.coins)% coins"))
+        }
+        XCTAssertTrue(Prestige.about.contains("wave \(rules.requiredWave) ") && Prestige.about.contains("+\(Prestige.bonus(1).damage)% damage"))
+    }
+
     func testPrestigeNeedsWave100AndResetsWaves() {
         var data = ProgressionData()
         data.maxWaveReached = 99
