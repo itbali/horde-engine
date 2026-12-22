@@ -121,7 +121,8 @@ final class RecordsScene: MenuPageScene {
             note.verticalAlignmentMode = .top
             note.numberOfLines = 0
             note.lineBreakMode = .byWordWrapping
-            note.preferredMaxLayoutWidth = 340
+            // Лёжа справа внизу кнопка «Назад»: уже неё
+            note.preferredMaxLayoutWidth = portrait ? 340 : 305
             note.position = CGPoint(x: leftX, y: y + 2)
             content.addChild(note)
             y -= note.frame.height
