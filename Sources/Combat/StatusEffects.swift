@@ -46,7 +46,7 @@ final class StatusEffectsComponent: Component {
     /// Бафф «Unstoppable»: не действуют замедление, заморозка и оглушение (огонь и яд — действуют)
     var controlImmune = false
     /// Куда наносить тики DoT (ставит владелец)
-    var onTickDamage: ((Int) -> Void)?
+    var onTickDamage: ((Int, StatusKind) -> Void)?
     /// Высота владельца — для позиции иконок над головой
     var iconAnchorY: CGFloat = 40
     /// Множитель DoT: у врагов 2.0.1 HP единицы, огонь/яд по ним — ~1.5 и ~0.7 урона в секунду
@@ -121,7 +121,7 @@ final class StatusEffectsComponent: Component {
                     if pendingDoT >= 1 {
                         let whole = Int(pendingDoT)
                         pendingDoT -= CGFloat(whole)
-                        onTickDamage?(whole)
+                        onTickDamage?(whole, kind)
                     }
                 }
             }

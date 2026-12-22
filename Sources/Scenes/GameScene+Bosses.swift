@@ -53,16 +53,16 @@ extension GameScene {
             self?.enemyAttacks?.shieldSparks(at: shielded.position, radius: shielded.bodyRadius, from: origin)
         }
         boss.onWisps = { [weak self] origin, count, damage in
-            self?.homingWisps(from: origin, count: count, damage: damage, sound: type.def.sounds["wisps"])
+            self?.homingWisps(from: origin, count: count, damage: damage, sound: type.def.sounds["wisps"], by: .boss(type.rawValue))
         }
-        boss.onPuddle = { [weak self] point, tick in self?.poisonPuddle(at: point, tickDamage: tick) }
+        boss.onPuddle = { [weak self] point, tick in self?.poisonPuddle(at: point, tickDamage: tick, by: .boss(type.rawValue)) }
         boss.onTeleport = { [weak self] caster in self?.blinkPoint(for: caster) }
         boss.onShoot = { [weak self] origin, damage, speed in
             // Свой снаряд и звук (`shot` в пакете; у боссов первой игры — огненный плазменный заряд и голубой лазер)
             let shot = type.def.shot
             self?.enemyShoot(from: origin, damage: damage, speed: speed,
                              color: SKColor(red: 1, green: 0.35, blue: 0.2, alpha: 1), radius: 11, effect: shot.effect,
-                             extent: 110)
+                             extent: 110, by: .boss(type.rawValue))
             if let sound = shot.sound { SFXManager.shared.play(named: sound, fallback: nil, volume: shot.volume) }
         }
         boss.onAreaAttack = { [weak self] center, radius, damage, status, color in
@@ -94,7 +94,7 @@ extension GameScene {
                 Haptics.rumble(pulses: 3, interval: 0.07, start: reach <= radius ? 1 : 0.45)
             }
             if hypot(self.player.position.x - center.x, self.player.position.y - center.y) <= radius {
-                self.player.takeDamage(damage, source: .explosion)
+                self.player.takeDamage(damage, source: .explosion, by: .boss(type.rawValue))
                 if let status { self.player.statuses.apply(status.0, duration: status.1) }
             }
         }
@@ -151,6 +151,7 @@ extension GameScene {
         }
         hud.showBanner(L("BOSS DEFEATED! +%d", lastBossReward), color: DialogOverlay.gold, duration: 2.5)
         hitStop(0.14)
+        slow(.bossDeath)
         SFXManager.shared.play(named: "boss_death_" + boss.type.art, fallback: .bossDeath)
         Haptics.heavy()
         hud.hideBoss()

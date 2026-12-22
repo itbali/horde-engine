@@ -365,6 +365,8 @@ extension CloudSave {
         ProgressionStore.saveNow()
         InventoryStore.data = InventoryStore.refreshedStats(inventory)
         RunHistory.replace(with: history)
+        // Незаконченный забег — от прежнего прогресса
+        RunSaveStore.clear()
         return true
     }
 

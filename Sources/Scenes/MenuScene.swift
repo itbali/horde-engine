@@ -65,6 +65,32 @@ final class MenuScene: SKScene {
         checkCloud()
         if classOverlay == nil, DailyReminder.shouldAsk { showReminder() }
         DailyReminder.refresh()
+        // Незаконченный забег — один раз за запуск; дальше напомнит «Играть»
+        if classOverlay == nil, !Self.resumeOffered, let save = RunSaveStore.current() {
+            Self.resumeOffered = true
+            showResume(save, newRun: nil)
+        }
+    }
+
+    /// Окно незаконченного забега в этом запуске уже показано (или игрок сам отложил забег — он помнит)
+    static var resumeOffered = false
+
+    /// `newRun` — игрок шёл начать новый забег; nil — предложение при запуске
+    private func showResume(_ save: RunSave, newRun: (() -> Void)?) {
+        let window = ResumeOverlay(sceneSize: size, save: save, choosing: newRun != nil)
+        window.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        window.zPosition = 100
+        window.onClose = { [weak self] in
+            self?.classOverlay?.removeFromParent()
+            self?.classOverlay = nil
+        }
+        window.onNewRun = newRun
+        window.onContinue = { [weak self] in
+            guard let view = self?.view, let scene = GameScene.resuming(size: view.bounds.size) else { return }
+            view.presentScene(scene, transition: .fade(withDuration: 0.5))
+        }
+        addChild(window)
+        classOverlay = window
     }
 
     /// Меню появляется и уходит с переходом, и всё это время `view.scene` — другая сцена. Появится — сделаем после
@@ -295,7 +321,8 @@ final class MenuScene: SKScene {
         switch action {
         case .quickPlay:
             // QUICK PLAY — сразу с самой дальней достигнутой волны
-            startRun(wave: ProgressionStore.data.maxWaveReached)
+            let start: () -> Void = { [weak self] in self?.startRun(wave: ProgressionStore.data.maxWaveReached) }
+            if let save = RunSaveStore.current() { showResume(save, newRun: start) } else { start() }
         case .newGame:
             confirmNewGame()
         case .armory:

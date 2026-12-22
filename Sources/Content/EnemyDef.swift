@@ -146,6 +146,8 @@ final class EnemyDef: Decodable {
     /// Ключи перевода: имя и описание в бестиарии
     let name: String
     let about: String
+    /// Необязательно: ключ перевода — совет на экране гибели, если добил этот враг (нет — общий по виду удара)
+    let deathTip: String?
     /// Волна появления в пуле спавна; nil — только по призыву босса
     let unlockWave: Int?
     let coins: Int
@@ -172,7 +174,7 @@ final class EnemyDef: Decodable {
     let stats: Stats
 
     private enum Keys: String, CodingKey {
-        case id, sprite, name, about, unlockWave, coins, rangedThreat, contact, damageTaken, elements, immune, aimWeight, shield
+        case id, sprite, name, about, deathTip, unlockWave, coins, rangedThreat, contact, damageTaken, elements, immune, aimWeight, shield
         case raisable, keepDistance, special, onDeath, emerge
         case hp, speed, height, damage, weight, reach, explodesOnAttack, ethereal
     }
@@ -183,6 +185,7 @@ final class EnemyDef: Decodable {
         sprite = try c.decodeIfPresent(String.self, forKey: .sprite) ?? id
         name = try c.decode(String.self, forKey: .name)
         about = try c.decodeIfPresent(String.self, forKey: .about) ?? ""
+        deathTip = try c.decodeIfPresent(String.self, forKey: .deathTip)
         unlockWave = try c.decodeIfPresent(Int.self, forKey: .unlockWave)
         coins = try c.decodeIfPresent(Int.self, forKey: .coins) ?? 10
         rangedThreat = try c.decodeIfPresent(Bool.self, forKey: .rangedThreat) ?? false

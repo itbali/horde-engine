@@ -49,6 +49,8 @@ extension GameScene {
         pause.onSettings = { [weak self] in self?.presentSettings() }
         pause.onRestart = { [weak self] in self?.confirmRestart() }
         pause.onMainMenu = { [weak self] in
+            // Забег сохраняется — усиления не пропадут, спрашивать не о чем
+            if self?.savesRun == true { self?.suspendRun(); return }
             self?.confirmLosingBoosts(title: L("MAIN MENU"), confirmTitle: L("CONFIRM"),
                                       back: { [weak self] in self?.presentPause(returning: true) },
                                       leave: { [weak self] in self?.endRun(to: .menu) })
@@ -110,7 +112,7 @@ extension GameScene {
     func showBossVictory(boss: BossType, reward: Int, onContinue: (() -> Void)? = nil) {
         #if DEBUG
         if Bench.bot != nil {
-            if let onContinue { onContinue() } else { dismissOverlay(); waves.continueAfterBoss() }
+            if let onContinue { onContinue() } else { run.afterBoss = nil; dismissOverlay(); waves.continueAfterBoss() }
             return
         }
         #endif
@@ -127,6 +129,7 @@ extension GameScene {
                 })
         }
         victory.onContinue = onContinue ?? { [weak self] in
+            self?.run.afterBoss = nil
             self?.dismissOverlay()
             self?.waves.continueAfterBoss()
         }
@@ -136,7 +139,8 @@ extension GameScene {
 
     /// Выбор класса после первого босса — навсегда для сохранения.
     /// Новый класс меняет героя, поэтому следующая волна начинается новой сценой.
-    func showClassChoice() {
+    /// `resumed` — забег продолжен из записи: босс позади, эта сцена уже на следующей волне
+    func showClassChoice(resumed: Bool = false) {
         let select: (PlayerClass) -> Void = { [weak self] playerClass in
             guard let self else { return }
             ProgressionStore.data.selectedClass = playerClass.rawValue
@@ -150,10 +154,11 @@ extension GameScene {
                     ProgressionStore.data.skillLoadout.append(skill)
                 }
             }
-            self.showBossVictory(boss: BossType.forWave(self.waves.wave), reward: self.lastBossReward) { [weak self] in
+            let start: () -> Void = { [weak self] in
                 guard let self, !self.isExiting, let view = self.view else { return }
                 self.isExiting = true
-                var next = self.waves.wave + 1
+                self.run.afterBoss = nil
+                var next = self.waves.wave + (resumed ? 0 : 1)
                 #if DEBUG
                 // Полигон: REPEAT и STOP — та же волна; STOP — и стоит, как после любой волны
                 if Sandbox.isActive {
@@ -162,7 +167,7 @@ extension GameScene {
                 }
                 #endif
                 ProgressionStore.reachWave(next)
-                self.finishRunStats(died: false)
+                self.finishRunStats(died: false, record: !resumed || self.kills > 0)
                 #if DEBUG
                 self.closeBenchScene()
                 let instant = BenchDriver.steps != nil
@@ -172,6 +177,11 @@ extension GameScene {
                 let scene = GameScene(size: view.bounds.size, startWave: next, run: self.run)
                 scene.scaleMode = .resizeFill
                 if instant { view.presentScene(scene) } else { view.presentScene(scene, transition: .fade(withDuration: 0.4)) }
+            }
+            if resumed {
+                start()
+            } else {
+                self.showBossVictory(boss: BossType.forWave(self.waves.wave), reward: self.lastBossReward, onContinue: start)
             }
         }
         #if DEBUG

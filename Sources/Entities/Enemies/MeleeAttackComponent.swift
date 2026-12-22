@@ -58,7 +58,7 @@ final class MeleeAttackComponent: Component {
         timeSinceAttack = 0
         onAttack?()
         // Удар подрывника — это его взрыв: не уворачивается
-        let landed = target.takeDamage(damage, source: explodesOnAttack ? .explosion : .melee)
+        let landed = target.takeDamage(damage, source: explodesOnAttack ? .explosion : .melee, by: .of(entity))
         // «Шипы» усилений: ударивший вплотную получает в ответ
         if landed, target.extras.thorns > 0 {
             (entity as? DamageableTarget)?.receiveDamage(target.extras.thorns, isCrit: false)

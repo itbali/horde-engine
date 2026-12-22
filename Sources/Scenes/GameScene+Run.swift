@@ -61,6 +61,18 @@ extension GameScene {
         #endif
     }
 
+    /// Карточки следующего выбора — заранее: они в записи забега, и выход из игры их не перемешивает
+    func preparePerks(source: String) {
+        #if DEBUG
+        if Bench.bot != nil { return }
+        #endif
+        var rng = SystemRandomNumberGenerator()
+        let offer = RunPerk.roll(taken: run.perks, loadout: weaponLoadout, tools: run.tools, using: &rng)
+        run.pending = PendingOffer(perks: offer.map(\.rawValue), source: source)
+        // Отложенное показано — дальше как все; в этом же окне можно отложить снова
+        run.tools.held = nil
+    }
+
     /// Окно «1 из 3»; третьей карточкой — готовая эволюция оружия. Выбирать не из чего — сразу `next`
     func showPerkChoice(source: String = "wave", then next: @escaping () -> Void) {
         let evolution = daily == nil ? WeaponEvolution.ready(weaponLoadout, taken: run.perks, wave: waves.wave) : nil
@@ -78,21 +90,81 @@ extension GameScene {
             return
         }
         #endif
-        var rng = SystemRandomNumberGenerator()
-        let offer = RunPerk.offer(taken: run.perks, loadout: weaponLoadout, using: &rng)
-        guard !offer.isEmpty || evolution != nil else { next(); return }
-        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, evolution: evolution)
-        choice.onSelect = { [weak self, weak choice] perk in
-            self?.gainPerk(perk, source: source)
+        if run.pending?.source != source { preparePerks(source: source) }
+        let offer = (run.pending?.perks ?? []).compactMap(RunPerk.init(rawValue:))
+        guard !offer.isEmpty || evolution != nil else { run.pending = nil; next(); return }
+        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, evolution: evolution, tools: perkToolItems,
+                                       held: run.tools.held, coins: ProgressionStore.data.coins)
+        let finish: () -> Void = { [weak self, weak choice] in
+            self?.run.pending = nil
             choice?.removeFromParent()
             next()
+            self?.saveRun()
         }
-        choice.onEvolve = { [weak self, weak choice] evolution in
+        choice.onSelect = { [weak self] perk in
+            if self?.run.tools.held == perk.rawValue { self?.run.tools.held = nil }
+            self?.gainPerk(perk, source: source)
+            finish()
+        }
+        choice.onEvolve = { [weak self] evolution in
             self?.evolve(evolution)
-            choice?.removeFromParent()
-            next()
+            finish()
+        }
+        choice.onTool = { [weak self] tool, perk in
+            guard let self, self.usePerkTool(tool, on: perk) else { return }
+            self.saveRun()
+            self.showPerkChoice(source: source, then: next)
         }
         presentOverlay(choice)
+    }
+
+    // MARK: Перевыбор усилений (`rules.json` → `perkTools`)
+
+    /// Кнопки окна выбора: сколько осталось и сколько стоит следующий раз
+    private var perkToolItems: [PerkChoiceOverlay.Tool] {
+        guard let rules = GameRules.current.perkTools else { return [] }
+        return PerkTool.allCases.compactMap { tool in
+            guard rules.rule(tool) != nil else { return nil }
+            let left = rules.left(tool, state: run.tools), cost = rules.cost(tool, wave: waves.wave, state: run.tools)
+            return .init(tool: tool, left: left, cost: cost, enabled: left > 0 && ProgressionStore.data.coins >= cost)
+        }
+    }
+
+    /// Воспользоваться инструментом: списать монеты и поправить карточки. `perk` — какую убрать или отложить
+    func usePerkTool(_ tool: PerkTool, on perk: RunPerk?) -> Bool {
+        guard let rules = GameRules.current.perkTools, rules.left(tool, state: run.tools) > 0, var pending = run.pending else { return false }
+        let cost = rules.cost(tool, wave: waves.wave, state: run.tools)
+        guard ProgressionStore.data.coins >= cost else { return false }
+        let shown = pending.perks.compactMap(RunPerk.init(rawValue:))
+        var rng = SystemRandomNumberGenerator()
+        var tools = run.tools
+        switch tool {
+        case .reroll:
+            // Отложенное остаётся на месте, остальные карточки — другие
+            pending.perks = RunPerk.roll(taken: run.perks, loadout: weaponLoadout, tools: tools, avoiding: shown, using: &rng).map(\.rawValue)
+        case .ban:
+            guard let perk, let index = pending.perks.firstIndex(of: perk.rawValue) else { return false }
+            tools.banned.append(perk.rawValue)
+            if tools.held == perk.rawValue { tools.held = nil }
+            pending.perks.remove(at: index)
+            // На её место — новая; нет другой — карточек меньше
+            var free = tools
+            free.held = nil
+            let next = RunPerk.roll(taken: run.perks, loadout: weaponLoadout, tools: free, avoiding: shown, count: shown.count, using: &rng)
+            if let fresh = next.first(where: { !pending.perks.contains($0.rawValue) }) { pending.perks.insert(fresh.rawValue, at: index) }
+        case .hold:
+            guard let perk, tools.held != perk.rawValue, pending.perks.contains(perk.rawValue) else { return false }
+            tools.held = perk.rawValue
+        }
+        tools.uses[tool.rawValue, default: 0] += 1
+        run.tools = tools
+        run.pending = pending
+        ProgressionStore.data.coins -= cost
+        if tracksTelemetry {
+            Telemetry.perkTool(tool.rawValue, perk: perk?.rawValue, wave: waves.wave)
+            if cost > 0 { Telemetry.spend(coins: cost, item: tool.rawValue, category: "perk_tool") }
+        }
+        return true
     }
 
     /// После босса: по `perkChoice` пакета (поля нет — выбор всегда, как раньше)
@@ -113,6 +185,7 @@ extension GameScene {
         if Sandbox.isActive { event = false }
         #endif
         guard perks || event else { return }
+        if perks { preparePerks(source: "wave") }
         worldNode.run(.sequence([.wait(forDuration: min(1, WaveSystem.breakDuration / 2)), .run { [weak self] in
             guard let self, self.state == .playing else { return }
             if perks { self.showPerkChoice { [weak self] in self?.dismissOverlay() } } else { self.showRunEvent() }
@@ -252,9 +325,9 @@ extension GameScene {
             if let answer {
                 let choice = event.choices[answer]
                 pay(choice.cost, event: event)
-                if let outcome = RunEvents.outcome(choice, using: &bot.rng) {
-                    _ = resolve(outcome, choice: choice, event: event, using: &bot.rng)
-                    ambush(outcome.ambush)
+                if let outcome = RunEvents.outcomeIndex(choice, using: &bot.rng) {
+                    _ = resolve(CurseSource(event: event.id, choice: answer, outcome: outcome), event: event, using: &bot.rng)
+                    ambush(choice.outcomes?[outcome].ambush)
                 }
             }
             return
@@ -279,11 +352,14 @@ extension GameScene {
             if self.tracksTelemetry { Telemetry.eventAnswered(event.id, choice: index + 1, wave: self.waves.wave) }
             self.pay(choice.cost, event: event)
             var rng = SystemRandomNumberGenerator()
-            guard let outcome = RunEvents.outcome(choice, using: &rng) else { self.dismissOverlay(); return }
-            window.showResult(self.resolve(outcome, choice: choice, event: event, using: &rng)) { [weak self] in
+            guard let outcome = RunEvents.outcomeIndex(choice, using: &rng) else { self.dismissOverlay(); return }
+            let source = CurseSource(event: event.id, choice: index, outcome: outcome)
+            window.showResult(self.resolve(source, event: event, using: &rng)) { [weak self] in
                 self?.dismissOverlay()
-                self?.ambush(outcome.ambush)
+                self?.ambush(choice.outcomes?[outcome].ambush)
             }
+            // Итог виден — он уже в записи: закрыть игру от проклятия не поможет
+            self.saveRun()
         }
         presentOverlay(window)
     }
@@ -302,23 +378,21 @@ extension GameScene {
     }
 
     /// Выдать итог (кроме засады — она после закрытия окна) и описать его строками окна
-    private func resolve(_ outcome: RunEventDef.Outcome, choice: RunEventDef.Choice, event: RunEventDef,
-                         using rng: inout some RandomNumberGenerator) -> [EventOverlay.Line] {
+    private func resolve(_ source: CurseSource, event: RunEventDef, using rng: inout some RandomNumberGenerator) -> [EventOverlay.Line] {
         var lines: [EventOverlay.Line] = []
+        guard let outcome = event.choices[source.choice].outcomes?[source.outcome] else { return lines }
         if let details = outcome.details { lines.append(.init(text: L(details))) }
         let reward = outcome.reward
-        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, using: &rng) {
+        let pool = RunPerk.allCases.filter { !run.tools.banned.contains($0.rawValue) }
+        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, from: pool, using: &rng) {
             gainPerk(perk, source: "event")
             lines.append(.init(text: "\(perk.title): \(perk.details)", icon: UIIcon.texture(perk.icon), color: perk.rarity.accent ?? DialogOverlay.green))
         }
         // Проклятие раньше лечения: доля — от нового максимума здоровья
-        if let curse = outcome.curse {
-            let title = curse.title.map { L($0) } ?? L(event.title)
-            let details = curse.details.map { L($0) } ?? choice.details.map { L($0) } ?? ""
-            run.curses.append(.init(effect: curse.effect, wavesLeft: curse.waves, title: title, details: details,
-                                    icon: curse.icon ?? event.icon))
+        if let curse = RunState.ActiveCurse(source: source, events: [event]) {
+            run.curses.append(curse)
             runChanged(healing: false)
-            lines.append(.init(text: L("Curse for %d waves: %@", curse.waves, curse.details == nil ? title : details),
+            lines.append(.init(text: L("Curse for %d waves: %@", curse.wavesLeft, outcome.curse?.details == nil ? curse.title : curse.details),
                                icon: UIIcon.texture("skull"), color: DialogOverlay.red))
         }
         if let heal = reward?.heal, heal > 0 {

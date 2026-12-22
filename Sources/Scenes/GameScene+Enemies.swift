@@ -28,6 +28,7 @@ extension GameScene {
                 return
             }
             self.waves.registerKill()
+            self.slowOnLastEnemy()
             self.rememberCorpse(dead)
             // Брызги на земле — под трупом, над фоном; труп теперь падает сам, брызги — скромнее
             if let splat = VFX.play("splat", at: dead.position, extent: dead.type.stats.height * 1.1, in: self.worldNode,
@@ -97,7 +98,7 @@ extension GameScene {
                 // Подрывник: тот же взрыв, что у гранат, перекрашенный в кислотно-зелёный (scripts/sprites/recolor_effect.py)
                 burst(effect, at: enemy.position, radius: radius, color: color?.color ?? .orange)
                 if hypot(player.position.x - enemy.position.x, player.position.y - enemy.position.y) < radius {
-                    player.takeDamage(damage, source: .explosion)
+                    player.takeDamage(damage, source: .explosion, by: .of(enemy))
                     if let status { player.statuses.apply(status.kind, duration: status.duration) }
                 }
             case .toxicCloud(let baseTick):
@@ -105,6 +106,7 @@ extension GameScene {
                 let tick = enemyAttacks?.damage(CGFloat(baseTick), from: enemy) ?? baseTick
                 let cloud = ToxicCloudHazard(tickDamage: tick)
                 cloud.position = enemy.position
+                cloud.origin = .of(enemy)
                 worldNode.addChild(cloud)
                 worldEffects.append(cloud)
             case .split(let sound):
@@ -205,7 +207,7 @@ extension GameScene {
     }
 
     /// Огоньки ведьмы: летят от неё веером медленнее героя и доворачивают к нему (`enemyShots.homing`), живут 4 с
-    func homingWisps(from origin: CGPoint, count: Int, damage: Int, sound: String?) {
+    func homingWisps(from origin: CGPoint, count: Int, damage: Int, sound: String?, by attacker: DamageOrigin? = nil) {
         let base = atan2(player.position.y - origin.y, player.position.x - origin.x)
         let speed = player.stats.moveSpeed * 0.8
         for i in 0..<count {
@@ -219,16 +221,17 @@ extension GameScene {
             orb.zPosition = GameConfig.Z.projectiles
             orb.run(.repeatForever(.sequence([.scale(to: 1.25, duration: 0.15), .scale(to: 0.9, duration: 0.15)])))
             worldNode.addChild(orb)
-            enemyShots.append((orb, CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), 4, damage, nil, 1.6))
+            enemyShots.append((orb, CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), 4, damage, nil, 1.6, attacker))
         }
         if let sound { SFXManager.shared.play(named: sound, fallback: nil, volume: 0.35) }
     }
 
     /// Лужа ведьмы — болотная версия облака радиоактивного (`ToxicCloudHazard`): 7 с, живых не больше 4
-    func poisonPuddle(at point: CGPoint, tickDamage: Int) {
+    func poisonPuddle(at point: CGPoint, tickDamage: Int, by attacker: DamageOrigin? = nil) {
         let puddle = ToxicCloudHazard(tickDamage: tickDamage, radius: BossEntity.puddleRadius, lifetime: 7,
                                       tint: SKColor(red: 0.35, green: 0.7, blue: 0.2, alpha: 1))
         puddle.position = point
+        puddle.origin = attacker
         worldNode.addChild(puddle)
         worldEffects.append(puddle)
         poisonPuddles.removeAll { $0.parent == nil }
@@ -271,12 +274,12 @@ extension GameScene {
         let special = enemy.type.def.special
         enemyShoot(from: enemy.position, damage: damage, speed: 420 * EnemyType.worldScale,
                    color: special?.color?.color ?? SKColor(red: 0.6, green: 0.85, blue: 0.15, alpha: 1),
-                   effect: special?.effect ?? "acid")
+                   effect: special?.effect ?? "acid", by: .of(enemy))
     }
 
     /// Вражеский снаряд; `effect` — покадровый вид (кислота: ряд fly в полёте, splash при попадании)
     func enemyShoot(from origin: CGPoint, damage: Int, speed: CGFloat, color: SKColor, radius: CGFloat = 8,
-                            effect: String? = nil, extent: CGFloat? = nil) {
+                            effect: String? = nil, extent: CGFloat? = nil, by attacker: DamageOrigin? = nil) {
         let dx = player.position.x - origin.x, dy = player.position.y - origin.y
         let length = max(0.001, hypot(dx, dy))
         let shot: SKNode
@@ -294,7 +297,7 @@ extension GameScene {
         shot.zPosition = GameConfig.Z.projectiles
         worldNode.addChild(shot)
         enemyShots.append((shot, CGVector(dx: dx / length * speed, dy: dy / length * speed), 5, damage,
-                           effect != nil ? effect : nil, 0))
+                           effect != nil ? effect : nil, 0, attacker))
     }
 
     /// Screamer: оглушает игрока на 0.5 с, волна от крика
@@ -334,7 +337,7 @@ extension GameScene {
             shot.node.position.y += shot.velocity.dy * CGFloat(dt)
             let dx = player.position.x - shot.node.position.x, dy = player.position.y - shot.node.position.y
             if dx * dx + dy * dy < hitRadius * hitRadius {
-                player.takeDamage(shot.damage, source: .projectile)
+                player.takeDamage(shot.damage, source: .projectile, by: shot.origin)
                 if let splash = shot.splash {
                     VFX.play(splash, anim: "splash", at: shot.node.position, extent: 70, in: worldNode)
                 }

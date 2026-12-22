@@ -68,7 +68,7 @@ final class EnemyAttacks {
         world.run(.sequence([.wait(forDuration: 0.25), .run { [weak imp, weak player] in
             guard let imp, !imp.isDead, let player else { return }
             guard Self.inFlame(player.position, origin: mouth, angle: angle) else { return }
-            player.takeDamage(hit, source: .projectile)
+            player.takeDamage(hit, source: .projectile, by: .of(imp))
             player.statuses.apply(.burn, duration: 2)
         }]))
     }
@@ -127,7 +127,7 @@ final class EnemyAttacks {
             guard let player,
                   Self.distance(player.position, toBeamFrom: origin, angle: angle, length: Self.laserLength) <= Self.laserHalfWidth
             else { return }
-            player.takeDamage(hit, source: .projectile)
+            player.takeDamage(hit, source: .projectile, by: .of(crystal))
             player.statuses.apply(.slow, duration: 1.5)
         }]))
     }
@@ -185,13 +185,13 @@ final class EnemyAttacks {
         shell.run(.group([.sequence([up, down]), .rotate(byAngle: -.pi * 3, duration: Self.grenadeFlight)]))
         carrier.run(.sequence([.move(to: landing, duration: Self.grenadeFlight), .removeFromParent()]))
 
-        let hit = damage(22, from: bot)
+        let hit = damage(22, from: bot), origin = DamageOrigin.of(bot)
         world.run(.sequence([.wait(forDuration: Self.grenadeFlight), .run { [weak self, weak player] in
             guard let self else { return }
             self.burst("explosion", landing, Self.grenadeRadius, orange)
             SFXManager.shared.play(.explosion, volume: 0.6)
             guard let player, hypot(player.position.x - landing.x, player.position.y - landing.y) <= Self.grenadeRadius else { return }
-            player.takeDamage(hit, source: .explosion)
+            player.takeDamage(hit, source: .explosion, by: origin)
             Haptics.medium()
         }]))
     }
@@ -230,7 +230,7 @@ final class EnemyAttacks {
                 self.burst("shockwave", landing, Self.leapRadius, SKColor(red: 0.75, green: 0.65, blue: 0.5, alpha: 1))
                 if let sound = leaper.type.def.special?.sound { SFXManager.shared.play(named: sound, fallback: nil, volume: 0.35) }
                 guard let player, hypot(player.position.x - landing.x, player.position.y - landing.y) <= Self.leapRadius else { return }
-                player.takeDamage(hit, source: .melee)
+                player.takeDamage(hit, source: .melee, by: .of(leaper))
                 Haptics.medium()
             },
         ]), withKey: "leap")
@@ -255,7 +255,7 @@ final class EnemyAttacks {
             burst("shockwave", digger.position, Self.burrowRadius, dirt)
             SFXManager.shared.play(.explosion, volume: 0.35)
             guard hypot(player.position.x - digger.position.x, player.position.y - digger.position.y) <= Self.burrowRadius else { return }
-            player.takeDamage(damage(24, from: digger), source: .melee)
+            player.takeDamage(damage(24, from: digger), source: .melee, by: .of(digger))
             Haptics.medium()
         }
     }
@@ -289,6 +289,8 @@ final class ToxicCloudHazard: SKNode, WorldEffect {
     private var tickTimer: TimeInterval = 0
     /// Урон за тик (раз в 0,5 с) — от волны, на которой умер враг
     private let tickDamage: Int
+    /// Чьё облако — для экрана гибели
+    var origin: DamageOrigin?
     let radius: CGFloat
 
     /// Лужа болотной ведьмы (2.1) — то же облако, но своего радиуса, срока и болотного цвета
@@ -331,7 +333,7 @@ final class ToxicCloudHazard: SKNode, WorldEffect {
         tickTimer = 0.5
         if hypot(player.position.x - position.x, player.position.y - position.y) <= radius {
             player.statuses.apply(.poison, duration: 2)
-            player.takeDoTDamage(tickDamage)
+            player.takeDoTDamage(tickDamage, by: origin)
         }
         return true
     }

@@ -65,6 +65,69 @@ extension RunPerk {
     }
 }
 
+/// Перевыбор усилений в забеге — что уже сделано (`rules.json` → `perkTools`)
+struct PerkToolState: Codable, Equatable {
+    /// Сколько раз воспользовались: вид инструмента → раз
+    var uses: [String: Int] = [:]
+    /// Убранные до конца забега
+    var banned: [String] = []
+    /// Отложенное: точно будет в следующем выборе
+    var held: String?
+}
+
+/// Инструменты окна выбора усиления: другие карточки, убрать карточку до конца забега, отложить её на следующий выбор
+enum PerkTool: String, CaseIterable, CodingKey {
+    case reroll, ban, hold
+
+    var title: String {
+        switch self {
+        case .reroll: return L("REROLL")
+        case .ban: return L("BANISH")
+        case .hold: return L("HOLD")
+        }
+    }
+}
+
+extension GameRules.PerkTools {
+    func rule(_ tool: PerkTool) -> Tool? {
+        switch tool {
+        case .reroll: return reroll
+        case .ban: return ban
+        case .hold: return hold
+        }
+    }
+
+    /// Сколько раз ещё можно
+    func left(_ tool: PerkTool, state: PerkToolState) -> Int {
+        max(0, (rule(tool)?.perRun ?? 0) - (state.uses[tool.rawValue] ?? 0))
+    }
+
+    /// Цена следующего раза в монетах: первые `free` — бесплатно, дальше дорожает в `growth` раз
+    func cost(_ tool: PerkTool, wave: Int, state: PerkToolState) -> Int {
+        guard let rule = rule(tool), let cost = rule.cost else { return 0 }
+        let paid = (state.uses[tool.rawValue] ?? 0) - (rule.free ?? 0)
+        guard paid >= 0 else { return 0 }
+        return Int((Double(cost.int(wave)) * pow(rule.growth ?? 1, Double(paid))).rounded())
+    }
+}
+
+extension RunPerk {
+    /// Карточки следующего выбора: отложенное — первым, убранного нет; `avoiding` — по возможности не те же, что сейчас
+    static func roll(taken: [RunPerk], loadout: [WeaponType]?, tools: PerkToolState, avoiding: [RunPerk] = [], count: Int = 3,
+                     from all: [RunPerk] = allCases, using rng: inout some RandomNumberGenerator) -> [RunPerk] {
+        let pool = all.filter { !tools.banned.contains($0.rawValue) }
+        let held = tools.held.flatMap { id in eligible(taken: taken, loadout: loadout, from: pool).first { $0.rawValue == id } }
+        let start = held.map { [$0] } ?? []
+        let fresh = pool.filter { !avoiding.contains($0) && !start.contains($0) }
+        var result = start + offer(taken: taken, loadout: loadout, count: count - start.count, from: fresh, using: &rng)
+        // Новых не хватило — добираем из показанных
+        if result.count < count, !avoiding.isEmpty {
+            result += offer(taken: taken, loadout: loadout, count: count - result.count, from: pool.filter { !result.contains($0) }, using: &rng)
+        }
+        return result
+    }
+}
+
 /// Рулетка по весам: номер выпавшего, nil — выбирать не из чего
 enum Weighted {
     static func pick(_ weights: [Double], using rng: inout some RandomNumberGenerator) -> Int? {

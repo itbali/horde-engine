@@ -157,6 +157,7 @@ enum ProgressionStore {
     static func resetAll() {
         data = ProgressionData()
         saveNow()
+        RunSaveStore.clear()
     }
 
     // MARK: Удобные обёртки

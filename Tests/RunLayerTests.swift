@@ -581,7 +581,11 @@ final class RunLayerTests: XCTestCase {
         Telemetry.weaponEvolved(from: "a", to: "b", wave: 8)
         Telemetry.eventShown("e", wave: 4)
         Telemetry.eventAnswered("e", choice: 1, wave: 4)
-        XCTAssertEqual(recorder.events.map(\.name), ["perk_taken", "synergy_ready", "weapon_evolved", "run_event", "run_event_choice"])
+        Telemetry.perkTool("ban", perk: "p", wave: 4)
+        Telemetry.runSuspended(wave: 4)
+        Telemetry.runResumed(wave: 4, hours: 2)
+        XCTAssertEqual(recorder.events.map(\.name), ["perk_taken", "synergy_ready", "weapon_evolved", "run_event", "run_event_choice",
+                                                    "perk_tool", "run_suspend", "run_resume"])
         XCTAssertEqual(recorder.events[4].params["choice"] as? Int, 1)
     }
 }

@@ -68,7 +68,7 @@ final class GameScene: SKScene {
     /// Плевки spitter'ов (`spitterProjectiles`)
     /// `homing` — огоньки ведьмы: на сколько радиан в секунду снаряд поворачивает к герою (0 — летит прямо)
     var enemyShots: [(node: SKNode, velocity: CGVector, life: TimeInterval, damage: Int, splash: String?,
-                              homing: CGFloat)] = []
+                              homing: CGFloat, origin: DamageOrigin?)] = []
     /// Тела для некроманта (2.1): кто, где и когда умер; старше 15 с и сверх 40 — забываются
     var corpses: [(type: EnemyType, position: CGPoint, time: TimeInterval)] = []
     /// Лужи ведьмы (живых не больше 4) и лёд ледяных (не больше 6) — старые уступают место новым
@@ -264,6 +264,11 @@ final class GameScene: SKScene {
         // Лоадаут оружия из Armory (минимум один ствол)
         let progress = ProgressionStore.data
         weaponLoadout = progress.weaponLoadout.compactMap(WeaponType.init(rawValue:))
+        // Продолженный забег — со своим оружием: лоадаут Арсенала мог поменяться
+        if let resumed = run.resumed {
+            weaponLoadout = resumed.weapons.compactMap(WeaponType.init(rawValue:))
+            weaponIndex = weaponLoadout.indices.contains(resumed.weaponIndex) ? resumed.weaponIndex : 0
+        }
         if weaponLoadout.isEmpty { weaponLoadout = [.starting] }
         weaponLoadout = WeaponEvolution.apply(run.evolved, to: weaponLoadout)
         // Испытание дня — с одним стволом дня, даже если он ещё не куплен
@@ -285,7 +290,7 @@ final class GameScene: SKScene {
             dailyTimeLeft = daily.goal.timeLimit ?? 0
         }
 
-        player = PlayerEntity(playerClass: playerClass, weapon: weaponLoadout[0])
+        player = PlayerEntity(playerClass: playerClass, weapon: weaponLoadout[weaponIndex])
         player.position = .zero
         player.onDeath = { [weak self] in self?.gameOver() }
         player.onDodge = { [weak self] in self?.showDodge() }
@@ -304,6 +309,7 @@ final class GameScene: SKScene {
                                       })
         recomputeStats()
         player.heal(player.maxHP)
+        if let resumed = run.resumed { player.restore(hp: resumed.hp) }
 
         installAbilities()
         hud.installWeaponSlots(weaponLoadout)
@@ -375,7 +381,11 @@ final class GameScene: SKScene {
             }]))
         }
         let newRun = run.firstWave == nil
-        if newRun { run.firstWave = startWave }
+        if newRun {
+            run.firstWave = startWave
+            // Прежний незаконченный забег на этом кончается
+            if savesRun { RunSaveStore.abandon() }
+        }
         if tracksTelemetry {
             if newRun {
                 ReviewPrompt.runStarted(finished: RunHistory.records.runs)
@@ -386,6 +396,8 @@ final class GameScene: SKScene {
         }
         // Первая волна забега идёт сразу, без `onWaveStarted` — событие для неё бросаем здесь
         maybeStartEvent(startWave)
+        run.resumed = nil
+        saveRun()
         // Комикс-вступление перед первым забегом (если пакет его задал), затем — название карты
         run(.sequence([.wait(forDuration: 0.35), .run { [weak self] in self?.presentStory(StoryStore.startScene) }]))
         // Название карты в начале забега (если пакет его задал) — чуть погодя, когда сцена уже на экране
@@ -409,6 +421,8 @@ final class GameScene: SKScene {
         startZooIfRequested()
         #endif
 
+        finishPendingChoices()
+
         NotificationCenter.default.addObserver(
             self, selector: #selector(appWillResignActive),
             name: UIApplication.willResignActiveNotification, object: nil
@@ -417,6 +431,8 @@ final class GameScene: SKScene {
 
     @objc private func appWillResignActive() {
         if state == .playing { presentPause() }
+        if savesRun { flushMeta() }
+        saveRun()
         ProgressionStore.saveNow()
     }
 
@@ -443,9 +459,14 @@ final class GameScene: SKScene {
 
     override func update(_ currentTime: TimeInterval) {
         let rawDt = lastUpdateTime == 0 ? 0 : currentTime - lastUpdateTime
-        let dt = min(rawDt, 1.0 / 30.0)
-        lastUpdateTime = currentTime
+        // Время мира: не больше 1/30 с за кадр и медленнее в ключевые моменты (`SlowMotion`)
+        let frameTime = min(rawDt, 1.0 / 30.0)
+        let worldRuns = state == .dying || (state == .playing && hitStopRemaining <= 0)
+        let timeScale = worldRuns ? slowMotion.advance(frameTime) : 1
+        let dt = frameTime * timeScale
+        worldNode.speed = CGFloat(timeScale)
         frameDt = dt
+        lastUpdateTime = currentTime
         perfRawDt = rawDt
         PerfLog.beginFrame()
         #if DEBUG
@@ -474,6 +495,7 @@ final class GameScene: SKScene {
         // Иначе после подвисания телефона на 60–100 мс физика догоняла всё время разом, и герой
         // прыгал вперёд на 5–6 шагов за кадр (запись автора: 41–48 px за кадр вместо 7–8)
         physicsWorld.speed = rawDt > dt ? CGFloat(dt / rawDt) : 1
+        slowNearDeath()
         elapsed += dt
         #if DEBUG
         Bench.time += dt
@@ -533,6 +555,11 @@ final class GameScene: SKScene {
     }
 
     private var hitStopRemaining: TimeInterval = 0
+    /// Замедление времени мира и когда последний раз замедлялись на грани гибели
+    var slowMotion = SlowMotion()
+    var lastNearDeath: TimeInterval = -.greatestFiniteMagnitude
+    /// Здоровье было выше края — следующее падение снова замедлит
+    var nearDeathArmed = true
     private var hitStopCooldown: TimeInterval = 0
 
     /// Короткая заморозка мира — вес удара (`MetaStore.hitStop`). Мелкие — не чаще раза в 0,3 с,

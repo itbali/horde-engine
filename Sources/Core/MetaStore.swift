@@ -30,6 +30,12 @@ enum MetaStore {
         set { defaults.set(newValue, forKey: Key.hitStop) }
     }
 
+    /// Замедление в ключевые моменты, если оно есть в игре (`rules.json` → `slowMotion`); по умолчанию включено
+    static var slowMotion: Bool {
+        get { defaults.object(forKey: "settings_slowMotion") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "settings_slowMotion") }
+    }
+
     /// Режим для слабых телефонов: 30 к/с, без тумана, частиц и покадровой «жизни» декора,
     /// меньше пятен крови. Действует со следующего экрана (частота кадров — сразу)
     static var lowEndMode: Bool {

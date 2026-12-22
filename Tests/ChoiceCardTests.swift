@@ -47,6 +47,28 @@ final class ChoiceCardTests: XCTestCase {
         }
     }
 
+    /// С кнопками «перемешать / убрать / отложить» карточки ниже: текст в рамке, а кнопки их не задевают
+    func testPerkCardsWithToolsStayInsideFrame() {
+        for language in Language.allCases {
+            Localization.choice = language
+            for screen in screens {
+                let perks = RunPerk.allCases
+                for start in stride(from: 0, to: perks.count, by: 3) {
+                    let row = Array(perks[start..<min(start + 3, perks.count)])
+                    let overlay = PerkChoiceOverlay(sceneSize: screen, perks: row, taken: row + row,
+                                                    tools: PerkTool.allCases.map { .init(tool: $0, left: 2, cost: 1250, enabled: true) }, coins: 99_999)
+                    assertCardsInside(overlay, "\(language) \(screen) \(row)")
+                    let floor = overlay.children.filter { !($0 is GameButton) }.flatMap(\.children).compactMap { $0 as? SKSpriteNode }
+                        .filter { $0.size.width > 150 }.map { $0.parent!.position.y - $0.size.height / 2 }.min() ?? 0
+                    for (tool, button) in overlay.toolButtons {
+                        XCTAssertLessThanOrEqual(button.position.y + 20, floor + 1, "\(language) \(screen): кнопка на карточке")
+                        XCTAssertGreaterThanOrEqual((button.label?.fontSize ?? 0) * (button.label?.xScale ?? 1), 9, "\(language) \(screen) \(tool)")
+                    }
+                }
+            }
+        }
+    }
+
     /// Длинное описание переносится по словам, а не ужимается в нечитаемый кегль
     func testLongDetailsWrapInsteadOfShrinking() {
         Localization.choice = .ru
@@ -60,7 +82,7 @@ final class ChoiceCardTests: XCTestCase {
     }
 
     private func assertCardsInside(_ overlay: SKNode, _ context: String, file: StaticString = #filePath, line: UInt = #line) {
-        let cards = overlay.children.filter { $0.children.contains { ($0 as? SKSpriteNode)?.size.width ?? 0 > 150 } }
+        let cards = overlay.children.filter { !($0 is GameButton) && $0.children.contains { ($0 as? SKSpriteNode)?.size.width ?? 0 > 150 } }
         XCTAssertEqual(cards.count, 3, context, file: file, line: line)
         for card in cards {
             guard let frame = card.children.first as? SKSpriteNode else { continue }

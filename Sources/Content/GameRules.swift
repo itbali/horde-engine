@@ -24,6 +24,29 @@ struct GameRules: Decodable {
     let perkChoice: PerkChoice?
     /// Общие потолки усилений, сочетаний и проклятий забега; нет — без потолков
     let perkCaps: PerkCaps?
+    /// Незаконченный забег сохраняется, и его можно продолжить после закрытия игры (`RunSave`); нет — пропадает
+    let resumeRun: Bool?
+    /// Инструменты окна выбора усиления; нет — только сам выбор
+    let perkTools: PerkTools?
+    /// Замедление в ключевые моменты; нет — время идёт ровно
+    let slowMotion: SlowMotionRules?
+
+    /// Другие карточки (`reroll`), убрать карточку до конца забега (`ban`), отложить на следующий выбор (`hold`).
+    /// Нет инструмента — нет его кнопки
+    struct PerkTools: Decodable {
+        let reroll: Tool?
+        let ban: Tool?
+        let hold: Tool?
+
+        struct Tool: Decodable {
+            /// Сколько раз за забег и сколько из них бесплатно
+            let perRun: Int
+            let free: Int?
+            /// Цена в монетах по волне (нет — всегда бесплатно), каждый следующий раз дороже в `growth` раз
+            let cost: Linear?
+            let growth: Double?
+        }
+    }
 
     /// Расписание выбора усиления: после волны `first` и через каждые `every`; после босса — `afterBoss`
     struct PerkChoice: Decodable {
@@ -368,6 +391,13 @@ struct GameRules: Decodable {
         if drops.items.boss.min < 1 || drops.items.boss.max < drops.items.boss.min { throw bad("drops.items.boss: 1 ≤ min ≤ max") }
         if weaponMastery.thresholds.isEmpty || classMastery.thresholds.isEmpty { throw bad("пороги мастерства пусты") }
         if let c = perkChoice, c.first < 1 || c.every < 1 { throw bad("perkChoice: first и every — не меньше 1") }
+        for tool in PerkTool.allCases {
+            guard let rule = perkTools?.rule(tool) else { continue }
+            if rule.perRun < 1 || (rule.free ?? 0) < 0 || (rule.growth ?? 1) < 1 {
+                throw bad("perkTools.\(tool.rawValue): perRun ≥ 1, free ≥ 0, growth ≥ 1")
+            }
+        }
+        try slowMotion?.validate()
         let p = progression
         if p.specTiers.isEmpty || p.specTiers != p.specTiers.sorted() { throw bad("progression.specTiers — по возрастанию, не пусто") }
         if p.respecCosts.count != p.specTiers.count { throw bad("progression.respecCosts — по цене на ярус specTiers") }

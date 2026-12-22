@@ -17,6 +17,7 @@ extension GameScene {
         }
         if run.goal?.kind == .reachWave { advanceGoal(by: 0, setTo: wave) }
         maybeStartEvent(wave)
+        saveRun()
     }
 
     /// Карта волны: задание дня — на своей карте до конца; полигон — на выбранной (`Sandbox.map`)
@@ -169,26 +170,38 @@ extension GameScene {
         }
         if run.waveCleared() { runChanged(healing: false) }
         if wasBoss { checkAchievements() }
-        guard wasBoss else { offerAfterWave(wave); return }
+        guard wasBoss else {
+            offerAfterWave(wave)
+            saveRun()
+            return
+        }
+        run.afterBoss = wave
+        if GameRules.current.perkChoice?.isDue(after: wave, boss: true) ?? true { preparePerks(source: "boss") }
+        saveRun()
         // Победа над боссом: через 2 с (видно «BOSS DEFEATED!» и можно собрать лут) — сначала
         // (один раз) выбор класса, затем «Armory или дальше?»
         // Таймер на worldNode: под паузой/рюкзаком он стоит вместе с миром и не «проскакивает»
         worldNode.run(.sequence([.wait(forDuration: 2), .run { [weak self] in
             guard let self, self.state == .playing else { return }
-            // Сначала усиление (1 из 3), потом (один раз) класс, потом «Armory или дальше?»
-            self.showPerkChoice(afterBoss: wave) { [weak self] in
+            self.showBossChoices(wave: wave) { [weak self] in
                 guard let self else { return }
-                if !ProgressionStore.data.classSelected {
-                    self.showClassChoice()
-                } else {
-                    // Развилка специализации (после 30-й и 100-й волны), если ещё не выбрана
-                    self.showSpecChoiceIfNeeded(completedWave: wave) { [weak self] in
-                        guard let self else { return }
-                        self.showBossVictory(boss: BossType.forWave(wave), reward: self.lastBossReward)
-                    }
-                }
+                self.showBossVictory(boss: BossType.forWave(wave), reward: self.lastBossReward)
             }
         }]))
+    }
+
+    /// После босса: сначала усиление (1 из 3), потом (один раз) класс или развилка специализации (после 30-й и 100-й
+    /// волны), потом `next`. `resumed` — забег продолжен из записи, усиление могло быть уже взято
+    func showBossChoices(wave: Int, resumed: Bool = false, then next: @escaping () -> Void) {
+        let rest: () -> Void = { [weak self] in
+            guard let self else { return }
+            if !ProgressionStore.data.classSelected {
+                self.showClassChoice(resumed: resumed)
+            } else {
+                self.showSpecChoiceIfNeeded(completedWave: wave, then: next)
+            }
+        }
+        if resumed, run.pending == nil { rest() } else { showPerkChoice(afterBoss: wave, then: rest) }
     }
 
     /// Окно развилки (`SpecChoiceOverlay`): первая открытая и не выбранная; в задании дня — нет

@@ -74,11 +74,15 @@ final class GameOverOverlay: DialogOverlay {
     private(set) var reviveButton: GameButton?
     private(set) var doubleButton: GameButton?
 
-    init(sceneSize: CGSize, wave: Int, coins: Int, kills: Int, retryTitle: String? = nil) {
+    /// `death` — кто добил, кто нанёс больше всего и совет (`DamageLog`); нет — экран как раньше
+    init(sceneSize: CGSize, wave: Int, coins: Int, kills: Int, retryTitle: String? = nil, death: DeathReport? = nil) {
         super.init(sceneSize: sceneSize, dim: 0.8)
-        addLabel(L("YOU DIED"), y: top - 90, size: 46, bold: true, color: DialogOverlay.red)
-        addLabel(L("Survived until Wave %d", wave), y: top - 145, size: 17, bold: true)
-        coinsLabel = addLabel(L("+%d coins   |   %d kills", coins, kills), y: top - 175, size: 13, color: DialogOverlay.gold)
+        // С причиной гибели заголовок и итоги — выше и теснее: под ними три строки
+        let compact = death != nil
+        addLabel(L("YOU DIED"), y: top - (compact ? 54 : 90), size: compact ? 40 : 46, bold: true, color: DialogOverlay.red)
+        addLabel(L("Survived until Wave %d", wave), y: top - (compact ? 94 : 145), size: compact ? 16 : 17, bold: true)
+        coinsLabel = addLabel(L("+%d coins   |   %d kills", coins, kills), y: top - (compact ? 117 : 175), size: 13, color: DialogOverlay.gold)
+        if let death { addCause(death) }
         self.retryTitle = retryTitle ?? L("RETRY WAVE %d", wave)
         retryButton = addButton(self.retryTitle, at: CGPoint(x: 0, y: top - 245),
                                 size: CGSize(width: 300, height: 56), tint: DialogOverlay.green) { [weak self] in self?.onRetry?() }
@@ -87,6 +91,20 @@ final class GameOverOverlay: DialogOverlay {
         menuButton = addButton(L("MAIN MENU"), at: CGPoint(x: 148, y: top - 320), size: CGSize(width: 276, height: 56)) { [weak self] in
             self?.onMenu?()
         }
+    }
+
+    /// Кто добил, кто нанёс больше всего за последние секунды и что с этим делать
+    private func addCause(_ death: DeathReport) {
+        var y = top - 145
+        if let line = death.killerLine {
+            addLabel(line, y: y, size: 14, bold: true, color: DialogOverlay.red).name = "deathCause"
+            y -= 21
+        }
+        if let line = death.topLine {
+            addLabel(line, y: y, size: 11, color: Skin.ink(0.8, alpha: 1)).name = "deathCause"
+            y -= 19
+        }
+        addLabel(death.tip, y: y, size: 12, color: DialogOverlay.green).name = "deathCause"
     }
 
     /// Кнопки видео за награду — только когда ролик загружен и правила разрешают. Без новых рядов (на iPhone SE
@@ -914,17 +932,38 @@ extension PerkRarity {
 final class PerkChoiceOverlay: DialogOverlay {
     var onSelect: ((RunPerk) -> Void)?
     var onEvolve: ((WeaponEvolution.Offer) -> Void)?
-    private var cards: [(pick: () -> Void, node: SKNode, size: CGSize)] = []
+    /// Инструмент: перемешать — сразу, убрать и отложить — после касания карточки (`perk`)
+    var onTool: ((PerkTool, RunPerk?) -> Void)?
+    private var cards: [(pick: () -> Void, perk: RunPerk?, node: SKNode, size: CGSize)] = []
+    private(set) var toolButtons: [(tool: PerkTool, button: GameButton)] = []
+    /// Какой инструмент ждёт карточку
+    private(set) var armed: PerkTool?
+    private var hint: SKLabelNode!
 
-    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], evolution: WeaponEvolution.Offer? = nil) {
+    /// Кнопка инструмента: сколько раз осталось и сколько стоит
+    struct Tool {
+        let tool: PerkTool
+        let left: Int
+        let cost: Int
+        let enabled: Bool
+    }
+
+    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], evolution: WeaponEvolution.Offer? = nil, tools: [Tool] = [],
+         held: String? = nil, coins: Int = 0) {
         super.init(sceneSize: sceneSize, dim: 0.8)
         addLabel(L("CHOOSE A BOOST"), y: top - 45, size: 28, bold: true, color: DialogOverlay.gold)
-        addLabel(L("Lasts until the end of the run"), y: top - 75, size: 12, color: Skin.ink(0.7, alpha: 1))
-        let cardSize = ChoiceCard.size(self.sceneSize)
+        hint = addLabel(Self.baseHint, y: top - 75, size: 12, color: Skin.ink(0.7, alpha: 1))
+        // С кнопками под карточками карточки ниже и стоят выше
+        var cardSize = ChoiceCard.size(self.sceneSize), centerY = -cardSize.height * 0.12
+        if !tools.isEmpty {
+            let roof = top - 90, floor = -top + 62
+            cardSize.height = min(cardSize.height, roof - floor)
+            centerY = (roof + floor) / 2
+        }
         let perks = Array(perks.prefix(evolution == nil ? 3 : 2))
         var contents = perks.map { perk in
             let count = taken.filter { $0 == perk }.count
-            let notes = [perk.def.rarity?.title, count > 0 ? L("Taken: %d", count) : nil].compactMap { $0 }
+            let notes = [held == perk.rawValue ? L("HELD") : nil, perk.def.rarity?.title, count > 0 ? L("Taken: %d", count) : nil].compactMap { $0 }
             return ChoiceCard.Content(icon: UIIcon.sprite(perk.icon, size: 64), title: perk.title, lines: [perk.details],
                                       footer: notes.isEmpty ? nil : notes.joined(separator: " · "),
                                       hint: SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
@@ -939,20 +978,121 @@ final class PerkChoiceOverlay: DialogOverlay {
                                                hint: L("Replaces: %@", evolution.from.title), accent: DialogOverlay.gold))
             picks.append { [weak self] in self?.onEvolve?(evolution) }
         }
-        for (index, card) in ChoiceCard.build(contents, size: cardSize, textSize: 10).enumerated() {
-            card.position = CGPoint(x: (CGFloat(index) - CGFloat(contents.count - 1) / 2) * (cardSize.width + 18), y: -cardSize.height * 0.12)
+        for (index, card) in ChoiceCard.build(contents, size: cardSize, textSize: 10, iconShare: tools.isEmpty ? 1.0 / 3 : 0.24).enumerated() {
+            card.position = CGPoint(x: (CGFloat(index) - CGFloat(contents.count - 1) / 2) * (cardSize.width + 18), y: centerY)
             addChild(card)
-            cards.append((picks[index], card, cardSize))
+            cards.append((picks[index], perks.indices.contains(index) ? perks[index] : nil, card, cardSize))
         }
+        addTools(tools, coins: coins)
+    }
+
+    private static var baseHint: String { L("Lasts until the end of the run") }
+
+    /// Ряд под карточками: «ПЕРЕМЕШАТЬ ×2 · 50», справа сверху — сколько монет
+    private func addTools(_ tools: [Tool], coins: Int) {
+        guard !tools.isEmpty else { return }
+        let gap: CGFloat = 12
+        let width = min(210, (sceneSize.width - 60 - gap * CGFloat(tools.count - 1)) / CGFloat(tools.count))
+        for (index, item) in tools.enumerated() {
+            let price = item.left == 0 ? "" : item.cost > 0 ? " · \(item.cost)" : " · " + L("FREE")
+            let button = GameButton(title: "\(item.tool.title) ×\(item.left)\(price)", size: CGSize(width: width, height: 40), fontSize: 13,
+                                    icon: item.cost > 0 && item.left > 0 ? "coins" : nil)
+            button.position = CGPoint(x: (CGFloat(index) - CGFloat(tools.count - 1) / 2) * (width + gap), y: -top + 34)
+            button.zPosition = 2
+            button.isEnabled = item.enabled
+            button.onTap = { [weak self] in self?.tapped(item.tool) }
+            addChild(button)
+            toolButtons.append((item.tool, button))
+        }
+        guard tools.contains(where: { $0.cost > 0 }) else { return }
+        let purse = SKLabelNode(fontNamed: Skin.boldFont)
+        purse.text = L("%d coins", coins)
+        purse.fontSize = 13
+        purse.fontColor = DialogOverlay.gold
+        purse.horizontalAlignmentMode = .right
+        purse.verticalAlignmentMode = .center
+        purse.position = CGPoint(x: sceneSize.width / 2 - 60, y: top - 45)
+        purse.zPosition = 1
+        addChild(purse)
+    }
+
+    private func tapped(_ tool: PerkTool) {
+        if tool == .reroll { onTool?(.reroll, nil); return }
+        armed = armed == tool ? nil : tool
+        for (kind, button) in toolButtons { button.setTint(kind == armed ? DialogOverlay.gold : nil) }
+        switch armed {
+        case .ban: hint.text = L("Tap a card to remove it from this run")
+        case .hold: hint.text = L("Tap a card to see it again next time")
+        default: hint.text = Self.baseHint
+        }
+        hint.fontColor = armed == nil ? Skin.ink(0.7, alpha: 1) : DialogOverlay.gold
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let point = touches.first?.location(in: self) else { return }
-        for (pick, card, size) in cards
-        where abs(point.x - card.position.x) < size.width / 2 && abs(point.y - card.position.y) < size.height / 2 {
-            Haptics.success()
-            pick()
+        for (index, card) in cards.enumerated()
+        where abs(point.x - card.node.position.x) < card.size.width / 2 && abs(point.y - card.node.position.y) < card.size.height / 2 {
+            choose(index)
             return
+        }
+    }
+
+    /// Карточка нажата: взять её или применить к ней выбранный инструмент (к эволюции — нельзя)
+    func choose(_ index: Int) {
+        guard cards.indices.contains(index) else { return }
+        if let armed {
+            if let perk = cards[index].perk { onTool?(armed, perk) }
+            return
+        }
+        Haptics.success()
+        cards[index].pick()
+    }
+}
+
+/// «Незаконченный забег»: волна, здоровье, оружие и усиления. При запуске — «позже», перед новым забегом — «новый забег»
+final class ResumeOverlay: DialogOverlay {
+    var onContinue: (() -> Void)?
+    var onNewRun: (() -> Void)?
+    var onClose: (() -> Void)?
+
+    /// `choosing` — игрок начинает новый забег: прежний на этом закончится
+    init(sceneSize: CGSize, save: RunSave, choosing: Bool) {
+        super.init(sceneSize: sceneSize, dim: 0.8)
+        addLabel(L("UNFINISHED RUN"), y: 110, size: 30, bold: true, color: DialogOverlay.gold)
+        addLabel(L("Wave %d", save.wave) + "  ·  " + L("Health %d/%d", save.hp, save.maxHP), y: 72, size: 16)
+        var icons: [(texture: SKTexture?, count: Int)] = save.weapons.compactMap(WeaponType.init(rawValue:))
+            .map { base in (AssetStore.texture(.weapons, WeaponEvolution.apply(save.evolved, to: [base])[0].iconName), 1) }
+        var seen: [String: Int] = [:]
+        for perk in save.perks.compactMap(RunPerk.init(rawValue:)) {
+            if let i = seen[perk.rawValue] { icons[i].count += 1 } else {
+                seen[perk.rawValue] = icons.count
+                icons.append((UIIcon.texture(perk.icon), 1))
+            }
+        }
+        let step = min(44, (self.sceneSize.width - 60) / CGFloat(max(1, icons.count)))
+        for (index, icon) in icons.enumerated() {
+            guard let texture = icon.texture else { continue }
+            let side = step - 8, aspect = texture.size().width / max(1, texture.size().height)
+            let sprite = SKSpriteNode(texture: texture, size: CGSize(width: min(side, side * aspect), height: min(side, side / aspect)))
+            sprite.position = CGPoint(x: (CGFloat(index) - CGFloat(icons.count - 1) / 2) * step, y: 26)
+            sprite.zPosition = 1
+            addChild(sprite)
+            guard icon.count > 1 else { continue }
+            let badge = SKLabelNode(fontNamed: Skin.boldFont)
+            badge.text = "×\(icon.count)"
+            badge.fontSize = 11
+            badge.fontColor = DialogOverlay.gold
+            badge.position = CGPoint(x: side / 2, y: -side / 2 - 2)
+            badge.zPosition = 1
+            sprite.addChild(badge)
+        }
+        if choosing { addLabel(L("A new run will end this one"), y: -14, size: 12, color: Skin.ink(0.7, alpha: 1)) }
+        addButton(L("CONTINUE"), at: CGPoint(x: 140, y: -64), tint: DialogOverlay.green) { [weak self] in self?.onContinue?() }
+        addButton(choosing ? L("NEW RUN") : L("LATER"), at: CGPoint(x: -140, y: -64)) { [weak self] in
+            if choosing { self?.onNewRun?() } else { self?.onClose?() }
+        }
+        if choosing {
+            addButton(L("BACK"), at: CGPoint(x: 0, y: -122), size: CGSize(width: 180, height: 40)) { [weak self] in self?.onClose?() }
         }
     }
 }

@@ -781,6 +781,26 @@ final class ArmoryScene: SKScene {
 
     private func deploy() {
         ProgressionStore.data.lastSelectedWave = selectedWave
+        // Есть незаконченный забег — сначала спросить: новый его закончит
+        guard overlay == nil else { return }
+        if let save = RunSaveStore.current() { showResume(save) } else { startRun() }
+    }
+
+    private func showResume(_ save: RunSave) {
+        let window = ResumeOverlay(sceneSize: size, save: save, choosing: true)
+        window.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        window.zPosition = 100
+        window.onClose = { [weak self] in self?.closeOverlay() }
+        window.onNewRun = { [weak self] in self?.startRun() }
+        window.onContinue = { [weak self] in
+            guard let view = self?.view, let scene = GameScene.resuming(size: view.bounds.size) else { return }
+            view.presentScene(scene, transition: .fade(withDuration: 0.5))
+        }
+        addChild(window)
+        overlay = window
+    }
+
+    private func startRun() {
         guard let view else { return }
         let scene = GameScene(size: view.bounds.size, startWave: selectedWave)
         scene.scaleMode = .resizeFill

@@ -68,7 +68,7 @@ extension BossEntity {
                 // Один удар за рывок (50 × скейл волны), а не урон каждый кадр
                 if distance < type.stats.height * 0.5, !hitThisCharge {
                     hitThisCharge = true
-                    target.takeDamage(scaled(50))
+                    target.takeDamage(scaled(50), by: .boss(type.rawValue))
                 }
                 if stateTimer <= 0 { mechanicState = 0; specialTimer = 4; chase.speed = type.stats.speed }
             default: break
@@ -250,7 +250,7 @@ extension BossEntity {
                 physicsBody?.velocity = CGVector(dx: chargeDirection.dx * 600 * k, dy: chargeDirection.dy * 600 * k)
                 if distance < type.stats.height * 0.5, !hitThisCharge {
                     hitThisCharge = true
-                    target.takeDamage(scaled(30))
+                    target.takeDamage(scaled(30), by: .boss(type.rawValue))
                 }
                 if stateTimer <= 0 { mechanicState = 0; summonTimer = 5; chase.speed = type.stats.speed }
             case 3 where stateTimer <= 0:

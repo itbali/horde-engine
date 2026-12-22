@@ -123,8 +123,11 @@ enum RunEvents {
     }
 
     static func outcome(_ choice: RunEventDef.Choice, using rng: inout some RandomNumberGenerator) -> RunEventDef.Outcome? {
-        let list = choice.outcomes ?? []
-        return Weighted.pick(list.map { $0.weight ?? 1 }, using: &rng).map { list[$0] }
+        outcomeIndex(choice, using: &rng).flatMap { choice.outcomes?[$0] }
+    }
+
+    static func outcomeIndex(_ choice: RunEventDef.Choice, using rng: inout some RandomNumberGenerator) -> Int? {
+        Weighted.pick((choice.outcomes ?? []).map { $0.weight ?? 1 }, using: &rng)
     }
 
     /// Цена в HP: вверх до целого

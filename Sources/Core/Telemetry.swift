@@ -99,6 +99,10 @@ extension Telemetry {
                           "weapons": weapons, "run_number": runsBefore + 1])
     }
 
+    /// Забег отложен (пауза → меню) и продолжен из записи (`RunSave`); `hours` — сколько он ждал
+    static func runSuspended(wave: Int) { log("run_suspend", ["wave": wave]) }
+    static func runResumed(wave: Int, hours: Int) { log("run_resume", ["wave": wave, "hours": hours]) }
+
     /// Волна началась. Последняя `wave_start` забега без `run_end` — игру закрыли посреди боя
     static func waveStart(wave: Int, classID: String?, daily: Bool) {
         log("wave_start", ["wave": wave, "class": classID ?? "none", "daily": daily])
@@ -151,6 +155,10 @@ extension Telemetry {
     /// Усиление взято; `source` — boss, wave, event
     static func perkTaken(_ id: String, rarity: String, source: String, wave: Int) {
         log("perk_taken", ["perk": id, "rarity": rarity, "source": source, "wave": wave])
+    }
+    /// Инструмент окна выбора: reroll, ban, hold; `perk` — какую карточку убрали или отложили
+    static func perkTool(_ tool: String, perk: String?, wave: Int) {
+        log("perk_tool", ["tool": tool, "perk": perk ?? "none", "wave": wave])
     }
     /// Сочетание усилений собрано
     static func synergy(_ id: String, wave: Int) { log("synergy_ready", ["synergy": id, "wave": wave]) }

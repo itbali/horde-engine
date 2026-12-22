@@ -136,6 +136,8 @@ final class BossDef: Decodable {
     let sprite: String
     let name: String
     let about: String
+    /// Необязательно: ключ перевода — совет на экране гибели, если добил этот босс
+    let deathTip: String?
     let mechanic: BossMechanic
     let summonsDef: Summons?
     /// Кого зовёт механика (повелитель орды: танк, бегуны, стайные — доли по порядку; мерзость — случайного)
@@ -181,7 +183,7 @@ final class BossDef: Decodable {
     private let inflicts: ContentStatus?
 
     private enum Keys: String, CodingKey {
-        case id, sprite, name, about, mechanic, summons, summonPool, summonStyle, miniHP, thresholds, keepDistance, shield, hpGrowth, aimWeight
+        case id, sprite, name, about, deathTip, mechanic, summons, summonPool, summonStyle, miniHP, thresholds, keepDistance, shield, hpGrowth, aimWeight
         case telegraph, shot, area, emerge, death, mist, sounds, hp, speed, height, damage, ethereal, inflicts
     }
     private struct Telegraph: Decodable { var arrow: String?; var circle: String?; var shout: String? }
@@ -192,6 +194,7 @@ final class BossDef: Decodable {
         sprite = try c.decodeIfPresent(String.self, forKey: .sprite) ?? id
         name = try c.decode(String.self, forKey: .name)
         about = try c.decodeIfPresent(String.self, forKey: .about) ?? ""
+        deathTip = try c.decodeIfPresent(String.self, forKey: .deathTip)
         mechanic = try c.decode(BossMechanic.self, forKey: .mechanic)
         summonsDef = try c.decodeIfPresent(Summons.self, forKey: .summons)
         summonPoolIDs = try c.decodeIfPresent([String].self, forKey: .summonPool) ?? summonsDef.map { [$0.enemy] } ?? []

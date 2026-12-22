@@ -258,7 +258,7 @@ final class PlayerEntity: Entity {
         physicsBody = physics
 
         statuses.iconAnchorY = body.height * 0.65
-        statuses.onTickDamage = { [weak self] damage in self?.takeDoTDamage(damage) }
+        statuses.onTickDamage = { [weak self] damage, kind in self?.takeDoTDamage(damage, by: .status(kind)) }
 
         addComponent(movement)
         addComponent(weapon)
@@ -313,6 +313,7 @@ final class PlayerEntity: Entity {
 
     /// Регенерация и таймеры игрока (сцена зовёт каждый кадр)
     func tick(deltaTime dt: TimeInterval) {
+        clock += dt
         invulnerableRemaining = max(0, invulnerableRemaining - dt)
         if let every = extras.shieldEvery, shieldCharge < 1 {
             shieldCharge = min(1, shieldCharge + dt / every)
@@ -384,7 +385,20 @@ final class PlayerEntity: Entity {
             case .explosion: return 0
             }
         }
+
+        var logKind: DamageLog.Kind {
+            switch self {
+            case .melee: return .melee
+            case .projectile: return .projectile
+            case .explosion: return .explosion
+            }
+        }
     }
+
+    /// Кто ранил героя в последние секунды — для экрана гибели
+    private(set) var damageLog = DamageLog()
+    /// Время боя героя
+    private var clock: TimeInterval = 0
 
     /// Оглушённый герой (крикун) уворачивается вчетверо реже
     static let stunnedDodgeFactor: CGFloat = 0.25
@@ -398,7 +412,7 @@ final class PlayerEntity: Entity {
     /// Входящий урон от врагов: неуязвимость рывка, уворот (по виду урона), броня ×100/(100+armor)
     /// false — урон не прошёл (неуязвимость, уворот, щит усиления)
     @discardableResult
-    func takeDamage(_ amount: Int, source: DamageSource = .melee) -> Bool {
+    func takeDamage(_ amount: Int, source: DamageSource = .melee, by origin: DamageOrigin? = nil) -> Bool {
         guard hp > 0, invulnerableRemaining <= 0 else { return false }
         #if DEBUG
         if Self.benchSink { benchRawDamage += amount; benchHits += 1 }
@@ -426,6 +440,7 @@ final class PlayerEntity: Entity {
         if Self.benchSink { benchTakenDamage += reduced; return true }
         #endif
         onHurt?(reduced)
+        damageLog.add(min(hp, reduced), kind: source.logKind, origin: origin, at: clock)
         hp = max(0, hp - reduced)
         refreshHPBar()
         SFXManager.shared.play(.hurt, volume: 0.9)
@@ -438,12 +453,13 @@ final class PlayerEntity: Entity {
     }
 
     /// Тики DoT: не уворачиваются и не режутся бронёй
-    func takeDoTDamage(_ amount: Int) {
+    func takeDoTDamage(_ amount: Int, by origin: DamageOrigin? = nil) {
         guard hp > 0, invulnerableRemaining <= 0 else { return }
         #if DEBUG
         benchTakenBySource["dot", default: 0] += amount
         if Self.benchSink { benchRawDamage += amount; benchTakenDamage += amount; return }
         #endif
+        damageLog.add(min(hp, amount), kind: .overTime, origin: origin, at: clock)
         hp = max(0, hp - amount)
         refreshHPBar()
         if hp == 0 {
@@ -493,6 +509,7 @@ final class PlayerEntity: Entity {
     /// Возрождение (видео за награду после гибели): здоровье — доля максимума, кадры и ствол обратно,
     /// короткая неуязвимость, статусы сняты
     func revive(health fraction: Double, shield: TimeInterval) {
+        damageLog.reset()
         hp = max(1, Int((Double(maxHP) * fraction).rounded()))
         refreshHPBar()
         animator.restart()
@@ -502,6 +519,12 @@ final class PlayerEntity: Entity {
         invulnerableRemaining = shield
         let blink = SKAction.sequence([.fadeAlpha(to: 0.4, duration: 0.15), .fadeAlpha(to: 1, duration: 0.15)])
         sprite.run(.sequence([.repeat(blink, count: Int(max(1, shield / 0.3))), .fadeAlpha(to: 1, duration: 0)]))
+    }
+
+    /// Здоровье из записи забега (`RunSave`)
+    func restore(hp value: Int) {
+        hp = max(1, min(maxHP, value))
+        refreshHPBar()
     }
 
     func heal(_ amount: Int) {

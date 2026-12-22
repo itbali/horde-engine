@@ -79,7 +79,7 @@ final class EnemyEntity: Entity {
         statuses.iconAnchorY = stats.height * 0.62
         statuses.dotMultiplier = 0.2
         statuses.showsIcons = false
-        statuses.onTickDamage = { [weak self] damage in self?.takeDamage(damage, fromDoT: true) }
+        statuses.onTickDamage = { [weak self] damage, _ in self?.takeDamage(damage, fromDoT: true) }
 
         addComponent(statuses)
         if let frames = EnemyAnimatorComponent.frameSet(enemy: textureName) {

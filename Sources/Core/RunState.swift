@@ -42,8 +42,8 @@ struct RunPerk: RawRepresentable, Hashable, CaseIterable, CustomStringConvertibl
 }
 
 /// Цель забега: выдаётся в начале, награда — монеты, один раз за забег
-struct RunGoal: Equatable {
-    enum Kind: String { case reachWave, kills, elites, boss }
+struct RunGoal: Codable, Equatable {
+    enum Kind: String, Codable { case reachWave, kills, elites, boss }
 
     let kind: Kind
     let target: Int
@@ -97,6 +97,8 @@ final class RunState {
         let title: String
         let details: String
         let icon: String
+        /// Откуда взялось — для записи забега (`RunSave`)
+        var source: CurseSource?
     }
 
     /// Всё, что усиливает и ослабляет героя в забеге, по порядку: усиления, собранные сочетания, проклятия
@@ -126,6 +128,32 @@ final class RunState {
     var coins = 0
     var bosses = 0
     var seconds = 0
+    /// Показанные, но не выбранные карточки усилений (`RunSave.pending`)
+    var pending: PendingOffer?
+    /// Босс этой волны побеждён, а выбор после него не закончен (`RunSave.afterBoss`)
+    var afterBoss: Int?
+    /// Перевыбор усилений: сколько раз пользовались, что убрано и что отложено (`perkTools`)
+    var tools = PerkToolState()
+    /// Забег продолжен из записи: здоровье и оружие — оттуда (читает первая сцена, `GameScene+Resume`)
+    var resumed: Resumed?
+
+    struct Resumed {
+        let hp: Int
+        let weapons: [String]
+        let weaponIndex: Int
+    }
 
     init() {}
+}
+
+extension RunState.ActiveCurse {
+    /// Проклятие исхода события; `wavesLeft` nil — полный срок. nil — такого в пакете нет
+    init?(source: CurseSource, wavesLeft: Int? = nil, events: [RunEventDef]) {
+        guard let event = events.first(where: { $0.id == source.event }), event.choices.indices.contains(source.choice),
+              let outcomes = event.choices[source.choice].outcomes, outcomes.indices.contains(source.outcome),
+              let curse = outcomes[source.outcome].curse else { return nil }
+        self.init(effect: curse.effect, wavesLeft: wavesLeft ?? curse.waves, title: curse.title.map { L($0) } ?? L(event.title),
+                  details: curse.details.map { L($0) } ?? event.choices[source.choice].details.map { L($0) } ?? "",
+                  icon: curse.icon ?? event.icon, source: source)
+    }
 }

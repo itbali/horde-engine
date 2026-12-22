@@ -20,31 +20,12 @@ extension GameScene {
     /// record — в историю забегов (`RunHistory`); пустой отрезок перед «Волна заново» не пишется
     func finishRunStats(died: Bool, record: Bool = true) {
         flushMeta()
-        let week = WeeklyTasks.weekKey(Date())
-        // «Продолжить» после босса — тот же забег: засчитываем его один раз, волны — от его начала
-        if daily == nil {
-            if !run.countedForWeekly {
-                run.countedForWeekly = true
-                WeeklyTasks.record(.runs, amount: 1, state: &ProgressionStore.data.weekly, week: week)
-            }
-            WeeklyTasks.record(.reachWave, amount: waves.wave - (run.firstWave ?? startWave), state: &ProgressionStore.data.weekly, week: week)
-        }
-        // История забегов и рекорды (`RunHistory`) — до обнуления счётчиков
-        if record { RunHistory.add(RunRecord(date: Date(), startWave: startWave, endWave: waves.wave, kills: kills, coins: runCoins,
-                                 seconds: Int(elapsed), bosses: runBosses, playerClass: playerClass?.rawValue,
-                                 weapons: weaponLoadout.map(\.baseID), died: died, daily: daily != nil),
-                       dailyWin: dailyWon) }
-        // Итоги сцены — в итоги забега (`run_end` аналитики): «Продолжить» после босса — тот же забег
-        run.kills += kills
-        run.coins += runCoins
-        run.bosses += runBosses
-        run.seconds += Int(elapsed)
+        run.close(segment, died: died, daily: daily != nil, dailyWon: dailyWon, record: record)
         // Неподобранные вещи с земли — в рюкзак, пока есть место (иначе пропали бы с забегом)
         for drop in drops {
             if case .item(let item) = drop.kind { InventoryStore.add(item) }
         }
         drops.removeAll()
-        ProgressionStore.data.totalKills += kills
         kills = 0
         ProgressionStore.saveNow()
     }
@@ -52,6 +33,7 @@ extension GameScene {
     func endRun(to exit: Exit) {
         guard !isExiting, let view else { return }
         isExiting = true
+        if savesRun { RunSaveStore.clear() }
         let died = state == .gameOver && player.hp <= 0
         state = .gameOver
         BarricadeEffect.active.removeAll()
@@ -121,6 +103,8 @@ extension GameScene {
 
     func gameOver() {
         guard state != .gameOver, state != .dying, !dailyWon else { return }
+        // Гибель — сразу: закрыть игру на экране поражения и продолжить не выйдет
+        if savesRun { RunSaveStore.clear() }
         #if DEBUG
         if Self.benchSeconds != nil {
             Self.benchLog("BENCHDEATH t=\(Int(Bench.time)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(run.kills + kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
@@ -148,7 +132,7 @@ extension GameScene {
 
     private func showGameOver() {
         let dead = GameOverOverlay(sceneSize: size, wave: waves.wave, coins: runCoins, kills: kills,
-                                   retryTitle: daily != nil ? L("TRY AGAIN") : nil)
+                                   retryTitle: daily != nil ? L("TRY AGAIN") : nil, death: player.damageLog.report)
         let wave = waves.wave
         // Волна задания дня — не волна прогресса: в оружейную без выбора волны
         dead.onArmory = { [weak self] in self?.endRun(to: .armory(wave: self?.daily == nil ? wave : nil)) }
@@ -200,6 +184,7 @@ extension GameScene {
         state = .playing
         setWorldFrozen(false)
         hud.showBanner(L("SECOND CHANCE!"), color: DialogOverlay.gold, duration: 1.5)
+        saveRun()
         Haptics.success()
     }
 

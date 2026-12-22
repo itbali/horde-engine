@@ -187,6 +187,8 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 |---|---|---|
 | `screen_view` | открылся экран: menu, armory, collection, records, settings, tasks, game | `screen_name` |
 | `run_start` | новый забег («Продолжить» после босса — тот же забег) | `wave`, `class`, `daily`, `weapons`, `run_number` |
+| `run_suspend`, `run_resume` | забег отложен из паузы; продолжен из записи (`resumeRun`) | `wave`; `hours` — сколько ждал (у `run_resume`) |
+| `perk_tool` | перемешали, убрали или отложили карточку усиления (`perkTools`) | `tool` (reroll, ban, hold), `perk`, `wave` |
 | `wave_start` | началась волна; последняя без `run_end` — игру закрыли посреди боя | `wave`, `class`, `daily` |
 | `boss_defeated` | убит босс волны | `boss`, `wave` |
 | `run_end` | забег кончился, числа за весь забег | `result` (died, quit, restart, daily_won), `start_wave`, `end_wave`, `waves`, `seconds`, `kills`, `coins`, `bosses`, `class`, `daily` |

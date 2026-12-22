@@ -84,5 +84,16 @@
     "respecCosts": [1500, 5000]
   },
   "perkChoice": {"first": 2, "every": 3, "afterBoss": true},
-  "perkCaps": {"damageMult": 4, "fireRateMult": 2.2, "critChance": 0.75, "dodge": 0.45, "moveSpeedMult": 1.35, "onKillBlastChance": 0.4, "reloadMult": 0.4, "abilityCooldownMult": 0.5}
+  "perkCaps": {"damageMult": 4, "fireRateMult": 2.2, "critChance": 0.75, "dodge": 0.45, "moveSpeedMult": 1.35, "onKillBlastChance": 0.4, "reloadMult": 0.4, "abilityCooldownMult": 0.5},
+  "resumeRun": true,
+  "slowMotion": {
+    "lastEnemy": {"scale": 0.35, "seconds": 0.5},
+    "bossDeath": {"scale": 0.25, "seconds": 1.2},
+    "nearDeath": {"scale": 0.4, "seconds": 0.8, "below": 0.2, "everySeconds": 40}
+  },
+  "perkTools": {
+    "reroll": {"perRun": 4, "free": 1, "cost": {"base": 40, "perWave": 6}, "growth": 1.5},
+    "ban": {"perRun": 2, "cost": {"base": 60, "perWave": 6}, "growth": 2},
+    "hold": {"perRun": 2, "free": 1, "cost": {"base": 60, "perWave": 6}}
+  }
 }

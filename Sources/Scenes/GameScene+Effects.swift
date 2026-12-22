@@ -2,6 +2,38 @@ import SpriteKit
 
 /// Удары по площади, упавшие деревья, тряска экрана
 extension GameScene {
+    // MARK: Замедление (`rules.json` → `slowMotion`)
+
+    /// Замедлить время мира. Выключено в настройках, при «Уменьшении движения» и в замерах
+    func slow(_ moment: SlowMotion.Moment) {
+        guard let rules = GameRules.current.slowMotion, MetaStore.slowMotion, !UIAccessibility.isReduceMotionEnabled else { return }
+        #if DEBUG
+        if Bench.bot != nil || Self.benchSeconds != nil || BalanceSweep.isRunning { return }
+        #endif
+        switch moment {
+        case .lastEnemy: if let m = rules.lastEnemy { slowMotion.start(scale: m.scale, seconds: m.seconds) }
+        case .bossDeath: if let m = rules.bossDeath { slowMotion.start(scale: m.scale, seconds: m.seconds) }
+        case .nearDeath: if let m = rules.nearDeath { slowMotion.start(scale: m.scale, seconds: m.seconds) }
+        }
+    }
+
+    /// Последний враг волны убит — волна закроется
+    func slowOnLastEnemy() {
+        guard waves.phase == .spawning, waves.spawned >= waves.total, bosses.isEmpty, !waves.isBossWave,
+              !enemies.contains(where: { !$0.isBonus && !$0.isDead }) else { return }
+        slow(.lastEnemy)
+    }
+
+    /// Здоровье упало к краю: мир на миг замедляется — успеть отскочить
+    func slowNearDeath() {
+        guard let rule = GameRules.current.slowMotion?.nearDeath else { return }
+        guard player.hp > 0, Double(player.hp) < Double(player.maxHP) * rule.below else { nearDeathArmed = true; return }
+        guard nearDeathArmed, elapsed - lastNearDeath >= rule.everySeconds else { return }
+        nearDeathArmed = false
+        lastNearDeath = elapsed
+        slow(.nearDeath)
+    }
+
     /// Тряска экрана: сдвигаем мир, камера при этом остаётся на герое
     /// Срубленное дерево легло (`crush` у препятствия биома): все враги под стволом получают урон, экран дрожит
     func treeFell(from: CGPoint, to: CGPoint, halfWidth: CGFloat, damage: Int) {
