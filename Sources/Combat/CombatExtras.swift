@@ -19,6 +19,11 @@ struct CombatExtras {
     var bossDamageMult: CGFloat = 1
     var arcMult: CGFloat = 1
     var thorns = 0
+    /// Рывок бьёт на пути: доля удара и радиус (`dashStrike`)
+    var dashShare: CGFloat = 0
+    var dashRadius: CGFloat = 0
+    /// Множитель урона падающих деревьев (`crush` препятствий биома)
+    var crushMult: CGFloat = 1
     /// Щитов в секунду (сумма 1/N)
     var shieldRate: Double = 0
 
@@ -45,7 +50,8 @@ struct CombatExtras {
         if e.lifeOnKillEvery > 0 { lifePerKill += 1 / Double(e.lifeOnKillEvery) }
         for (kind, mult) in e.versusStatus { versusStatus[kind, default: 1] *= mult }
         lowHpDamageMult *= e.lowHpDamageMult; fullHpDamageMult *= e.fullHpDamageMult; bossDamageMult *= e.bossDamageMult
-        arcMult *= e.arcMult
+        arcMult *= e.arcMult; crushMult *= e.crushMult
+        if let d = e.dashStrike { dashShare += d.damageShare; dashRadius = max(dashRadius, d.radius) }
         thorns += e.thorns
         if e.shieldEvery > 0 { shieldRate += 1 / e.shieldEvery }
     }

@@ -15,7 +15,7 @@ import Foundation
 /// | `extraPierce`, `extraChain` | +враг насквозь, +враг в цепи у всех стволов |
 /// | `dodge`, `moveSpeedMult`, `rangeMult` | +уворот (не выше 0,9), множители скорости бега и дальности |
 /// | `reloadMult`, `abilityCooldownMult` | множители ВРЕМЕНИ: 0.85 — перезарядка или откат навыков на 15% короче |
-/// | `onHit`, `onKillBlast`, `lifeOnKillEvery`, `versusStatus`, `arcMult`, `lowHpDamageMult`, `fullHpDamageMult`, `bossDamageMult`, `thorns`, `shieldEvery` | боевые эффекты — `CombatExtras` |
+/// | `onHit`, `onKillBlast`, `lifeOnKillEvery`, `versusStatus`, `arcMult`, `lowHpDamageMult`, `fullHpDamageMult`, `bossDamageMult`, `thorns`, `shieldEvery`, `dashStrike`, `crushMult` | боевые эффекты — `CombatExtras` |
 /// | `lastStand`, `bloodlust`, `dashMine` | блоки движка: +30% урона ниже 30% здоровья; 1 HP за 5 убийств; рывок оставляет мину |
 struct StatEffect: Decodable {
     var critChance: CGFloat = 0
@@ -49,6 +49,14 @@ struct StatEffect: Decodable {
     var bossDamageMult: CGFloat = 1
     var thorns = 0
     var shieldEvery: TimeInterval = 0
+    var dashStrike: DashStrike?
+    var crushMult: CGFloat = 1
+
+    /// Рывок бьёт врагов на пути: ближе `radius` к линии рывка, урон — доля удара оружия героя
+    struct DashStrike: Decodable {
+        var damageShare: CGFloat
+        var radius: CGFloat
+    }
 
     /// Статус от попадания героя: с шансом `chance` на `duration` секунд
     struct HitStatus: Decodable {
@@ -71,6 +79,7 @@ struct StatEffect: Decodable {
         case damageMult, critDamage, extraChain, coinMult, dashCooldownMult, bloodlust, dashMine
         case dodge, moveSpeedMult, reloadMult, rangeMult, arcMult, abilityCooldownMult, onHit, onKillBlast, lifeOnKillEvery
         case versusStatus, lowHpDamageMult, fullHpDamageMult, bossDamageMult, thorns, shieldEvery
+        case dashStrike, crushMult
     }
 
     init(from decoder: Decoder) throws {
@@ -103,6 +112,7 @@ struct StatEffect: Decodable {
         lowHpDamageMult = try v(.lowHpDamageMult, 1); fullHpDamageMult = try v(.fullHpDamageMult, 1)
         bossDamageMult = try v(.bossDamageMult, 1)
         shieldEvery = try c.decodeIfPresent(TimeInterval.self, forKey: .shieldEvery) ?? 0
+        dashStrike = try c.decodeIfPresent(DashStrike.self, forKey: .dashStrike); crushMult = try v(.crushMult, 1)
         for (key, value) in [(Keys.moveSpeedMult, moveSpeedMult), (.reloadMult, reloadMult), (.rangeMult, rangeMult),
                              (.arcMult, arcMult), (.abilityCooldownMult, abilityCooldownMult)] where value <= 0 {
             throw DecodingError.dataCorruptedError(forKey: key, in: c, debugDescription: "множитель должен быть больше 0")

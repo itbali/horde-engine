@@ -178,6 +178,23 @@ extension GameScene {
         runCombat.blasts.append(point)
     }
 
+    /// Рывок с усилением `dashStrike`: урон всем, кто ближе радиуса к пути
+    func dashStrike(from: CGPoint, to: CGPoint) {
+        let extras = player.extras
+        guard extras.dashShare > 0 else { return }
+        let damage = max(1, Int((player.weapon.strikeDamage * extras.dashShare).rounded()))
+        let dx = to.x - from.x, dy = to.y - from.y, lengthSq = max(1, dx * dx + dy * dy)
+        var struck = false
+        for target in allTargets where !target.isDeadTarget {
+            let p = target.targetPosition
+            let t = max(0, min(1, ((p.x - from.x) * dx + (p.y - from.y) * dy) / lengthSq))
+            guard hypot(p.x - from.x - dx * t, p.y - from.y - dy * t) <= extras.dashRadius + target.bodyRadius else { continue }
+            target.receiveDamage(damage, isCrit: false)
+            struck = true
+        }
+        if struck { shake(amplitude: 4, duration: 0.15) }
+    }
+
     /// Реакция на первом подходящем враге; false — некому
     private func react(_ r: SynergyDef.Reaction) -> Bool {
         for enemy in enemies where !enemy.isDeadTarget && r.when.allSatisfy(enemy.hasStatus) {

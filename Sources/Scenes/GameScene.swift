@@ -2150,6 +2150,7 @@ final class GameScene: SKScene {
         let dx = to.x - from.x, dy = to.y - from.y
         let lengthSq = max(1, dx * dx + dy * dy)
         let targets: [DamageableTarget] = enemies + bosses
+        let damage = Int((CGFloat(damage) * player.extras.crushMult).rounded())
         var crushed = 0
         for target in targets where !target.isDeadTarget {
             let p = target.targetPosition
@@ -2174,7 +2175,7 @@ final class GameScene: SKScene {
     /// Премия за придавленных деревом (до множителей жадности и престижа)
     static func crushBonus(_ crushed: Int) -> Int { crushed < 2 ? 0 : 15 * crushed * (crushed - 1) }
 
-    private func shake(amplitude: CGFloat, duration: TimeInterval) {
+    func shake(amplitude: CGFloat, duration: TimeInterval) {
         guard !UIAccessibility.isReduceMotionEnabled, MetaStore.isOn(.screenShake) else { return }
         worldNode.removeAction(forKey: "shake")
         let steps = max(2, Int(duration / 0.04))
@@ -2724,6 +2725,7 @@ final class GameScene: SKScene {
         player.position = CGPoint(x: from.x + ux * reached, y: from.y + uy * reached)
         player.invulnerableRemaining = PlayerStats.dashInvulnerability
         dashCooldownRemaining = player.stats.dashCooldown
+        dashStrike(from: from, to: player.position)
         // Усиление «Мина при рывке»: на месте старта остаётся мина
         if player.stats.dashMine {
             let mine = MineEffect()

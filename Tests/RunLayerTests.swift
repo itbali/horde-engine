@@ -109,7 +109,8 @@ final class RunLayerTests: XCTestCase {
          "reloadMult": 0.85, "rangeMult": 1.15, "arcMult": 1.3, "abilityCooldownMult": 0.9,
          "onHit": [{"kind": "burn", "chance": 0.1, "duration": 3}], "onKillBlast": {"chance": 0.1, "radius": 90, "damageShare": 0.5},
          "lifeOnKillEvery": 3, "versusStatus": {"burn": 1.25}, "lowHpDamageMult": 1.3, "fullHpDamageMult": 1.25,
-         "bossDamageMult": 1.2, "thorns": 5, "shieldEvery": 20}
+         "bossDamageMult": 1.2, "thorns": 5, "shieldEvery": 20,
+         "dashStrike": {"damageShare": 1.5, "radius": 80}, "crushMult": 3}
         """
         let own = try perk("x", effect: json).def.effect
         let paired = try XCTUnwrap(synergy(#"{"id": "s", "icon": "i", "title": "t", "details": "d", "needs": ["a", "b"], "effect": \#(json)}"#).effect)
@@ -571,7 +572,8 @@ final class RunLayerSceneTests: XCTestCase {
     }
 
     private func enemy(at x: CGFloat) -> EnemyEntity {
-        let enemy = EnemyEntity(type: EnemyType.allCases[0], wave: 60, target: scene.player)
+        // Поздняя волна — чтобы удар не убил: проверяется урон, а не смерть
+        let enemy = EnemyEntity(type: EnemyType.allCases[0], wave: 3000, target: scene.player)
         enemy.position = CGPoint(x: x, y: 0)
         scene.register(enemy)
         return enemy
@@ -620,6 +622,19 @@ final class RunLayerSceneTests: XCTestCase {
         scene.updateRunCombat(0.016)
         XCTAssertLessThan(b.aimHP, b.maxHP)
         XCTAssertTrue(scene.runCombat.blasts.isEmpty)
+    }
+
+    /// Рывок бьёт тех, кто у пути, а не только в конце
+    func testDashStrikeHitsAlongTheWay() throws {
+        let near = enemy(at: 100), far = enemy(at: 100)
+        near.position.y = 40
+        far.position.y = 400
+        scene.dashStrike(from: .zero, to: CGPoint(x: 200, y: 0))
+        XCTAssertEqual(near.aimHP, near.maxHP, "без усиления рывок не бьёт")
+        scene.player.extras = CombatExtras(run: [try JSONDecoder().decode(StatEffect.self, from: Data(#"{"dashStrike": {"damageShare": 1.5, "radius": 80}}"#.utf8))])
+        scene.dashStrike(from: .zero, to: CGPoint(x: 200, y: 0))
+        XCTAssertLessThan(near.aimHP, near.maxHP)
+        XCTAssertEqual(far.aimHP, far.maxHP)
     }
 
     func testEvolveSwapsWeaponAndKeepsSave() throws {
