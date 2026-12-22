@@ -94,9 +94,11 @@ extension Telemetry {
     }
 
     /// Новый забег (не «Продолжить» после босса — это тот же забег)
-    static func runStart(wave: Int, classID: String?, daily: Bool, weapons: Int, runsBefore: Int) {
-        log("run_start", ["wave": wave, "class": classID ?? "none", "daily": daily,
-                          "weapons": weapons, "run_number": runsBefore + 1])
+    static func runStart(wave: Int, classID: String?, daily: Bool, weapons: Int, runsBefore: Int, companion: String? = nil) {
+        var params: [String: TelemetryValue] = ["wave": wave, "class": classID ?? "none", "daily": daily,
+                                     "weapons": weapons, "run_number": runsBefore + 1]
+        params["companion"] = companion
+        log("run_start", params)
     }
 
     /// Забег отложен (пауза → меню) и продолжен из записи (`RunSave`); `hours` — сколько он ждал
@@ -133,7 +135,7 @@ extension Telemetry {
         if coins > 0 { log("earn_virtual_currency", ["virtual_currency_name": "coins", "value": coins]) }
     }
 
-    /// Что покупают за монеты: weapon, upgrade, skill, skill_level, respec
+    /// Что покупают за монеты: weapon, upgrade, skill, skill_level, respec, companion
     static func spend(coins: Int, item: String, category: String) {
         log("spend_virtual_currency", ["virtual_currency_name": "coins", "value": coins,
                                        "item_name": item, "item_category": category])

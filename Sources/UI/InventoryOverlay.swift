@@ -22,6 +22,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     private let effects: [HeroEffect]
     private let perks: [RunPerk]
     private let notes: [RunNote]
+    private let companion: RunNote?
     /// Характеристики героя с такой экипировкой: в забеге — с его усилениями (`GameScene.stats(equipped:)`)
     private let statsFor: ([GameItem]) -> PlayerStats
     private var regions: [(frame: CGRect, action: () -> Void)] = []
@@ -98,11 +99,12 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     private static let designWidth: CGFloat = 880
 
     init(sceneSize: CGSize, playerClass: PlayerClass?, tab: Tab = .backpack, effects: [HeroEffect] = [],
-         perks: [RunPerk] = [], notes: [RunNote] = [], stats: (([GameItem]) -> PlayerStats)? = nil) {
+         perks: [RunPerk] = [], notes: [RunNote] = [], companion: RunNote? = nil, stats: (([GameItem]) -> PlayerStats)? = nil) {
         self.tab = tab
         self.effects = effects
         self.perks = perks
         self.notes = notes
+        self.companion = companion
         statsFor = stats ?? { PlayerStatsBuilder.build(playerClass: playerClass, equipped: $0) }
         let scale = ScreenLayout.scale(sceneSize, designWidth: Self.designWidth)
         self.sceneSize = ScreenLayout.virtualSize(sceneSize, scale: scale)
@@ -198,7 +200,7 @@ final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
         buildSetLines()
         switch tab {
         case .backpack: buildGrid(sorted(data.backpack))
-        case .hero: buildList(HeroTabNode(playerClass: playerClass, effects: effects, perks: perks, notes: notes))
+        case .hero: buildList(HeroTabNode(playerClass: playerClass, effects: effects, perks: perks, notes: notes, companion: companion))
         case .sets:
             buildList(SetsTabNode(playerClass: playerClass, onItem: { [weak self] in self?.showDetail($0, equipped: $1) },
                                   onWear: { [weak self] in self?.wear($0) }))

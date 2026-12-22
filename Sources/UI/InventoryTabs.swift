@@ -147,7 +147,7 @@ final class HeroTabNode: InventoryListNode {
 
     private static let harmful = SKColor(red: 1, green: 0.45, blue: 0.4, alpha: 1)
 
-    init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk], notes: [RunNote] = []) {
+    init(playerClass: PlayerClass?, effects: [HeroEffect], perks: [RunPerk], notes: [RunNote] = [], companion: RunNote? = nil) {
         super.init()
         let current = notes.filter(\.now), notes = notes.filter { !$0.now }
         header(L("ACTIVE NOW"))
@@ -178,6 +178,10 @@ final class HeroTabNode: InventoryListNode {
                 return Entry(texture: UIIcon.texture(perk.icon), title: perk.title, details: [perk.details],
                              badge: count > 1 ? "×\(count)" : nil)
             })
+        }
+        if let companion {
+            header(L("COMPANION"))
+            entries([Entry(texture: companion.texture, title: companion.title, details: [companion.details], badge: companion.badge)])
         }
         header(L("CLASS"))
         if let playerClass { buildClass(playerClass) } else { note(L("No class yet")) }

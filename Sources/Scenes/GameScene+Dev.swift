@@ -193,6 +193,14 @@ extension GameScene {
                 Section("ITEM BY SLOT (ANY RARITY)", bySlot + [act("ITEMS ×5") { scene in
                     scene.devDropItems((0..<5).map { _ in ItemGenerator.random() })
                 }]),
+                Section("COMPANION (THIS RUN)", Companions.all.isEmpty ? [] : [
+                    act("NONE", tint: companion == nil ? green : nil) { $0.setCompanion(nil) },
+                    act("LEVEL +1", stay: true) { scene in
+                        scene.companion.map { $0.grow(to: min(Companions.maxLevel, $0.level + 1)) }
+                    },
+                ] + Companions.all.map { def in
+                    act(name(def.id), tint: companion?.def.id == def.id ? green : nil) { $0.setCompanion(def, level: $0.companion?.level ?? 1) }
+                }),
                 Section("PICKUPS", [
                     act("BUFF CHEST") { $0.devDrop(.buffChest) },
                     act("MEDKIT") { $0.devDrop(.medkit) },

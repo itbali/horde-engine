@@ -833,5 +833,19 @@
  "Darkness": "Oscuridad",
  "You see only what is near": "Solo ves lo que está cerca",
  "Evolves: %@": "Para evolucionar: %@",
- "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestigio: desde la oleada %d puedes reiniciar las oleadas y ganar +%d%% de daño y +%d%% de monedas para siempre. Conservas armas, objetos y mejoras."
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestigio: desde la oleada %d puedes reiniciar las oleadas y ganar +%d%% de daño y +%d%% de monedas para siempre. Conservas armas, objetos y mejoras.",
+ "COMPANION": "COMPAÑERO",
+ "Shoots for %d%% of your weapon damage": "Dispara: %d%% del daño de tu arma",
+ "Fetches loot from %d m away": "Trae botín a %d m",
+ "Level %d (max)": "Nivel %d (máximo)",
+ "Level %d/%d · %d/%d kills": "Nivel %d/%d · %d/%d bajas",
+ "%@ grows up: level %d": "%@ crece: nivel %d",
+ "Root Pup": "Raicito",
+ "Never fights, but never misses a dropped coin": "No pelea, pero no se le escapa ni una moneda",
+ "Firefly": "Luciérnaga",
+ "Circles over your shoulder and spits sparks": "Vuela sobre tu hombro y escupe chispas",
+ "Kettle Drone": "Dron tetera",
+ "A brass kettle that fetches loot and lobs boiling drops": "Tetera de latón que trae botín y lanza agua hirviendo",
+ "TAKE ALONG": "LLEVAR",
+ "STAY HOME": "DEJAR"
 }

@@ -1,0 +1,17 @@
+{
+  "_comment": "Спутники героя. Поля — README.md этой папки, раздел «companions.json»",
+  "levels": [100, 300, 700, 1300, 2200, 3500, 5500, 8500, 13000],
+  "companions": [
+    {"id": "root_pup", "name": "Root Pup", "details": "Never fights, but never misses a dropped coin", "sprite": "root_pup",
+     "price": 3000, "height": 34, "growth": 0.04,
+     "collect": {"radius": 200, "radiusPerLevel": 14, "speed": 1.4}},
+    {"id": "firefly", "name": "Firefly", "details": "Circles over your shoulder and spits sparks", "sprite": "firefly",
+     "price": 8000, "unlockWave": 5, "height": 30, "growth": 0.03, "flies": true,
+     "shoot": {"share": 0.1, "sharePerLevel": 0.015, "every": 0.8, "range": 420, "speed": 11, "color": [1, 0.75, 0.3],
+               "status": {"kind": "burn", "duration": 1.5, "chance": 0.15}, "sound": "shot_energy"}},
+    {"id": "kettle_drone", "name": "Kettle Drone", "details": "A brass kettle that fetches loot and lobs boiling drops", "sprite": "kettle_drone",
+     "price": 20000, "unlockWave": 12, "height": 36, "growth": 0.03, "flies": true,
+     "shoot": {"share": 0.07, "sharePerLevel": 0.01, "every": 2.2, "range": 460, "speed": 9, "aoe": 60, "color": [0.75, 0.9, 1], "sound": "shot_launcher"},
+     "collect": {"radius": 170, "radiusPerLevel": 8, "loot": ["coin", "item", "chest"]}}
+  ]
+}

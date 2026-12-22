@@ -833,5 +833,19 @@
  "Darkness": "Dunkelheit",
  "You see only what is near": "Du siehst nur, was nah ist",
  "Evolves: %@": "Für Evolution: %@",
- "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestige: Ab Welle %d kannst du die Wellen neu starten und dauerhaft +%d%% Schaden und +%d%% Münzen erhalten. Waffen, Gegenstände und Upgrades bleiben."
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestige: Ab Welle %d kannst du die Wellen neu starten und dauerhaft +%d%% Schaden und +%d%% Münzen erhalten. Waffen, Gegenstände und Upgrades bleiben.",
+ "COMPANION": "BEGLEITER",
+ "Shoots for %d%% of your weapon damage": "Schießt: %d%% deines Waffenschadens",
+ "Fetches loot from %d m away": "Holt Beute aus %d m",
+ "Level %d (max)": "Stufe %d (Maximum)",
+ "Level %d/%d · %d/%d kills": "Stufe %d/%d · %d/%d Kills",
+ "%@ grows up: level %d": "%@ wächst: Stufe %d",
+ "Root Pup": "Wurzelwelpe",
+ "Never fights, but never misses a dropped coin": "Kämpft nie, übersieht aber keine Münze",
+ "Firefly": "Glühwürmchen",
+ "Circles over your shoulder and spits sparks": "Kreist über deiner Schulter und spuckt Funken",
+ "Kettle Drone": "Kesseldrohne",
+ "A brass kettle that fetches loot and lobs boiling drops": "Messingkessel, der Beute holt und mit kochendem Wasser spritzt",
+ "TAKE ALONG": "MITNEHMEN",
+ "STAY HOME": "DALASSEN"
 }

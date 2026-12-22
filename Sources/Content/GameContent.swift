@@ -64,6 +64,8 @@ final class GameContent {
     let world: WorldFile?
     /// Задачи, гости и тайники волны (`encounters.json`, необязательный файл)
     let encounters: EncountersFile?
+    /// Спутники героя (`companions.json`, необязательный файл)
+    let companions: CompanionsFile?
     /// Всё, что показывается окном события: события между волнами и гости — по ним ищутся проклятия в записи забега
     var windows: [RunEventDef] { (events?.events ?? []) + (encounters?.kinds.compactMap(\.event) ?? []) }
     /// Результат эволюции → самое первое оружие цепочки
@@ -226,6 +228,15 @@ final class GameContent {
             encounters = file
         } else {
             encounters = nil
+        }
+        if let data = load("companions") {
+            try CompanionsFile.shape.check(data, file: "companions")
+            let file = try file("companions", CompanionsFile.self)
+            try file.validate()
+            for c in file.companions { try sound(c.shoot?.sound, "companions.\(c.id).shoot.sound") }
+            companions = file
+        } else {
+            companions = nil
         }
 
         classes = try file("classes", ClassesFile.self).classes

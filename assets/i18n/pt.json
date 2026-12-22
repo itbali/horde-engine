@@ -833,5 +833,19 @@
  "Darkness": "Escuridão",
  "You see only what is near": "Você só vê o que está perto",
  "Evolves: %@": "Para evoluir: %@",
- "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestígio: a partir da onda %d você pode reiniciar as ondas e ganhar +%d%% de dano e +%d%% de moedas para sempre. Armas, itens e melhorias ficam."
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestígio: a partir da onda %d você pode reiniciar as ondas e ganhar +%d%% de dano e +%d%% de moedas para sempre. Armas, itens e melhorias ficam.",
+ "COMPANION": "PARCEIRO",
+ "Shoots for %d%% of your weapon damage": "Atira: %d%% do dano da sua arma",
+ "Fetches loot from %d m away": "Traz itens a %d m",
+ "Level %d (max)": "Nível %d (máximo)",
+ "Level %d/%d · %d/%d kills": "Nível %d/%d · %d/%d abates",
+ "%@ grows up: level %d": "%@ cresce: nível %d",
+ "Root Pup": "Raizinho",
+ "Never fights, but never misses a dropped coin": "Não luta, mas não perde uma moeda",
+ "Firefly": "Vaga-lume",
+ "Circles over your shoulder and spits sparks": "Voa sobre seu ombro e cospe faíscas",
+ "Kettle Drone": "Drone chaleira",
+ "A brass kettle that fetches loot and lobs boiling drops": "Chaleira de latão que traz itens e lança água fervente",
+ "TAKE ALONG": "LEVAR",
+ "STAY HOME": "DEIXAR"
 }

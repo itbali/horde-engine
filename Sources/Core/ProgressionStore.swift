@@ -46,6 +46,9 @@ struct ProgressionData: Codable {
     /// и выбранные специализации («soldier_30» → «marksman»). Престиж их не трогает
     var skillLevels: [String: Int] = [:]
     var specChoices: [String: String] = [:]
+    /// Спутники (`Companions`): кто ходит с героем и купленные (id → убийства вместе с ним). Престиж их не трогает
+    var companion: String?
+    var companions: [String: Int] = [:]
 
     /// Ключи JSON сохранения — как у полей, кроме `enemyKills`: в сохранении у него прежнее имя первой игры на движке
     /// (сохранения игроков не меняются; исключение из проверки имён — `EngineNamesTests`)
@@ -54,7 +57,7 @@ struct ProgressionData: Codable {
         case weaponLoadout, skillLoadout, selectedClass, classSelected, defeatedBosses, tutorialComplete, dailyClaimed
         case dailyStreak, weaponKills, classKills, foundItems, claimedSets, prestige, weekly
         case enemyKills = "zombieKills"
-        case bestiarySeen, skillLevels, specChoices
+        case bestiarySeen, skillLevels, specChoices, companion, companions
     }
 
     // Не ломать старые сохранения при добавлении полей: всё опционально при декоде
@@ -87,6 +90,8 @@ struct ProgressionData: Codable {
         enemyKills = (try? c.decode([String: Int].self, forKey: .enemyKills)) ?? d.enemyKills
         skillLevels = (try? c.decode([String: Int].self, forKey: .skillLevels)) ?? d.skillLevels
         specChoices = (try? c.decode([String: String].self, forKey: .specChoices)) ?? d.specChoices
+        companion = try? c.decode(String.self, forKey: .companion)
+        companions = (try? c.decode([String: Int].self, forKey: .companions)) ?? d.companions
         // Сохранение до бестиария: знакомы все, чьи волны уже пройдены, и побеждённые боссы
         // Престиж (сброс волн) возможен только после 100-й — значит, знакомы все
         bestiarySeen = (try? c.decode([String].self, forKey: .bestiarySeen))

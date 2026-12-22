@@ -339,6 +339,15 @@ final class WeaponComponent: Component {
         CGFloat(type.stats.damage * type.stats.pellets) * (player?.effectiveDamageMult ?? 1) * masteryMult
     }
 
+    /// Урон в секунду с учётом перезарядки, без критов: от него считается сила спутника
+    var sustainedDPS: CGFloat {
+        let interval = CGFloat(type.stats.fireInterval) / max(0.01, player?.effectiveFireRateMult ?? 1)
+        guard type.def.melee == nil else { return strikeDamage / max(0.01, interval) }
+        let magazine = CGFloat(effectiveMagazine)
+        let cycle = magazine * interval + CGFloat(type.stats.reload) / max(0.01, player?.stats.reloadMult ?? 1)
+        return strikeDamage * magazine / max(0.01, cycle)
+    }
+
     /// Мастерство ствола (у эволюции — исходного)
     private var masteryMult: CGFloat {
         1 + CGFloat(WeaponMastery.damageBonus(level: WeaponMastery.level(kills: ProgressionStore.data.weaponKills[type.baseID] ?? 0)))

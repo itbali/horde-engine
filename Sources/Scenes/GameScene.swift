@@ -62,6 +62,8 @@ final class GameScene: SKScene {
     var projectiles: [ProjectileEntity] = []
     private var projectilePool: [ProjectileEntity] = []
     var drops: [DropEntity] = []
+    /// Спутник героя (`companions.json`); nil — нет или задание дня
+    var companion: CompanionNode?
     var worldEffects: [WorldEffect] = []
     /// Особые атаки врагов (огонь беса, луч кристального, граната механического)
     var enemyAttacks: EnemyAttacks?
@@ -316,6 +318,7 @@ final class GameScene: SKScene {
         recomputeStats()
         player.heal(player.maxHP)
         if let resumed = run.resumed { player.restore(hp: resumed.hp) }
+        installCompanion()
 
         installAbilities()
         hud.installWeaponSlots(weaponLoadout)
@@ -396,7 +399,7 @@ final class GameScene: SKScene {
             if newRun {
                 ReviewPrompt.runStarted(finished: RunHistory.records.runs)
                 Telemetry.runStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil,
-                                   weapons: weaponLoadout.count, runsBefore: RunHistory.records.runs)
+                                   weapons: weaponLoadout.count, runsBefore: RunHistory.records.runs, companion: companion?.def.id)
             }
             Telemetry.waveStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil)
         }
@@ -449,7 +452,7 @@ final class GameScene: SKScene {
 
     // MARK: Пул снарядов
 
-    private func launchProjectile(from origin: CGPoint, angle: CGFloat, spec: ShotSpec) {
+    func launchProjectile(from origin: CGPoint, angle: CGFloat, spec: ShotSpec) {
         let projectile = projectilePool.popLast() ?? ProjectileEntity()
         projectile.configure(position: origin, angle: angle, spec: spec)
         if spec.look?.muzzleFlash ?? true, lastUpdateTime - lastMuzzleFlash > 0.06 {
@@ -541,6 +544,7 @@ final class GameScene: SKScene {
         guard state == .playing else { return }
         updateRunCombat(dt)
         updateDrops(dt)
+        updateCompanion(dt)
         guard state == .playing else { return }
         updateEvents(dt)
         updateEncounter(dt)

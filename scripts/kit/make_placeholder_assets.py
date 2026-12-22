@@ -235,6 +235,22 @@ def root_sign(d, w, h):
                      ("line", (0.1, 0.3, 0.36, 0.6, 0.3, 0.9), WOOD), ("line", (0.9, 0.24, 0.62, 0.5, 0.74, 0.86), WOOD)])
 
 
+def pup_sign(d, w, h):
+    fur = (176, 122, 74, 255)
+    shapes(d, w, h, [("line", (0.14, 0.5, 0.06, 0.28), fur), ("oval", (0.1, 0.42, 0.66, 0.78), fur), ("box", (0.16, 0.7, 0.26, 0.94), fur), ("box", (0.48, 0.7, 0.58, 0.94), fur),
+                     ("oval", (0.52, 0.2, 0.9, 0.58), fur), ("poly", (0.56, 0.3, 0.52, 0.06, 0.7, 0.22), SLIME), ("oval", (0.84, 0.38, 0.96, 0.5), OUTLINE), ("oval", (0.7, 0.3, 0.78, 0.38), OUTLINE)])
+
+
+def firefly_sign(d, w, h):
+    shapes(d, w, h, [("oval", (0.02, 0.34, 0.44, 0.84), (255, 220, 90, 255)), ("oval", (0.3, 0.36, 0.72, 0.74), (90, 70, 60, 255)), ("oval", (0.6, 0.3, 0.94, 0.66), (120, 84, 64, 255)),
+                     ("oval", (0.24, 0.06, 0.48, 0.46), (220, 240, 255, 200)), ("oval", (0.46, 0.04, 0.7, 0.42), (220, 240, 255, 200)), ("oval", (0.76, 0.4, 0.86, 0.5), INK)])
+
+
+def kettle_sign(d, w, h):
+    shapes(d, w, h, [("line", (0.5, 0.24, 0.5, 0.08), OUTLINE), ("oval", (0.12, 0.02, 0.88, 0.12), STEEL), ("poly", (0.7, 0.62, 0.98, 0.32, 0.98, 0.44, 0.8, 0.76), GOLD),
+                     ("oval", (0.16, 0.26, 0.82, 0.9), (214, 150, 70, 255)), ("oval", (0.5, 0.44, 0.7, 0.64), (170, 230, 255, 255)), ("line", (0.14, 0.4, 0.04, 0.58, 0.16, 0.76), STEEL)])
+
+
 # Значки, которым мало буквы: рядом стоят несколько похожих
 PICTOGRAMS = {"weather_rain": rain_sign, "weather_fog": fog_sign, "weather_snow": snow_sign, "time_night": moon_sign,
               "task_well": well_sign, "task_cart": cart_sign, "task_nest": nest_sign, "task_trader": trader_sign, "task_burrow": hole_sign}
@@ -242,6 +258,14 @@ PICTOGRAMS = {"weather_rain": rain_sign, "weather_fog": fog_sign, "weather_snow"
 ENCOUNTERS = {"well": well_sign, "honey_cart": cart_sign, "slime_nest": nest_sign, "sealed_chest": chest_sign,
               "mushroom_trader": trader_sign, "old_wall": wall_sign, "burrow_hole": hole_sign, "ladder_down": hole_sign,
               "rope_up": rope_sign, "root_wall": root_sign}
+
+
+COMPANIONS = {"root_pup": pup_sign, "firefly": firefly_sign, "kettle_drone": kettle_sign}
+
+
+def companion(im, key, stem, night):
+    w, h = im.size
+    COMPANIONS.get(stem, pup_sign)(ImageDraw.Draw(im), w, h)
 
 
 def encounter(im, key, stem, night):
@@ -330,6 +354,8 @@ def painter(path):
         return block
     if top == "encounters":
         return encounter
+    if top == "companions":
+        return companion
     if top == "weapons":
         return weapon
     if top == "backgrounds":

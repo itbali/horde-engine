@@ -7,7 +7,8 @@ import SpriteKit
 final class ArmoryScene: SKScene, FocusHost {
 
     /// CLASS (18.12.2026) — прокачка навыка класса и развилки специализации (`ClassProgress.swift`)
-    private enum Tab: Int { case weapons, upgrades, skills, classTab }
+    /// COMPANION — только если в пакете есть спутники (`companions.json`)
+    private enum Tab: Int { case weapons, upgrades, skills, classTab, companions }
 
     private var tab: Tab = .weapons
     /// Отладка: вкладка при открытии (`-demoArmory upgrades`)
@@ -80,7 +81,8 @@ final class ArmoryScene: SKScene, FocusHost {
         content.setScale(contentScale)
         addChild(content)
 
-        tab = ["weapons": .weapons, "upgrades": .upgrades, "skills": .skills, "class": .classTab][initialTab] ?? .weapons
+        tab = ["weapons": .weapons, "upgrades": .upgrades, "skills": .skills, "class": .classTab, "companions": .companions][initialTab] ?? .weapons
+        if tab == .companions, Companions.all.isEmpty { tab = .weapons }
         content.addChild(header)
         header.zPosition = 10
         buildHeader()
@@ -155,10 +157,17 @@ final class ArmoryScene: SKScene, FocusHost {
         header.addChild(coin)
 
         // Четыре вкладки по 92 pt (было три по 106) — между плашкой ARMORY и выбором волны
-        let tabs: [(String, CGFloat, Tab)] = [(L("WEAPONS"), 320, .weapons), (L("UPGRADES"), 418, .upgrades),
+        var tabs: [(String, CGFloat, Tab)] = [(L("WEAPONS"), 320, .weapons), (L("UPGRADES"), 418, .upgrades),
                                               (L("SKILLS"), 516, .skills), (L("CLASS"), 614, .classTab)]
+        var tabWidth: CGFloat = 92
+        // Есть спутники — пять вкладок поуже на том же месте
+        if !Companions.all.isEmpty {
+            tabs.append((L("COMPANION"), 0, .companions))
+            tabWidth = 87
+            for i in tabs.indices { tabs[i].1 = 272 + 91 * CGFloat(i) }
+        }
         for (title, x, tab) in tabs {
-            let button = GameButton(title: title, size: CGSize(width: 92, height: 38), fontSize: 13)
+            let button = GameButton(title: title, size: CGSize(width: tabWidth, height: 38), fontSize: 13)
             button.position = p(x, 30)
             button.onTap = { [weak self] in
                 self?.tab = tab
@@ -171,7 +180,7 @@ final class ArmoryScene: SKScene, FocusHost {
             if tab == .classTab,
                !ClassSpecs.pendingTiers(ProgressionStore.data.selectedClass.flatMap(PlayerClass.init)).isEmpty {
                 let mark = label("!", size: 14, color: DialogOverlay.gold, align: .center)
-                mark.position = CGPoint(x: 40, y: 13)
+                mark.position = CGPoint(x: tabWidth / 2 - 6, y: 13)
                 mark.zPosition = 5
                 TextPlate.addShadow(to: mark)
                 button.addChild(mark)
@@ -230,6 +239,7 @@ final class ArmoryScene: SKScene, FocusHost {
         case .upgrades: buildUpgrades()
         case .skills: buildSkills()
         case .classTab: buildClassTab()
+        case .companions: buildCompanions()
         }
         scrollOffset = max(0, min(maxScroll, scrollOffset))
         list.position.y = scrollOffset
@@ -589,6 +599,72 @@ final class ArmoryScene: SKScene, FocusHost {
         ProgressionStore.data = data
         Haptics.light()
         rebuildList()
+    }
+
+    // MARK: COMPANION
+
+    /// Карточка на спутника: что умеет сейчас, сколько до следующего уровня; купить, взять с собой, оставить дома
+    private func buildCompanions() {
+        listHeight = 0
+        let data = ProgressionStore.data
+        let height: CGFloat = 100, left: CGFloat = -383.5 / 2, right: CGFloat = 383.5 / 2, textWidth: CGFloat = 206
+        for (index, def) in Companions.all.enumerated() {
+            let kills = data.companions[def.id], chosen = kills != nil && data.companion == def.id
+            let level = Companions.level(kills: kills ?? 0)
+            let (node, frame) = card(index: index, height: height, step: height + 13, highlighted: chosen)
+            icon(.companions, def.sprite, maxSize: CGSize(width: 64, height: 64), at: CGPoint(x: left + 42, y: 0), in: node)
+            func text(_ string: String, size: CGFloat, bold: Bool = false, color: SKColor, y: CGFloat) {
+                let line = label(string, size: size, bold: bold, color: color)
+                line.fit(width: textWidth)
+                line.position = CGPoint(x: left + 82, y: y)
+                line.zPosition = 2
+                node.addChild(line)
+            }
+            text(L(def.name), size: 13, bold: true, color: Skin.ink(1), y: 32.5)
+            let step: CGFloat = 12.5
+            var y: CGFloat = 16.5
+            let about = ChoiceCard.wrap([L(def.details)], font: Skin.font(bold: false), size: 9.5 * MetaStore.textScale, width: textWidth)
+            for line in about.prefix(2) { text(line, size: 9.5, color: Skin.ink(0.88, alpha: 1), y: y); y -= step }
+            y = -9
+            for line in Companions.summary(def, level: level) { text(line, size: 9.5, color: Self.green, y: y); y -= step }
+            if let kills {
+                text(Companions.progress(kills: kills), size: 9.5, color: DialogOverlay.gold, y: -35)
+                let toggle = GameButton(title: chosen ? L("STAY HOME") : L("TAKE ALONG"), size: CGSize(width: 84, height: 32),
+                                        tint: chosen ? SKColor(red: 0.95, green: 0.55, blue: 0.65, alpha: 1) : DialogOverlay.green, fontSize: 12)
+                toggle.position = CGPoint(x: right - 48, y: 0)
+                toggle.zPosition = 3
+                toggle.onTap = { [weak self] in
+                    Companions.toggle(def, &ProgressionStore.data)
+                    self?.rebuildList()
+                }
+                node.addChild(toggle)
+            } else if !Companions.isUnlocked(def, data) {
+                text(L("Reach wave %d", def.unlockWave ?? 1), size: 9.5, color: Self.red, y: -35)
+            } else {
+                price(def.price, in: node, right: right - 12, y: 8)
+            }
+            hitAreas.append((frame, { [weak self] in self?.buyCompanion(def) }))
+        }
+    }
+
+    private func buyCompanion(_ def: CompanionDef) {
+        let data = ProgressionStore.data
+        guard data.companions[def.id] == nil else { return }
+        guard Companions.isUnlocked(def, data), data.coins >= def.price else { Haptics.light(); return }
+        let confirm = ConfirmOverlay(sceneSize: size, title: L("BUY %@?", L(def.name).uppercased()), message: L("%d coins", def.price), confirmTitle: L("BUY"))
+        confirm.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        confirm.zPosition = 100
+        confirm.onCancel = { [weak self] in self?.closeOverlay() }
+        confirm.onConfirm = { [weak self] in
+            if Companions.buy(def, &ProgressionStore.data) {
+                Telemetry.spend(coins: def.price, item: def.id, category: "companion")
+                Haptics.success()
+            }
+            self?.closeOverlay()
+            self?.rebuildList()
+        }
+        addChild(confirm)
+        overlay = confirm
     }
 
     // MARK: CLASS

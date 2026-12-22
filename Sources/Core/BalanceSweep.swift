@@ -6,7 +6,7 @@ import SpriteKit
 enum BalanceSweep {
     /// Настройка прогона (JSON из переменной окружения `SWEEP`)
     struct Config: Decodable {
-        /// Что сравнивать: `weapons`, `perks`, `classes`, `world` (погода и время суток — `world.json`)
+        /// Что сравнивать: `weapons`, `perks`, `classes`, `world` (погода и время суток — `world.json`), `encounters`, `companions`
         var groups: [String] = ["weapons", "perks", "classes"]
         /// Повторов каждого случая
         var runs = 4
@@ -49,6 +49,9 @@ enum BalanceSweep {
         var field: [String] = []
         /// Встреча волны (`encounters.json`), которую бот должен сыграть
         var encounter: String?
+        /// Спутник и его уровень
+        var companion: String?
+        var companionLevel = 1
         let wave: Int
         let run: Int
     }
@@ -110,6 +113,15 @@ enum BalanceSweep {
                         out.append(Case(group: "world", id: c.id, weapon: base.rawValue, field: [c.id], wave: wave, run: run))
                     }
                 }
+                if config.groups.contains("companions"), !Companions.all.isEmpty {
+                    out.append(Case(group: "companions", id: "none", weapon: base.rawValue, wave: wave, run: run))
+                    for c in Companions.all where wanted(c.id) {
+                        for level in Set([1, Companions.maxLevel]).sorted() {
+                            out.append(Case(group: "companions", id: "\(c.id)@\(level)", weapon: base.rawValue, companion: c.id, companionLevel: level,
+                                            wave: wave, run: run))
+                        }
+                    }
+                }
                 if config.groups.contains("encounters") {
                     for e in pack.encounters?.kinds ?? [] where e.kind.isTask && wanted(e.id) {
                         out.append(Case(group: "encounters", id: e.id, weapon: base.rawValue, perks: usualPerks(before: wave, weapon: base, run: run),
@@ -162,6 +174,10 @@ enum BalanceSweep {
         data.unlockedWeapons = [test.weapon]
         data.weaponLoadout = [test.weapon]
         data.upgradeLevels = config.upgrades[String(test.wave)] ?? [:]
+        if let id = test.companion {
+            data.companion = id
+            data.companions = [id: Companions.kills(for: test.companionLevel)]
+        }
         ProgressionStore.data = data
         InventoryStore.reset()
         // Усиления и события бот не берёт: меняется ровно одно — то, что проверяем

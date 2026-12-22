@@ -213,6 +213,12 @@ final class GameViewController: UIViewController {
         }
         // `-demoWeapon flamethrower` — единственный ствол (`sniper,shotgun,…` — лоадаут до 4);
         // `-demoSkills airstrike,emp` — навыки по 99 штук
+        // `-demoCompanion firefly:7` — спутник этого уровня с героем
+        if let ask = arg("-demoCompanion")?.split(separator: ":"), let def = Companions.all.first(where: { $0.id == String(ask[0]) }) {
+            let level = ask.count > 1 ? Int(ask[1]) ?? 1 : 1
+            ProgressionStore.data.companions[def.id] = Companions.kills(for: level)
+            ProgressionStore.data.companion = def.id
+        }
         let demoWeapons = (arg("-demoWeapon") ?? "").split(separator: ",").map(String.init)
             .filter { WeaponType(rawValue: $0) != nil }
         if !demoWeapons.isEmpty {

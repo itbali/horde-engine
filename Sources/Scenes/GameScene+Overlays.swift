@@ -100,7 +100,7 @@ extension GameScene {
     func presentInventory(tab: InventoryOverlay.Tab = .backpack) {
         guard state == .playing else { return }
         let inventory = InventoryOverlay(sceneSize: size, playerClass: playerClass, tab: tab, effects: player.heroEffects,
-                                         perks: run.perks, notes: runNotes, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
+                                         perks: run.perks, notes: runNotes, companion: companionNote, stats: { [weak self] in self?.stats(equipped: $0) ?? PlayerStats() })
         inventory.onClose = { [weak self] in
             self?.recomputeStats()
             self?.dismissOverlay()

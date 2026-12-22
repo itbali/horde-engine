@@ -6139,6 +6139,24 @@
 "pack": true,
 "w": 430
 },
+"assets/companions/firefly.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/companions/kettle_drone.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/companions/root_pup.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
 "assets/cover.webp": {
 "h": 894,
 "opaque": true,

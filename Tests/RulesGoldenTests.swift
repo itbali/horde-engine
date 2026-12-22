@@ -125,7 +125,9 @@ final class RulesGoldenTests: XCTestCase {
         for b in PlayerBuff.allCases { out.append("buff \(b.rawValue): icon=\(b.iconName) title=\(b.title)") }
 
         // Стартовое сохранение
-        out.append("newSave: " + Golden.fields(ProgressionData()))
+        // Спутники появились позже слепков игр: пока в новом сохранении их нет, слепок прежний
+        out.append("newSave: " + Golden.fields(ProgressionData())
+            .replacingOccurrences(of: " companion=nil companions=[]", with: ""))
         return out
     }
 }

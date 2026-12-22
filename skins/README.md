@@ -117,7 +117,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    герой и классы `characters/hero|<класс>` (+ `_attack` и `_attack_<оружие>` для ближнего боя; у эволюции без своих кадров — замах исходного оружия), `hud/*` (рамки,
    полосы, `doll_mannequin`, `slot_<тип>`), `main_menu/*` + `panel_life.json`, `cover`, иконка приложения,
    `items/<id>` (вещи из `content/items.json`), `ui_icons/<icon>` усилений (`content/perks.json`) и `book|skull|stat_damage`, `skills/` (улучшения), `abilities/`,
-   `classes/<класс>_icon` и `spec_<id>` (по значку на развилку), `support/`, `buffs/`, `encounters/<sprite>` и стены с ходами мини-карт (если есть `content/encounters.json`), `sfx/` (имена как у движка), музыка `music/`.
+   `classes/<класс>_icon` и `spec_<id>` (по значку на развилку), `support/`, `buffs/`, `encounters/<sprite>` и стены с ходами мини-карт (если есть `content/encounters.json`), `companions/<sprite>` (если есть `content/companions.json`), `sfx/` (имена как у движка), музыка `music/`.
 5. **Тексты**: ключ — английский текст движка, `i18n/<язык>.json` пакета перекрывает по ключу. Пять языков
    (en, ru, de, es, pt) с одним набором ключей; кроме имён из `content/` переодеть видимые строки движка:
    подписи характеристик (`ItemPower.swift`), приставки качества вещей (`Tempered %@`, `Damaged %@`),
@@ -147,9 +147,9 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    первой игры (переезд 2.0.1 → 2.1 в App Store); новой игре его не включать.
 11. **Службы платформы** — раздел «Службы платформы» ниже: оценка, «Поделиться», Game Center, напоминание, iCloud —
    поля `skin.json`, entitlements в `project.yml` и записи в App Store Connect.
-12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
+12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class|companions`, `-demoCollection`,
    `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
-   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoField night,rain` — погода и время суток; `-demoEncounter <id>` — задача, гость или тайник на первой волне; `-demoDungeon <id>` — сразу в мини-карту; `-demoComfort colorMarks,bigText,leftHand` —
+   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoField night,rain` — погода и время суток; `-demoEncounter <id>` — задача, гость или тайник на первой волне; `-demoDungeon <id>` — сразу в мини-карту; `-demoCompanion <id>:<уровень>` — спутник с героем; `-demoComfort colorMarks,bigText,leftHand` —
    крупный текст, знаки у цвета, левая рука; `-demoKeys 3:81,3.4:40` — нажатия клавиш по секундам (коды HID).
 
 ## Музыка по накалу боя
@@ -207,7 +207,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 | событие | когда | параметры |
 |---|---|---|
 | `screen_view` | открылся экран: menu, armory, collection, records, settings, tasks, game | `screen_name` |
-| `run_start` | новый забег («Продолжить» после босса — тот же забег) | `wave`, `class`, `daily`, `weapons`, `run_number` |
+| `run_start` | новый забег («Продолжить» после босса — тот же забег) | `wave`, `class`, `daily`, `weapons`, `run_number`, `companion` (если есть) |
 | `run_suspend`, `run_resume` | забег отложен из паузы; продолжен из записи (`resumeRun`) | `wave`; `hours` — сколько ждал (у `run_resume`) |
 | `perk_tool` | перемешали, убрали или отложили карточку усиления (`perkTools`) | `tool` (reroll, ban, hold), `perk`, `wave` |
 | `wave_start` | началась волна; последняя без `run_end` — игру закрыли посреди боя | `wave`, `class`, `daily` |

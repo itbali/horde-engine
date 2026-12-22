@@ -833,5 +833,19 @@
  "Darkness": "Темнота",
  "You see only what is near": "Видно только то, что рядом",
  "Evolves: %@": "Для эволюции: %@",
- "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Престиж: с волны %d можно начать волны заново и навсегда получить +%d%% урона и +%d%% монет. Оружие, вещи и улучшения остаются."
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Престиж: с волны %d можно начать волны заново и навсегда получить +%d%% урона и +%d%% монет. Оружие, вещи и улучшения остаются.",
+ "COMPANION": "СПУТНИК",
+ "Shoots for %d%% of your weapon damage": "Стреляет: %d%% урона оружия героя",
+ "Fetches loot from %d m away": "Приносит добычу с %d м",
+ "Level %d (max)": "Уровень %d (максимум)",
+ "Level %d/%d · %d/%d kills": "Уровень %d/%d · %d/%d убийств",
+ "%@ grows up: level %d": "%@ подрастает: уровень %d",
+ "Root Pup": "Корешок",
+ "Never fights, but never misses a dropped coin": "Не дерётся, зато не пропустит ни одной монеты",
+ "Firefly": "Светлячок",
+ "Circles over your shoulder and spits sparks": "Кружит над плечом и плюётся искрами",
+ "Kettle Drone": "Чайник-дрон",
+ "A brass kettle that fetches loot and lobs boiling drops": "Латунный чайник: носит добычу и плещет кипятком",
+ "TAKE ALONG": "ВЗЯТЬ",
+ "STAY HOME": "ОСТАВИТЬ"
 }

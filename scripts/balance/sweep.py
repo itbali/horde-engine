@@ -95,7 +95,8 @@ def report(path: Path, seconds_hint=None) -> str:
         t = r["test"]
         groups[(t["group"], t["wave"])][t["id"]].append(r)
     names = {"weapons": "Оружие", "perks": "Усиления (полный набор против забега без них)", "classes": "Классы",
-             "world": "Погода и время суток (против ясного дня)", "encounters": "Встречи волны"}
+             "world": "Погода и время суток (против ясного дня)", "encounters": "Встречи волны",
+             "companions": "Спутники на первом и последнем уровне (против забега без них)"}
     out = ["# Прогон баланса", "", f"Забегов: {len(rows)}. Бот один и тот же; сравнивайте строки между собой.", ""]
     flags = []
     for (group, wave), cases in sorted(groups.items()):
@@ -109,7 +110,7 @@ def report(path: Path, seconds_hint=None) -> str:
                     flags.append(f"- Встречи, волна {wave}: `{cid}` — {'почти не выполнить' if share('won') < 35 else 'не проиграть'} ({share('won'):.0f}%)")
             out.append("")
             continue
-        base_id = {"perks": "control", "classes": "none", "world": "clear"}.get(group)
+        base_id = {"perks": "control", "classes": "none", "world": "clear", "companions": "none"}.get(group)
         stats = {}
         full = max(r["seconds"] for rs in cases.values() for r in rs)
         for cid, rs in cases.items():
@@ -160,7 +161,7 @@ def main():
     p.add_argument("--runs", type=int, default=4)
     p.add_argument("--seconds", type=float, default=150)
     p.add_argument("--waves", default="1,10")
-    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток, encounters — задачи волны")
+    p.add_argument("--groups", default="weapons,perks,classes", help="ещё есть world — погода и время суток, encounters — задачи волны, companions — спутники")
     p.add_argument("--only", default="", help="только эти id, через запятую")
     p.add_argument("--weapon", help="оружие для проверки усилений и классов")
     p.add_argument("--upgrades", default="{}")

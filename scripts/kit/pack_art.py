@@ -83,6 +83,9 @@ def pack_prefixes() -> set[str]:
             out |= {f"encounters/{d[key]}" for key in ("wall", "down", "exit") if d.get(key)}
             if d.get("field", {}).get("icon"):
                 out.add(f"ui_icons/{d['field']['icon']}")
+    if (CONTENT / "companions.json").exists():
+        for c in load("companions")["companions"]:
+            out |= {f"companions/{c['sprite']}", f"characters/{c['sprite']}"}
     return out
 
 

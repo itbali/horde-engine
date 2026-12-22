@@ -91,10 +91,12 @@ extension GameScene {
         WeeklyTasks.record(.killBosses, amount: pendingBosses, state: &data.weekly, week: week)
         WeeklyTasks.record(.earnCoins, amount: pendingCoins, state: &data.weekly, week: week)
         for (id, n) in pendingBestiary { data.enemyKills[id, default: 0] += n }
+        let companionUp = companion == nil ? nil : Companions.grow(kills: pendingKills, &data)
         ProgressionStore.data = data
         pendingWeaponKills.removeAll()
         pendingBestiary.removeAll()
         pendingKills = 0; pendingElites = 0; pendingBosses = 0; pendingCoins = 0
+        if let companionUp { companionGrew(to: companionUp) }
         for (name, level) in levelUps {
             let bonus = Int((WeaponMastery.damageBonus(level: level) * 100).rounded())
             hud.showToast(texture: UIIcon.texture("medal"), text: L("MASTERY: %@ %d · +%d%% damage", name, level, bonus))

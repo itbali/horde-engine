@@ -153,6 +153,7 @@ extension GameScene {
         player.position = point
         player.physicsBody?.velocity = .zero
         player.invulnerableRemaining = max(player.invulnerableRemaining, 1.5)
+        companion?.join(player)
         for drop in drops { drop.position = CGPoint(x: point.x + .random(in: -40...40), y: point.y + .random(in: -40...40)) }
         cameraNode.position = point
         background.update(visibleRect: cameraVisibleRect())
