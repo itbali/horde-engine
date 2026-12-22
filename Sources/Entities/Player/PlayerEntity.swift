@@ -47,6 +47,8 @@ final class PlayerEntity: Entity {
     let animator: CharacterAnimatorComponent
     /// Полоска HP над головой (как в 2.0.1): серая подложка + зелёная заливка
     private let hpBarFill: SKSpriteNode
+    private let reloadBack = SKSpriteNode(color: SKColor(white: 0.12, alpha: 0.9), size: .zero)
+    private let reloadFill = SKSpriteNode(color: SKColor(red: 1, green: 0.72, blue: 0.2, alpha: 1), size: .zero)
     private let hpBarWidth: CGFloat
 
     /// Итоговые статы (апгрейды + класс + экипировка); пересобирает сцена
@@ -246,6 +248,18 @@ final class PlayerEntity: Entity {
         hpBarFill.zPosition = 6
         addChild(hpBarFill)
 
+        // Перезарядка — полоска под полоской здоровья: смотреть в угол экрана посреди боя некогда
+        reloadBack.size = CGSize(width: hpBarWidth, height: GameConfig.playerHeight * 0.08)
+        reloadBack.position = CGPoint(x: 0, y: hpBarY - GameConfig.playerHeight * 0.13)
+        reloadBack.zPosition = 5
+        reloadBack.isHidden = true
+        reloadFill.size = reloadBack.size
+        reloadFill.anchorPoint = CGPoint(x: 0, y: 0.5)
+        reloadFill.position = CGPoint(x: -hpBarWidth / 2, y: 0)
+        reloadFill.zPosition = 1
+        reloadBack.addChild(reloadFill)
+        addChild(reloadBack)
+
         // Физика: тяжёлый круг у ног — толпа не сдвигает игрока
         let physics = SKPhysicsBody(circleOfRadius: body.width * 0.4)
         physics.affectedByGravity = false
@@ -275,6 +289,8 @@ final class PlayerEntity: Entity {
         super.updateComponents(deltaTime: dt)
         weaponHold.show(weapon.type)
         weaponHold.update(deltaTime: dt)
+        reloadBack.isHidden = !weapon.isReloading
+        if weapon.isReloading { reloadFill.xScale = max(0.02, weapon.reloadProgress) }
         stimAura.isHidden = adrenalineRemaining <= 0
         // Стойкость — то же золотое сияние, что у клича: оба режут урон вдвое
         shoutAura.isHidden = shoutRemaining <= 0 && guardRemaining <= 0
