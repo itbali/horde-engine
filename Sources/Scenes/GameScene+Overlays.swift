@@ -112,19 +112,16 @@ extension GameScene {
     /// сначала предупреждение (19.12.2026), «Отмена» возвращает это окно. `onContinue` — своё «дальше»
     /// (после выбора класса — новая сцена), иначе волны продолжаются в этой
     func showBossVictory(boss: BossType, reward: Int, onContinue: (() -> Void)? = nil) {
-        #if DEBUG
-        if Bench.bot != nil {
-            if let onContinue { onContinue() } else { run.afterBoss = nil; dismissOverlay(); waves.continueAfterBoss() }
-            return
+        let next = onContinue ?? { [weak self] in
+            self?.run.afterBoss = nil
+            self?.dismissOverlay()
+            self?.waves.continueAfterBoss()
         }
+        #if DEBUG
+        if Bench.bot != nil { next(); return }
         #endif
         // Забег недели: в Арсенал идти незачем — герой не свой, а результат и так записан
-        if weekly != nil {
-            run.afterBoss = nil
-            dismissOverlay()
-            waves.continueAfterBoss()
-            return
-        }
+        if weekly != nil { next(); return }
         let victory = BossVictoryOverlay(sceneSize: size, bossName: boss.title, reward: reward)
         victory.onArmory = { [weak self] in
             self?.confirmLosingBoosts(
@@ -137,11 +134,7 @@ extension GameScene {
                     self.endRun(to: .armory(wave: nil))
                 })
         }
-        victory.onContinue = onContinue ?? { [weak self] in
-            self?.run.afterBoss = nil
-            self?.dismissOverlay()
-            self?.waves.continueAfterBoss()
-        }
+        victory.onContinue = next
         presentOverlay(victory)
         askForReview(on: victory)
     }

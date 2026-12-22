@@ -10,6 +10,7 @@ final class WeeklyRunTests: XCTestCase {
     private var inventory: InventoryData!
     private var history: RunHistory.Stored!
     private var language: Language?
+    private var ads: (provider: AdProvider, policy: AdPolicy, ready: Bool, onChange: (() -> Void)?)!
 
     override func setUp() {
         super.setUp()
@@ -17,6 +18,7 @@ final class WeeklyRunTests: XCTestCase {
         inventory = InventoryStore.data
         history = RunHistory.stored
         language = Localization.choice
+        ads = (Ads.provider, Ads.policy, Ads.ready, Ads.onChange)
         ProgressionStore.data = ProgressionData()
         ProgressionStore.data.tutorialComplete = true
         InventoryStore.data = InventoryData()
@@ -31,6 +33,8 @@ final class WeeklyRunTests: XCTestCase {
         InventoryStore.data = inventory
         RunHistory.replace(with: history)
         Localization.choice = language
+        Ads.replace(provider: ads.provider, policy: ads.policy, ready: ads.ready)
+        Ads.onChange = ads.onChange
         super.tearDown()
     }
 
@@ -435,7 +439,67 @@ final class WeeklyRunTests: XCTestCase {
         let lines = texts(dead)
         XCTAssertTrue(lines.contains { $0.filter(\.isNumber).contains("7400") }, "\(lines)")
         XCTAssertFalse(lines.contains { $0.contains("Survived") }, "\(lines)")
-        XCTAssertNil(dead.reviveButton)
+    }
+
+    /// Ролик загружен, но второй шанс — только если его разрешили правила недели
+    func testReviveOnlyIfAllowed() throws {
+        var config = AdConfig()
+        config.enabled = true
+        config.units = AdConfig.Units(revive: "r", doubleCoins: "d", chest: "c", interstitial: "i")
+        Ads.replace(provider: FakeAdProvider(), policy: AdPolicy(config: config))
+        XCTAssertTrue(Ads.canRevive(revivedThisRun: false, daily: false))
+        XCTAssertNil(try gameOver(try sample()).reviveButton)
+        XCTAssertNotNil(try gameOver(try sample(revive: true)).reviveButton)
+    }
+
+    /// После босса — только карточка усиления: ни класса, ни ветки, ни окна «в Арсенал», и сразу следующая волна
+    func testBossWaveGoesOn() throws {
+        let boss = GameRules.current.waves.nextBossWave(after: 1)
+        let scene = try start(try sample(start: boss))
+        let waves = scene.waves, classBefore = scene.playerClass, rect = CGRect(x: -300, y: -200, width: 600, height: 400)
+        waves.debugHold = false
+        waves.skipSpawning()
+        for wait in [0.1, WaveSystem.bossIntroDuration + 0.1, 0.1] {
+            _ = waves.update(deltaTime: wait, aliveEnemies: 0, bossAlive: false, visibleRect: rect, target: scene.player)
+        }
+        XCTAssertEqual(waves.phase, .awaitingContinue)
+        XCTAssertEqual(scene.run.afterBoss, boss)
+        scene.showAfterBoss(boss)
+        if GameRules.current.perkChoice?.isDue(after: boss, boss: true) ?? true {
+            let cards = try XCTUnwrap(scene.overlay as? PerkChoiceOverlay)
+            let perk = try XCTUnwrap(scene.run.pending?.perks.first.flatMap(RunPerk.init(rawValue:)))
+            cards.onSelect?(perk)
+            XCTAssertEqual(scene.run.perks, [perk])
+        }
+        XCTAssertNil(scene.overlay)
+        XCTAssertEqual(scene.state, .playing)
+        XCTAssertEqual(waves.wave, boss + 1)
+        XCTAssertEqual(waves.phase, .spawning)
+        XCTAssertNil(scene.run.afterBoss)
+        XCTAssertEqual(scene.playerClass, classBefore)
+        XCTAssertFalse(ProgressionStore.data.classSelected, "свой класс выберут в своём забеге")
+        XCTAssertEqual(ProgressionStore.data.maxWaveReached, ProgressionData().maxWaveReached)
+    }
+
+    /// Событие у всех попыток одно: вещь из него добывали бы снова и снова — вместо неё её цена
+    func testItemRewardsBecomeCoins() throws {
+        let reward = try JSONDecoder().decode(RunEventDef.Reward.self, from: Data(#"{"item": "legendary"}"#.utf8))
+        var rng = RunSeed.generator(1, "test")
+        let scene = try start(try sample())
+        let before = Golden.fields(InventoryStore.data)
+        for _ in 0..<30 {
+            let had = scene.purse
+            XCTAssertEqual(scene.grant(reward, source: "event", using: &rng).count, 1)
+            XCTAssertGreaterThan(scene.purse, had)
+        }
+        XCTAssertEqual(Golden.fields(InventoryStore.data), before)
+        XCTAssertTrue(scene.drops.isEmpty)
+        let own = GameScene(size: view.bounds.size, startWave: 2)
+        view.presentScene(own)
+        if own.player == nil { own.didMove(to: view) }
+        _ = own.grant(reward, source: "event", using: &rng)
+        XCTAssertEqual(InventoryStore.data.backpack.count, 1, "в обычном забеге — вещь")
+        XCTAssertEqual(own.runCoins, 0)
     }
 
     // MARK: Окна

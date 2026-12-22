@@ -421,11 +421,15 @@ extension GameScene {
         }
         if let rarity = reward?.item {
             let item = ItemGenerator.random(allowed: [rarity])
-            // Рюкзак полон — вещь ложится рядом
-            if !InventoryStore.add(item) {
+            var text = L("Item: %@", item.displayName)
+            if !isOwnRun {
+                // Забег недели: событие у всех попыток одно — вещь добывали бы снова и снова. Вместо неё — её цена
+                text += " (" + L("+%d coins", addCoins(item.value)) + ")"
+            } else if !InventoryStore.add(item) {
+                // Рюкзак полон — вещь ложится рядом
                 addDrop(DropEntity(kind: .item(item), position: CGPoint(x: player.position.x + 60, y: player.position.y)))
             }
-            lines.append(.init(text: L("Item: %@", item.displayName), icon: UIIcon.texture("chest"), color: DialogOverlay.gold))
+            lines.append(.init(text: text, icon: UIIcon.texture("chest"), color: DialogOverlay.gold))
         }
         if let buff = reward?.buff.flatMap(PlayerBuff.init(rawValue:)) {
             player.grant(buff, duration: PlayerBuff.chestDuration)

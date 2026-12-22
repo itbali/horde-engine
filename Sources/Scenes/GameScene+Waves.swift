@@ -198,11 +198,16 @@ extension GameScene {
         // Таймер на worldNode: под паузой/рюкзаком он стоит вместе с миром и не «проскакивает»
         worldNode.run(.sequence([.wait(forDuration: 2), .run { [weak self] in
             guard let self, self.state == .playing else { return }
-            self.showBossChoices(wave: wave) { [weak self] in
-                guard let self else { return }
-                self.showBossVictory(boss: BossType.forWave(wave), reward: self.lastBossReward)
-            }
+            self.showAfterBoss(wave)
         }]))
+    }
+
+    /// Всё, что после босса: усиление, класс или ветка, «Armory или дальше?»
+    func showAfterBoss(_ wave: Int) {
+        showBossChoices(wave: wave) { [weak self] in
+            guard let self else { return }
+            self.showBossVictory(boss: BossType.forWave(wave), reward: self.lastBossReward)
+        }
     }
 
     /// После босса: сначала усиление (1 из 3), потом (один раз) класс или развилка специализации (после 30-й и 100-й
