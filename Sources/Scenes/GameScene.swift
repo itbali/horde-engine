@@ -101,6 +101,8 @@ final class GameScene: SKScene {
     var dodgeTextCooldown: TimeInterval = 0
     var inventoryFullTextCooldown: TimeInterval = 0
     private var supportTimer: TimeInterval = GameRules.current.drops.supportCrate.everySeconds
+    /// Разброс монет с земли (`coins.drop` пакета)
+    var coinDrop = GameRules.current.coins.drop
     /// Случайные фоновые рыки (`enemies.json` → `roars`, `ambientRoarCooldown`)
     private var ambientRoarTimer: TimeInterval = 6
 
@@ -730,7 +732,7 @@ final class GameScene: SKScene {
         if supportTimer <= 0 {
             let crate = GameRules.current.drops.supportCrate
             supportTimer = crate.everySeconds
-            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(crate.coins)]
+            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(groundCoins(crate.coins))]
             let angle = CGFloat.random(in: 0..<(2 * .pi))
             let distance = CGFloat.random(in: 200...360)
             addDrop(DropEntity(kind: kinds.randomElement()!, position: CGPoint(

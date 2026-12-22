@@ -89,27 +89,35 @@ final class GameOverOverlay: DialogOverlay {
     private var menuButton: GameButton!
     private(set) var reviveButton: GameButton?
     private(set) var doubleButton: GameButton?
+    /// С причиной гибели кнопки чуть выше: под ними — совет
+    private let hasTip: Bool
+    private var firstRow: CGFloat { top - (hasTip ? 229 : 245) }
+    private var secondRow: CGFloat { firstRow - 75 }
 
-    /// `death` — кто добил, кто нанёс больше всего и совет (`DamageLog`); нет — экран как раньше
-    init(sceneSize: CGSize, wave: Int, coins: Int, kills: Int, retryTitle: String? = nil, death: DeathReport? = nil) {
+    /// `death` — кто добил, кто нанёс больше всего и совет (`DamageLog`); нет — экран как раньше. `bottomInset` — безопасный отступ снизу
+    init(sceneSize: CGSize, wave: Int, coins: Int, kills: Int, retryTitle: String? = nil, death: DeathReport? = nil, bottomInset: CGFloat = 0) {
+        hasTip = death != nil
         super.init(sceneSize: sceneSize, dim: 0.8)
-        // С причиной гибели заголовок и итоги — выше и теснее: под ними три строки
+        // С причиной гибели заголовок и итоги — выше и теснее: под ними ещё две строки
         let compact = death != nil
         addLabel(L("YOU DIED"), y: top - (compact ? 54 : 90), size: compact ? 40 : 46, bold: true, color: DialogOverlay.red)
         addLabel(L("Survived until Wave %d", wave), y: top - (compact ? 94 : 145), size: compact ? 16 : 17, bold: true)
         coinsLabel = addLabel(L("+%d coins   |   %d kills", coins, kills), y: top - (compact ? 117 : 175), size: 13, color: DialogOverlay.gold)
-        if let death { addCause(death) }
+        if let death {
+            addCause(death)
+            addTip(death.tip, bottomInset: bottomInset / yScale)
+        }
         self.retryTitle = retryTitle ?? L("RETRY WAVE %d", wave)
-        retryButton = addButton(self.retryTitle, at: CGPoint(x: 0, y: top - 245),
+        retryButton = addButton(self.retryTitle, at: CGPoint(x: 0, y: firstRow),
                                 size: CGSize(width: 300, height: 56), tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
-        armoryButton = addButton(L("GO TO ARMORY"), at: CGPoint(x: -148, y: top - 320), size: CGSize(width: 276, height: 56),
+        armoryButton = addButton(L("GO TO ARMORY"), at: CGPoint(x: -148, y: secondRow), size: CGSize(width: 276, height: 56),
                                  tint: DialogOverlay.blue) { [weak self] in self?.onArmory?() }
-        menuButton = addButton(L("MAIN MENU"), at: CGPoint(x: 148, y: top - 320), size: CGSize(width: 276, height: 56)) { [weak self] in
+        menuButton = addButton(L("MAIN MENU"), at: CGPoint(x: 148, y: secondRow), size: CGSize(width: 276, height: 56)) { [weak self] in
             self?.onMenu?()
         }
     }
 
-    /// Кто добил, кто нанёс больше всего за последние секунды и что с этим делать
+    /// Кто добил и кто нанёс больше всего за последние секунды
     private func addCause(_ death: DeathReport) {
         var y = top - 145
         if let line = death.killerLine {
@@ -118,9 +126,25 @@ final class GameOverOverlay: DialogOverlay {
         }
         if let line = death.topLine {
             addLabel(line, y: y, size: 11, color: Skin.ink(0.8, alpha: 1)).name = "deathCause"
-            y -= 19
         }
-        addLabel(death.tip, y: y, size: 12, color: DialogOverlay.green).name = "deathCause"
+    }
+
+    /// Что с этим делать — у нижнего края экрана, как совет на загрузке. Длинный — в две строки; не помещается под
+    /// кнопками — мельче
+    private func addTip(_ tip: String, bottomInset: CGFloat) {
+        let bottom = -sceneSize.height / 2 + bottomInset + 6
+        let room = secondRow - 28 - 6 - bottom
+        let width = min(572, sceneSize.width - 60)
+        var size = 12 * MetaStore.textScale
+        var lines = ChoiceCard.wrap([tip], size: size, width: width)
+        while size > 9, lines.count > 2 || CGFloat(lines.count) * size * 1.3 > room {
+            size -= 0.5
+            lines = ChoiceCard.wrap([tip], size: size, width: width)
+        }
+        for (i, line) in lines.enumerated() {
+            let y = bottom + (CGFloat(lines.count - 1 - i) + 0.5) * size * 1.3
+            addLabel(line, y: y, size: size / MetaStore.textScale, color: DialogOverlay.green).name = "deathTip"
+        }
     }
 
     /// Кнопки видео за награду — только когда ролик загружен и правила разрешают. Без новых рядов (на iPhone SE
@@ -132,18 +156,18 @@ final class GameOverOverlay: DialogOverlay {
         // Ряды — по общим краям (±286) и с одним зазором 20: две кнопки по 276 или три по 177
         if revive {
             retryButton.removeFromParent()
-            retryButton = addButton(retryTitle, at: CGPoint(x: -148, y: top - 245), size: CGSize(width: 276, height: 56),
+            retryButton = addButton(retryTitle, at: CGPoint(x: -148, y: firstRow), size: CGSize(width: 276, height: 56),
                                     tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
-            reviveButton = addButton(L("AD: SECOND CHANCE"), at: CGPoint(x: 148, y: top - 245), size: CGSize(width: 276, height: 56),
+            reviveButton = addButton(L("AD: SECOND CHANCE"), at: CGPoint(x: 148, y: firstRow), size: CGSize(width: 276, height: 56),
                                      tint: DialogOverlay.gold) { [weak self] in self?.onRevive?() }
             Ads.offered(.revive)
         } else {
             retryButton.removeFromParent()
-            retryButton = addButton(retryTitle, at: CGPoint(x: 0, y: top - 245), size: CGSize(width: 300, height: 56),
+            retryButton = addButton(retryTitle, at: CGPoint(x: 0, y: firstRow), size: CGSize(width: 300, height: 56),
                                     tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
         }
         // Нижний ряд: две широкие кнопки или три узкие
-        let rowY = top - 320
+        let rowY = secondRow
         let width: CGFloat = doubleCoins ? 177 : 276
         let xs: [CGFloat] = doubleCoins ? [-197, 0, 197] : [-148, 148]
         armoryButton.removeFromParent()

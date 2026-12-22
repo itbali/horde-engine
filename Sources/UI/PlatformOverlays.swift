@@ -12,6 +12,11 @@ extension DialogOverlay {
         }
         button.name = "share"
         made = button
+        // Длинный заголовок (немецкий на iPad стоя) — чуть мельче, чтобы не заходил под кнопку
+        let frame = button.calculateAccumulatedFrame().insetBy(dx: -8, dy: 0)
+        for label in children.compactMap({ $0 as? SKLabelNode }) where label.frame.intersects(frame) {
+            label.fit(width: 2 * (frame.minX - label.position.x))
+        }
         return button
     }
 }

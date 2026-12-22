@@ -132,7 +132,8 @@ extension GameScene {
 
     private func showGameOver() {
         let dead = GameOverOverlay(sceneSize: size, wave: waves.wave, coins: runCoins, kills: kills,
-                                   retryTitle: daily != nil ? L("TRY AGAIN") : nil, death: player.damageLog.report)
+                                   retryTitle: daily != nil ? L("TRY AGAIN") : nil, death: player.damageLog.report,
+                                   bottomInset: viewInsets.bottom)
         let wave = waves.wave
         // Волна задания дня — не волна прогресса: в оружейную без выбора волны
         dead.onArmory = { [weak self] in self?.endRun(to: .armory(wave: self?.daily == nil ? wave : nil)) }

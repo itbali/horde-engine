@@ -209,6 +209,19 @@ struct GameRules: Decodable {
         let combo: Combo
         /// За собранный комплект вещей (один раз)
         let setComplete: Int
+        /// Сколько монет в одной упавшей монетке — случайно; нет поля — сколько задано врагу или ящику
+        let drop: Drop?
+
+        struct Drop: Decodable {
+            let min: Int
+            let max: Int
+
+            /// От `min` до `max` вместо `fixed`, но не больше его: детёныш за 2 монеты не станет выгоднее взрослого
+            func roll(_ fixed: Int, using rng: inout some RandomNumberGenerator) -> Int {
+                let top = Swift.min(max, fixed)
+                return top > min ? Int.random(in: min...top, using: &rng) : top
+            }
+        }
 
         struct Combo: Decodable {
             let every: Int
@@ -383,6 +396,7 @@ struct GameRules: Decodable {
         }
         if difficulty.batchEvery < 1 { throw bad("difficulty.batchEvery < 1") }
         if coins.combo.every < 1 { throw bad("coins.combo.every < 1") }
+        if let d = coins.drop, d.min < 1 || d.max < d.min { throw bad("coins.drop: 1 ≤ min ≤ max") }
         if runGoals.elites.isEmpty { throw bad("runGoals.elites пуст") }
         if daily.kill.roundTo < 1 { throw bad("daily.kill.roundTo < 1") }
         if weekly.tasks.count < weekly.perWeek { throw bad("weekly: заданий меньше, чем perWeek") }

@@ -16,6 +16,13 @@ extension GameScene {
 
     // MARK: Дропы
 
+    /// Монеты в упавшей монетке: случайно по `coins.drop` пакета, нет его — ровно `fixed`. Свой генератор здесь не нужен:
+    /// добыча случайная и в задании дня
+    func groundCoins(_ fixed: Int) -> Int {
+        var rng = SystemRandomNumberGenerator()
+        return coinDrop?.roll(fixed, using: &rng) ?? fixed
+    }
+
     /// Добыча для стрелок у края экрана: экипировка (цвет редкости), сундуки с баффом и аптечки.
     /// Монеты и патроны не показываются — их на поздних волнах слишком много
     func lootMarkers() -> [(position: CGPoint, color: SKColor, mark: ColorMark)] {
@@ -84,9 +91,10 @@ extension GameScene {
     func apply(drop: DropEntity) -> Bool {
         switch drop.kind {
         case .coin(let value):
-            addCoins(value, combo: drop.comboMultiplier)
+            let credited = addCoins(value, combo: drop.comboMultiplier)
             SFXManager.shared.play(.pickupCoin, volume: 0.6)
-            floatText(L("+coin"), at: drop.position, color: SKColor(red: 0.35, green: 0.85, blue: 0.35, alpha: 1))
+            // Монеты случайные — видно, сколько именно начислено
+            floatText(coinDrop == nil ? L("+coin") : "+\(credited)", at: drop.position, color: SKColor(red: 0.35, green: 0.85, blue: 0.35, alpha: 1))
         case .medkit:
             player.heal(25)
             SFXManager.shared.play(.pickupItem, volume: 0.8)
@@ -132,7 +140,7 @@ extension GameScene {
         case "chest":
             addDrop(DropEntity(kind: .buffChest, position: point))
         case "supply":
-            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(crate.coins)]
+            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(groundCoins(crate.coins))]
             addDrop(DropEntity(kind: kinds.randomElement()!, position: point))
         default:
             break
