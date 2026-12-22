@@ -647,8 +647,14 @@ final class GameScene: SKScene {
         waves.skipSpawning()
         player.weapon.fireProjectile = { _, _, _ in }
         let o = player.position
-        for rect in [CGRect(x: 90, y: -170, width: 30, height: 340), CGRect(x: 90, y: 140, width: 240, height: 30),
-                     CGRect(x: 90, y: -170, width: 240, height: 30)] {
+        // `-demoNavTest gap` — щель уже тела босса, обход — вокруг; `closed` — кругом только щели
+        let args = ProcessInfo.processInfo.arguments
+        let closed = args.contains("closed"), gap = closed || args.contains("gap")
+        let pocket = [CGRect(x: 90, y: -170, width: 30, height: 340), CGRect(x: 90, y: 140, width: 240, height: 30),
+                      CGRect(x: 90, y: -170, width: 240, height: 30)]
+        let long: CGFloat = closed ? 1500 : 260
+        let slit = [CGRect(x: 260, y: 45, width: 60, height: long), CGRect(x: 260, y: -45 - long, width: 60, height: long)]
+        for rect in gap ? slit : pocket {
             let wall = SKSpriteNode(color: SKColor(white: 0.35, alpha: 1), size: rect.size)
             wall.position = CGPoint(x: o.x + rect.midX, y: o.y + rect.midY)
             wall.zPosition = GameConfig.Z.obstacles
