@@ -93,6 +93,38 @@ final class InventoryTabsTests: XCTestCase {
         XCTAssertTrue(found)
     }
 
+    /// Навыки под манекеном целиком на экране любой высоты, не на слотах и не на характеристиках
+    func testSkillsStayOnScreen() {
+        InventoryStore.data = InventoryData()
+        let ids = SkillDef.all.prefix(4).map(\.id)
+        for size in [CGSize(width: 812, height: 375), CGSize(width: 844, height: 390), CGSize(width: 874, height: 402),
+                     CGSize(width: 956, height: 440), CGSize(width: 744, height: 1133)] {
+            for count in 1...ids.count {
+                ProgressionStore.data.skillLoadout = Array(ids.prefix(count))
+                let overlay = InventoryOverlay(sceneSize: size, playerClass: nil)
+                var boxes: [CGRect] = [], stats: [CGRect] = []
+                overlay.enumerateChildNodes(withName: "//*") { node, _ in
+                    if node.name == "skill" { boxes.append(CGRect(x: node.position.x - 17, y: node.position.y - 17, width: 34, height: 34)) }
+                    if let label = node as? SKLabelNode, label.parent?.parent === overlay, label.text?.contains(": ") == true { stats.append(label.frame) }
+                }
+                XCTAssertEqual(boxes.count, count, "\(size)")
+                XCTAssertGreaterThanOrEqual(stats.count, 8, "\(size)")
+                let height = size.height / overlay.yScale, width = size.width / overlay.xScale
+                let screen = CGRect(x: -width / 2, y: -height / 2, width: width, height: height)
+                // Слоты на манекене (центры — `InventoryOverlay.Layout`), 52 pt
+                let slots = [(200, 80), (200, 141), (112, 189), (288, 189), (200, 245)].map {
+                    CGRect(x: CGFloat($0.0) - 466 - 26, y: height / 2 - CGFloat($0.1) - 26, width: 52, height: 52)
+                }
+                for (i, box) in boxes.enumerated() {
+                    XCTAssertTrue(screen.contains(box), "\(size): навык за краем \(box)")
+                    for other in slots + stats + boxes.dropFirst(i + 1) {
+                        XCTAssertFalse(box.intersects(other), "\(size): навык \(box) налезает на \(other)")
+                    }
+                }
+            }
+        }
+    }
+
     /// Обе вкладки и кнопки вкладок на пяти языках: не мельче 8,5 pt, ничего не шире списка, подписи не налезают
     func testTabsReadable() {
         let language = Localization.choice

@@ -71,7 +71,10 @@ final class InventoryOverlay: SKNode {
         static let setLinesTop: CGFloat = 339
         static let setLineStep: CGFloat = 12.5
         static let setFont: CGFloat = 10
-        static let skillBarY: CGFloat = 408
+        /// Навыки — в панели по бокам от ботинок: ряд под панелью (y 408) на экранах ниже 430 pt (iPhone 17 — 402)
+        /// наполовину уходил за край. Третий и четвёртый — справа
+        static let skillY: CGFloat = 246
+        static let skillXs: [CGFloat] = [92, 130, 270, 308]
         /// Рюкзак справа: 3 колонки
         static let gridLeft: CGFloat = 352
         static let backpackY: CGFloat = 52
@@ -650,10 +653,14 @@ final class InventoryOverlay: SKNode {
     private func buildSkillBar() {
         let ids = ProgressionStore.data.skillLoadout.prefix(4)
         let c = Layout.dollX
-        let xs: [CGFloat] = ids.count > 3 ? [c - 60, c - 20, c + 20, c + 60] : [c - 40, c, c + 40]
+        // iPad (портрет): места под панелью много — ряд внизу экрана
+        let portrait = ScreenLayout.isPortrait(sceneSize)
+        let row: [CGFloat] = ids.count > 3 ? [c - 60, c - 20, c + 20, c + 60] : [c - 40, c, c + 40]
+        let xs = portrait ? row : Layout.skillXs
         for (index, id) in ids.enumerated() where index < xs.count {
-            let center = p(xs[index], bottomY(Layout.skillBarY, fromEnd: 40))
+            let center = p(xs[index], bottomY(Layout.skillY, fromEnd: 40))
             let box = SKShapeNode(rectOf: CGSize(width: 34, height: 34), cornerRadius: 6)
+            box.name = "skill"
             box.position = center
             box.fillColor = Skin.ink(0.12, alpha: 0.95)
             box.strokeColor = Skin.ink(0.3, alpha: 1)
@@ -662,8 +669,8 @@ final class InventoryOverlay: SKNode {
             let iconNode = SKSpriteNode(texture: AssetStore.texture(.abilities, id), size: CGSize(width: 26, height: 26))
             iconNode.zPosition = 1
             box.addChild(iconNode)
-            let count = label("\(ProgressionStore.skillCount(id))", size: 8, color: DialogOverlay.gold)
-            count.position = CGPoint(x: 12, y: -11)
+            let count = label("\(ProgressionStore.skillCount(id))", size: 9, color: DialogOverlay.gold)
+            count.position = CGPoint(x: 11, y: -11)
             count.zPosition = 2
             box.addChild(count)
         }
