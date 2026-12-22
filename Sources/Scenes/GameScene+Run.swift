@@ -81,7 +81,7 @@ extension GameScene {
         var rng = SystemRandomNumberGenerator()
         let offer = RunPerk.offer(taken: run.perks, loadout: weaponLoadout, using: &rng)
         guard !offer.isEmpty || evolution != nil else { next(); return }
-        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, evolution: evolution)
+        let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, loadout: weaponLoadout, evolution: evolution)
         choice.onSelect = { [weak self, weak choice] perk in
             self?.gainPerk(perk, source: source)
             choice?.removeFromParent()

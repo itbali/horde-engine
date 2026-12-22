@@ -918,7 +918,7 @@ final class PerkChoiceOverlay: DialogOverlay {
     var onEvolve: ((WeaponEvolution.Offer) -> Void)?
     private var cards: [(pick: () -> Void, node: SKNode, size: CGSize)] = []
 
-    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], evolution: WeaponEvolution.Offer? = nil) {
+    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], loadout: [WeaponType] = [], evolution: WeaponEvolution.Offer? = nil) {
         super.init(sceneSize: sceneSize, dim: 0.8)
         addLabel(L("CHOOSE A BOOST"), y: top - 45, size: 28, bold: true, color: DialogOverlay.gold)
         addLabel(L("Lasts until the end of the run"), y: top - 75, size: 12, color: Skin.ink(0.7, alpha: 1))
@@ -929,7 +929,7 @@ final class PerkChoiceOverlay: DialogOverlay {
             let notes = [perk.def.rarity?.title, count > 0 ? L("Taken: %d", count) : nil].compactMap { $0 }
             return ChoiceCard.Content(icon: UIIcon.sprite(perk.icon, size: 64), title: perk.title, lines: [perk.details],
                                       footer: notes.isEmpty ? nil : notes.joined(separator: " · "),
-                                      hint: SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
+                                      hint: WeaponEvolution.hint(for: perk, taken: taken, loadout: loadout) ?? SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
         }
         var picks: [() -> Void] = perks.map { perk in { [weak self] in self?.onSelect?(perk) } }
         if let evolution {
