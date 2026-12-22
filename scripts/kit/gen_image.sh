@@ -6,6 +6,8 @@
 #   engine/scripts/kit/gen_image.sh <аккаунт 0|1|2> <OUT.png внутри art/> <prompt.txt> [референс]...
 # Нужен приёмник: python3 engine/scripts/kit/receiver.py (127.0.0.1:8765). SAME_DIFF — порог проверки на копию
 # референса (check_result.py; для правки по образцу — 0.5).
+# Дочерний claude иногда зависает молча. Пределы: GEN_TIMEOUT — на всю работу (900 с), GEN_IDLE — без единого шага (300 с).
+# Не вышло — журнал его шагов остаётся, путь — строкой выше FAIL.
 # Вывод: последняя строка OK <путь> | LIMIT <текст> | FAIL <причина>
 set -u
 KIT="$(cd "$(dirname "$0")" && pwd)"
@@ -57,8 +59,39 @@ cat > "$TASK_FILE" <<TASK
 ПРОМПТ ДЛЯ КАРТИНКИ (вставить дословно):
 ${PROMPT}
 TASK
-RESULT="$(claude -p --chrome --no-session-persistence --permission-mode bypassPermissions --model sonnet < "$TASK_FILE")"
-rm -f "$TASK_FILE"
+LOG="$(mktemp -t genimage)"
+claude -p --chrome --no-session-persistence --permission-mode bypassPermissions --model sonnet \
+  --output-format stream-json --verbose < "$TASK_FILE" > "$LOG" 2>&1 &
+CHILD=$!
+trap 'kill "$CHILD" 2>/dev/null; rm -f "$TASK_FILE"' EXIT
+trap 'exit 130' INT TERM
+STOPPED=""; SIZE=-1; STEP_AT=$SECONDS; BEGAN=$SECONDS
+while kill -0 "$CHILD" 2>/dev/null; do
+  sleep 1
+  NOW=$(wc -c < "$LOG"); [ "$NOW" -ne "$SIZE" ] && { SIZE=$NOW; STEP_AT=$SECONDS; }
+  if [ $((SECONDS - BEGAN)) -ge "${GEN_TIMEOUT:-900}" ]; then STOPPED="не уложился в ${GEN_TIMEOUT:-900} с"
+  elif [ $((SECONDS - STEP_AT)) -ge "${GEN_IDLE:-300}" ]; then STOPPED="завис: ${GEN_IDLE:-300} с без единого шага"; fi
+  if [ -n "$STOPPED" ]; then
+    kill "$CHILD" 2>/dev/null; sleep 3; kill -9 "$CHILD" 2>/dev/null
+    break
+  fi
+done
+wait "$CHILD" 2>/dev/null
+# Ответ — в последней записи журнала вида {"type": "result", "result": "…"}
+RESULT="$(python3 -c '
+import json, sys
+answer = ""
+for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
+    try: step = json.loads(line)
+    except ValueError: continue
+    if isinstance(step, dict) and step.get("type") == "result": answer = step.get("result") or ""
+print(answer.strip())' "$LOG")"
+if [ -z "$RESULT" ]; then
+  echo "Журнал шагов: $LOG"
+  echo "FAIL ${STOPPED:-дочерний claude закончил без ответа}"
+  exit 1
+fi
+rm -f "$LOG"
 echo "$RESULT" | tail -5
 LAST="$(echo "$RESULT" | tail -1)"
 # Защита: дочерний агент дважды забрал приложенный референс вместо ответа — такой файл в брак

@@ -242,6 +242,12 @@ final class CloudSaveTests: XCTestCase {
     func testGameStoresRoundTrip() throws {
         let progress = ProgressionStore.data, bag = InventoryStore.data, history = RunHistory.stored
         defer { ProgressionStore.data = progress; InventoryStore.data = bag; RunHistory.replace(with: history); ProgressionStore.saveNow() }
+        // Окно старому игроку, не закрытое на этом симуляторе, держит сохранение: ответ — в свои настройки, не в настоящие
+        let notice = try XCTUnwrap(UserDefaults(suiteName: "cloud_tests_notice"))
+        defer { notice.removePersistentDomain(forName: "cloud_tests_notice") }
+        LegacyNotice.debugOverride(arguments: ["-demoLegacyNotice"])
+        XCTAssertNil(CloudSave.loadGame(), "окно ждёт ответа — сохранение не трогаем")
+        LegacyNotice.resolve(reset: false, notice)
         ProgressionStore.data = ProgressionData()
         ProgressionStore.data.coins = 777
         ProgressionStore.data.maxWaveReached = 33

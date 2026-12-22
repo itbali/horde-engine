@@ -227,7 +227,13 @@ final class WorldAmbience {
             e.particleScale = scale
             e.particleScaleRange = scale * 0.4
             e.particleColor = color
-            e.particleAlphaSequence = SKKeyframeSequence(keyframeValues: [0, 0.75, 0.75, 0], times: [0, 0.1, 0.8, 1])
+            // У частиц, живущих доли секунды, SpriteKit ведёт прозрачность по ключам для всех разом: раз в полсекунды
+            // дождь пропадал целиком. Быстрой капле проявляться и гаснуть незачем — на такой скорости этого не видно
+            if e.particleLifetime < 1 {
+                e.particleAlpha = 0.75
+            } else {
+                e.particleAlphaSequence = SKKeyframeSequence(keyframeValues: [0, 0.75, 0.75, 0], times: [0, 0.1, 0.8, 1])
+            }
             if streak {
                 e.particleTexture = Self.streakTexture
                 e.particleRotation = angle + .pi / 2

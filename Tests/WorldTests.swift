@@ -185,6 +185,22 @@ class WorldTests: XCTestCase {
         }
     }
 
+    /// Капля живёт доли секунды: прозрачность по ключам гасила весь дождь разом, он мигал. Медленный снег проявляется плавно
+    func testFastRainDoesNotBlink() throws {
+        let low = MetaStore.lowEndMode
+        MetaStore.lowEndMode = false
+        defer { MetaStore.lowEndMode = low }
+        for (speed, smooth) in [(1700, false), (850, false), (170, true)] {
+            let (air, camera) = ambience()
+            let before = Set(camera.children)
+            air.apply(field: [try condition(#"{"id": "n", "title": "N", "look": {"particles": {"kind": "fall", "color": [1, 1, 1], "rate": 50, "speed": \#(speed)}}}"#)])
+            let rain = try XCTUnwrap(camera.children.first { !before.contains($0) && $0 is SKEmitterNode } as? SKEmitterNode)
+            XCTAssertEqual(rain.particleAlphaSequence != nil, smooth, "скорость \(speed)")
+            XCTAssertEqual(rain.particleLifetime < 1, !smooth, "скорость \(speed)")
+            if !smooth { XCTAssertEqual(rain.particleAlpha, 0.75, accuracy: 0.01) }
+        }
+    }
+
     /// Окно закрывает экран целиком и не меньше обещанного круга света
     func testShadeCoversTheScreen() throws {
         for light in [80, 400, 1500] {
