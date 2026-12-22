@@ -55,6 +55,8 @@ struct GameRules: Decodable {
         let first: Int
         let every: Int
         let afterBoss: Bool?
+        /// Во сколько раз чаще выпадают усиления, которых не хватает для эволюции оружия в руках (нет — не чаще)
+        var evolutionBoost: Double? = nil
 
         /// Есть ли выбор после волны; на волне босса — один, а не два подряд
         func isDue(after wave: Int, boss: Bool) -> Bool {

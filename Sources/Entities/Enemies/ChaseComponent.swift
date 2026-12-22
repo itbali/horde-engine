@@ -24,6 +24,12 @@ final class ChaseComponent: Component {
     private var probeStart: CGPoint?
     private var sidestep: TimeInterval = 0
     private var sideSign: CGFloat = 1
+    /// Радиус крупного тела (босс): путь — по широким проходам, а застрял у стены — продавливается сквозь неё
+    var bodyRadius: CGFloat = 0
+    private var wedgeTimer: TimeInterval = 0
+    private var wedgeStart: CGPoint?
+    private(set) var squeezing: TimeInterval = 0
+    private var squeezeStart = CGPoint.zero
     private var navTimer: TimeInterval = .random(in: 0..<0.15)
     private var navDirection: CGVector?
     #if DEBUG
@@ -37,9 +43,44 @@ final class ChaseComponent: Component {
         self.sprite = sprite
     }
 
+    /// Долго не выходит из круга в 110 pt и упирается в стену (шаги вбок не в счёт): стены на время перестают его
+    /// держать. Время стоянок (замах, оглушение) не считается. Баррикада инженера держит всегда — её ломают
+    private func updateWedge(_ entity: Entity, _ body: SKPhysicsBody, speed: CGFloat, far: Bool, dt: TimeInterval) {
+        guard squeezing <= 0, far else { wedgeTimer = 0; wedgeStart = nil; return }
+        guard speed > 1 else { return }
+        let start = wedgeStart ?? entity.position
+        wedgeStart = start
+        if hypot(entity.position.x - start.x, entity.position.y - start.y) > 110 {
+            wedgeTimer = 0
+            wedgeStart = entity.position
+            return
+        }
+        wedgeTimer += dt
+        guard wedgeTimer >= max(1.5, 240 / TimeInterval(speed)), body.collisionBitMask & GameConfig.Physics.obstacle != 0 else { return }
+        let walls = body.allContactedBodies().filter { $0.categoryBitMask & GameConfig.Physics.obstacle != 0 }
+        guard !walls.isEmpty, !walls.contains(where: { $0.node is BarricadeEffect }) else { return }
+        body.collisionBitMask &= ~GameConfig.Physics.obstacle
+        wedgeTimer = 0
+        wedgeStart = nil
+        squeezeStart = entity.position
+        squeezing = 0.001
+    }
+
+    /// Прошёл стену и выбрался на свободное место — стены снова держат
+    private func finishSqueeze(_ entity: Entity, _ body: SKPhysicsBody, dt: TimeInterval) {
+        squeezing += dt
+        let passed = hypot(entity.position.x - squeezeStart.x, entity.position.y - squeezeStart.y) > bodyRadius
+        guard passed || squeezing > 4, let world = entity.scene?.physicsWorld,
+              NavField.isFree(entity.position, radius: bodyRadius, world: world, points: 24),
+              NavField.isFree(entity.position, radius: bodyRadius / 2, world: world) else { return }
+        body.collisionBitMask |= GameConfig.Physics.obstacle
+        squeezing = 0
+    }
+
     func update(deltaTime dt: TimeInterval) {
         guard let entity, let target, let body = entity.physicsBody else { return }
 
+        if squeezing > 0 { finishSqueeze(entity, body, dt: dt) }
         let statusMult = entity.component(ofType: StatusEffectsComponent.self)?.speedMultiplier ?? 1
         guard statusMult > 0 else {
             body.velocity = .zero
@@ -63,10 +104,11 @@ final class ChaseComponent: Component {
         navTimer -= dt
         if navTimer <= 0 {
             navTimer = 0.15
-            navDirection = usesNav ? NavField.shared.direction(from: entity.position, to: target.position) : nil
+            navDirection = usesNav ? NavField.shared.direction(from: entity.position, to: target.position, radius: bodyRadius) : nil
         }
+        if bodyRadius > 0 { updateWedge(entity, body, speed: effectiveSpeed, far: distance > stopDistance * 1.5, dt: dt) }
         var dir = navDirection ?? CGVector(dx: dx / distance, dy: dy / distance)
-        if sidestep > 0 {
+        if sidestep > 0, squeezing <= 0 {
             sidestep -= dt
             dir = CGVector(dx: dir.dx * 0.3 - dir.dy * sideSign, dy: dir.dy * 0.3 + dir.dx * sideSign)
             let l = max(0.001, hypot(dir.dx, dir.dy))
@@ -94,7 +136,7 @@ final class ChaseComponent: Component {
                 let nav = navDirection
                 print(String(format: "[chase] boss at %.0f,%.0f rel %.0f,%.0f nav %@ dir %.2f,%.2f speed %.0f side %.2f",
                              entity.position.x, entity.position.y, -dx, -dy, nav.map { String(format: "%.2f,%.2f", $0.dx, $0.dy) } ?? "nil",
-                             dir.dx, dir.dy, effectiveSpeed, sidestep))
+                             dir.dx, dir.dy, effectiveSpeed, sidestep) + (squeezing > 0 ? " squeeze" : ""))
             }
         }
         #endif

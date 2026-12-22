@@ -636,21 +636,23 @@ final class SettingsPanel: SKNode, FocusHost {
             MetaStore.hapticsEnabled.toggle()
             return MetaStore.hapticsEnabled
         }
-        addToggle(L("SHOW FPS"), column: 1, y: row(2), page: 0, on: MetaStore.showFPS) { [weak self] in
-            MetaStore.showFPS.toggle()
-            GameViewController.applyFPS(to: self?.scene?.view)
-            return MetaStore.showFPS
-        }
         // HIT STOP и LOW-END MODE — наши, в 2.0.1 не было
-        addToggle(L("HIT STOP"), column: 0, y: row(3), page: 0, on: MetaStore.hitStop) {
+        addToggle(L("HIT STOP"), column: 1, y: row(2), page: 0, on: MetaStore.hitStop) {
             MetaStore.hitStop.toggle()
             return MetaStore.hitStop
         }
-        addToggle(L("LOW-END MODE"), column: 1, y: row(3), page: 0, on: MetaStore.lowEndMode) { [weak self] in
+        addToggle(L("LOW-END MODE"), column: 0, y: row(3), page: 0, on: MetaStore.lowEndMode) { [weak self] in
             MetaStore.lowEndMode.toggle()
             GameViewController.applyFPS(to: self?.scene?.view)
             return MetaStore.lowEndMode
         }
+        #if DEBUG
+        addToggle(L("SHOW FPS"), column: 1, y: row(3), page: 0, on: MetaStore.showFPS) { [weak self] in
+            MetaStore.showFPS.toggle()
+            GameViewController.applyFPS(to: self?.scene?.view)
+            return MetaStore.showFPS
+        }
+        #endif
 
         // SCREEN: два столбца по три
         for (index, option) in MetaStore.Display.allCases.enumerated() {
@@ -1035,7 +1037,7 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
         let enabled: Bool
     }
 
-    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], evolution: WeaponEvolution.Offer? = nil, tools: [Tool] = [],
+    init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], loadout: [WeaponType] = [], evolution: WeaponEvolution.Offer? = nil, tools: [Tool] = [],
          held: String? = nil, coins: Int = 0) {
         super.init(sceneSize: sceneSize, dim: 0.8)
         addLabel(L("CHOOSE A BOOST"), y: top - 45, size: 28, bold: true, color: DialogOverlay.gold)
@@ -1053,7 +1055,7 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
             let notes = [held == perk.rawValue ? L("HELD") : nil, perk.def.rarity?.title, count > 0 ? L("Taken: %d", count) : nil].compactMap { $0 }
             return ChoiceCard.Content(icon: UIIcon.sprite(perk.icon, size: 64), title: perk.title, lines: [perk.details],
                                       footer: notes.isEmpty ? nil : notes.joined(separator: " · "),
-                                      hint: SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
+                                      hint: WeaponEvolution.hint(for: perk, taken: taken, loadout: loadout) ?? SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
         }
         var picks: [() -> Void] = perks.map { perk in { [weak self] in self?.onSelect?(perk) } }
         if let evolution {

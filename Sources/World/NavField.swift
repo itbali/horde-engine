@@ -29,6 +29,13 @@ final class NavField {
     private var steps: [Int16] = []
     /// Занятые клетки текущей сетки (для проверки прямой видимости)
     private var block: [Bool] = []
+    /// То же для больших тел (босс): клетки у стен проходимы, но дороги, и босс выбирает широкие проходы, а в узкий
+    /// идёт, только если другого нет. Считается, пока её спрашивают
+    private var wideSteps: [Int16] = []
+    private var wideBlock: [Bool] = []
+    private var wideRadius: CGFloat = 0
+    private var wideIdle: TimeInterval = 0
+    private static let tightCost: Int16 = 12
     private var blockedCache: [Int64: Bool] = [:]
     private var cachedVersion = -1
     private var heroCell = (x: Int.min, y: Int.min)
@@ -39,6 +46,7 @@ final class NavField {
     private func cellOf(_ p: CGPoint) -> (x: Int, y: Int) { (Int(floor(p.x / cell)), Int(floor(p.y / cell))) }
 
     func reset() {
+        wideRadius = 0; wideSteps = []; wideBlock = []
         blockedCache.removeAll()
         isReady = false
         heroCell = (Int.min, Int.min)
@@ -48,6 +56,8 @@ final class NavField {
     /// или когда сменились участки с препятствиями
     func update(hero: CGPoint, world: SKPhysicsWorld, propsVersion: Int, dt: TimeInterval) {
         timer -= dt
+        wideIdle += dt
+        if wideRadius > 0, wideIdle > 3 { wideRadius = 0; wideSteps = []; wideBlock = [] }
         if propsVersion != cachedVersion {
             blockedCache.removeAll()
             cachedVersion = propsVersion
@@ -126,18 +136,65 @@ final class NavField {
                 queue.append(n)
             }
         }
+        if wideRadius > 0 { rebuildWide() }
         isReady = true
+    }
+
+    /// Клетки ближе радиуса тела к стене — «тесные»; дальше волна по цене (очереди по стоимости)
+    private func rebuildWide() {
+        let w = width, h = height, count = w * h
+        let reach = (wideRadius - clearance + cell / 2) / cell
+        let r = Int(reach.rounded(.up))
+        var near: [(Int, Int)] = []
+        for dj in -r...r { for di in -r...r where CGFloat(di * di + dj * dj) <= reach * reach { near.append((di, dj)) } }
+        var tight = block
+        for j in 0..<h {
+            for i in 0..<w where block[j * w + i] {
+                for (di, dj) in near where i + di >= 0 && i + di < w && j + dj >= 0 && j + dj < h { tight[(j + dj) * w + i + di] = true }
+            }
+        }
+        wideBlock = tight
+        var cost = [Int16](repeating: -1, count: count)
+        let start = halfH * w + halfW
+        var buckets: [[Int]] = [[start]]
+        cost[start] = 0
+        var level = 0
+        while level < buckets.count {
+            var k = 0
+            while k < buckets[level].count {
+                let index = buckets[level][k]
+                k += 1
+                guard cost[index] == Int16(level) else { continue }
+                let i = index % w, j = index / w
+                for (di, dj) in Self.neighbours {
+                    let ni = i + di, nj = j + dj
+                    guard ni >= 0, ni < w, nj >= 0, nj < h else { continue }
+                    let n = nj * w + ni
+                    guard !block[n] else { continue }
+                    if di != 0, dj != 0, block[j * w + ni] || block[nj * w + i] { continue }
+                    let next = Int16(level) + (tight[n] ? Self.tightCost : 1)
+                    guard cost[n] < 0 || next < cost[n] else { continue }
+                    cost[n] = next
+                    while buckets.count <= Int(next) { buckets.append([]) }
+                    buckets[Int(next)].append(n)
+                }
+            }
+            level += 1
+        }
+        wideSteps = cost
     }
 
     private static let neighbours = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
 
     /// Прямая от точки до героя не проходит через занятые клетки (шаг — полклетки)
-    private func lineClear(from p: CGPoint, to q: CGPoint) -> Bool {
+    private func lineClear(from p: CGPoint, to q: CGPoint, block: [Bool], near: CGFloat = 0) -> Bool {
         let dx = q.x - p.x, dy = q.y - p.y
         let n = Int(max(abs(dx), abs(dy)) / (cell * 0.5)) + 1
         let w = width, h = height
         for k in 1..<n {
             let t = CGFloat(k) / CGFloat(n)
+            // Большое тело у самого героя стен не считает: герой мог прижаться к стене
+            if near > 0, (1 - t) * hypot(dx, dy) < near { break }
             let c = cellOf(CGPoint(x: p.x + dx * t, y: p.y + dy * t))
             let i = c.x - origin.x, j = c.y - origin.y
             guard i >= 0, i < w, j >= 0, j < h else { continue }
@@ -149,14 +206,21 @@ final class NavField {
     /// Куда идти из точки к `hero`: единичный вектор к центру соседней клетки, что ближе к герою.
     /// nil — идти по прямой: прямая до героя свободна (так и на открытом месте, и уже за углом —
     /// без дрожи на границе «рядом со стеной / нет»), точка вне сетки или пути нет
-    func direction(from p: CGPoint, to hero: CGPoint) -> CGVector? {
+    /// `radius` — радиус тела: крупным нужны широкие проходы
+    func direction(from p: CGPoint, to hero: CGPoint, radius: CGFloat = 0) -> CGVector? {
         guard isReady else { return nil }
+        let wide = radius > cell
+        if wide {
+            wideIdle = 0
+            if radius > wideRadius || wideSteps.isEmpty { wideRadius = max(wideRadius, radius); rebuildWide() }
+        }
+        let steps = wide ? wideSteps : self.steps
         let c = cellOf(p)
         let i = c.x - origin.x, j = c.y - origin.y
         let w = width, h = height
         guard i >= 0, i < w, j >= 0, j < h else { return nil }
         let index = j * w + i
-        guard !lineClear(from: p, to: hero) else { return nil }
+        guard !lineClear(from: p, to: hero, block: wide ? wideBlock : block, near: wide ? radius + cell : 0) else { return nil }
         var best = steps[index] >= 0 ? steps[index] : Int16.max
         var target: (Int, Int)?
         for (di, dj) in Self.neighbours {
@@ -178,10 +242,10 @@ final class NavField {
 
     /// Свободна ли точка для тела радиусом `radius` (рывок героя не должен заканчиваться в стене).
     /// Ящики тоже считаются — сквозь них рывком не проскочить
-    static func isFree(_ p: CGPoint, radius: CGFloat, world: SKPhysicsWorld) -> Bool {
+    static func isFree(_ p: CGPoint, radius: CGFloat, world: SKPhysicsWorld, points n: Int = 8) -> Bool {
         var points = [p]
-        for k in 0..<8 {
-            let a = CGFloat(k) * .pi / 4
+        for k in 0..<n {
+            let a = CGFloat(k) * 2 * .pi / CGFloat(n)
             points.append(CGPoint(x: p.x + cos(a) * radius, y: p.y + sin(a) * radius))
         }
         for point in points {

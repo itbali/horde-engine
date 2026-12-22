@@ -831,5 +831,7 @@
  "Someone's stash, and not an empty one": "O esconderijo de alguém, e não está vazio",
  "The stones here sound hollow": "As pedras aqui soam ocas",
  "Darkness": "Escuridão",
- "You see only what is near": "Você só vê o que está perto"
+ "You see only what is near": "Você só vê o que está perto",
+ "Evolves: %@": "Para evoluir: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Prestígio: a partir da onda %d você pode reiniciar as ondas e ganhar +%d%% de dano e +%d%% de moedas para sempre. Armas, itens e melhorias ficam."
 }

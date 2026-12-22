@@ -831,5 +831,7 @@
  "Someone's stash, and not an empty one": "Чей-то запас, и в нём кто-то есть",
  "The stones here sound hollow": "Камни здесь отзываются пустотой",
  "Darkness": "Темнота",
- "You see only what is near": "Видно только то, что рядом"
+ "You see only what is near": "Видно только то, что рядом",
+ "Evolves: %@": "Для эволюции: %@",
+ "Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.": "Престиж: с волны %d можно начать волны заново и навсегда получить +%d%% урона и +%d%% монет. Оружие, вещи и улучшения остаются."
 }

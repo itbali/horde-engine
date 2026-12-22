@@ -57,8 +57,11 @@ extension RunPerk {
         guard pool.contains(where: { $0.def.weight != nil || $0.def.rarity != nil }) else {
             return Array(left.shuffled(using: &rng).prefix(count))
         }
+        let boost = max(1, GameRules.current.perkChoice?.evolutionBoost ?? 1)
+        let wanted = boost > 1 ? WeaponEvolution.missing(loadout ?? [], taken: taken) : []
         var picked: [RunPerk] = []
-        while picked.count < count, let index = Weighted.pick(left.map(\.def.offerWeight), using: &rng) {
+        while picked.count < count,
+              let index = Weighted.pick(left.map { $0.def.offerWeight * (wanted.contains($0.rawValue) ? boost : 1) }, using: &rng) {
             picked.append(left.remove(at: index))
         }
         return picked
@@ -285,6 +288,21 @@ enum WeaponEvolution {
             if perks.allSatisfy({ id, n in ids.filter { $0 == id }.count >= n.count }) { return Offer(from: w, to: to) }
         }
         return nil
+    }
+
+    /// Каких усилений не хватает (хотя бы одной штуки) до эволюции оружия лоадаута
+    static func missing(_ loadout: [WeaponType], taken: [RunPerk]) -> Set<String> {
+        var out = Set<String>()
+        for w in loadout where w.def.evolvesInto != nil {
+            for (id, n) in Dictionary(grouping: w.def.evolveNeeds?.perks ?? [], by: { $0 })
+            where taken.filter({ $0.rawValue == id }).count < n.count { out.insert(id) }
+        }
+        return out
+    }
+
+    /// Строка на карточке усиления: для эволюции какого оружия оно нужно
+    static func hint(for perk: RunPerk, taken: [RunPerk], loadout: [WeaponType]) -> String? {
+        loadout.first { missing([$0], taken: taken).contains(perk.rawValue) }.map { L("Evolves: %@", $0.title) }
     }
 
     /// Лоадаут сохранения с эволюциями этого забега (`RunState.evolved`) — после «Продолжить» сцена новая

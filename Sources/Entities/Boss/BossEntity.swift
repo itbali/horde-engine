@@ -196,6 +196,7 @@ final class BossEntity: Entity {
             chase.stopDistance = keep.stop
             chase.retreatDistance = keep.retreat
         }
+        if !stats.isEthereal { chase.bodyRadius = stats.height * 0.3 }
         addComponent(chase)
         if type.def.shield { addShield() }
         let melee = MeleeAttackComponent(

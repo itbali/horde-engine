@@ -93,6 +93,12 @@ enum Prestige {
     static func damageMultiplier(_ level: Int) -> Double { 1 + rules.damagePerLevel * Double(min(level, maxLevel)) }
     static func coinMultiplier(_ level: Int) -> Double { 1 + rules.coinsPerLevel * Double(min(level, maxLevel)) }
 
+    /// Что это такое — одной строкой для «Рекордов»; числа из пакета
+    static var about: String {
+        L("Prestige: from wave %d you can restart the waves for +%d%% damage and +%d%% coins forever. Weapons, items and upgrades stay.",
+          requiredWave, Int((rules.damagePerLevel * 100).rounded()), Int((rules.coinsPerLevel * 100).rounded()))
+    }
+
     /// Применить престиж: волны с начала, уровень +1
     static func apply(_ data: inout ProgressionData) -> Bool {
         guard canPrestige(maxWave: data.maxWaveReached, level: data.prestige) else { return false }
