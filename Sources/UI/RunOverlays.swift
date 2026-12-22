@@ -571,21 +571,23 @@ final class SettingsPanel: SKNode {
             MetaStore.hapticsEnabled.toggle()
             return MetaStore.hapticsEnabled
         }
-        addToggle(L("SHOW FPS"), column: 1, y: row(2), page: 0, on: MetaStore.showFPS) { [weak self] in
-            MetaStore.showFPS.toggle()
-            GameViewController.applyFPS(to: self?.scene?.view)
-            return MetaStore.showFPS
-        }
         // HIT STOP и LOW-END MODE — наши, в 2.0.1 не было
-        addToggle(L("HIT STOP"), column: 0, y: row(3), page: 0, on: MetaStore.hitStop) {
+        addToggle(L("HIT STOP"), column: 1, y: row(2), page: 0, on: MetaStore.hitStop) {
             MetaStore.hitStop.toggle()
             return MetaStore.hitStop
         }
-        addToggle(L("LOW-END MODE"), column: 1, y: row(3), page: 0, on: MetaStore.lowEndMode) { [weak self] in
+        addToggle(L("LOW-END MODE"), column: 0, y: row(3), page: 0, on: MetaStore.lowEndMode) { [weak self] in
             MetaStore.lowEndMode.toggle()
             GameViewController.applyFPS(to: self?.scene?.view)
             return MetaStore.lowEndMode
         }
+        #if DEBUG
+        addToggle(L("SHOW FPS"), column: 1, y: row(3), page: 0, on: MetaStore.showFPS) { [weak self] in
+            MetaStore.showFPS.toggle()
+            GameViewController.applyFPS(to: self?.scene?.view)
+            return MetaStore.showFPS
+        }
+        #endif
 
         // SCREEN: два столбца по три
         for (index, option) in MetaStore.Display.allCases.enumerated() {

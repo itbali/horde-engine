@@ -19,8 +19,15 @@ enum MetaStore {
     }
 
     /// Счётчик кадров и узлов в углу экрана (наше, в 2.0.1 не было) — для проверки просадок на телефоне
+    /// Счётчик кадров и узлов — только отладочная сборка: в магазинной его нет и у тех, кто включал раньше
     static var showFPS: Bool {
-        get { defaults.bool(forKey: Key.showFPS) }
+        get {
+            #if DEBUG
+            return defaults.bool(forKey: Key.showFPS)
+            #else
+            return false
+            #endif
+        }
         set { defaults.set(newValue, forKey: Key.showFPS) }
     }
 
