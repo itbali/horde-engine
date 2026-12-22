@@ -228,6 +228,42 @@ final class RunLayerTests: XCTestCase {
         XCTAssertTrue(side.statuses.contains(.slow))
     }
 
+    /// Цепь в ближнем бою: от ближайшего задетого к врагу вне дуги, каждого один раз, ×0,7 за прыжок
+    func testMeleeChain() throws {
+        let player = hero()
+        let melee = try JSONDecoder().decode(WeaponDef.Melee.self, from: Data(#"{"arc": 60}"#.utf8))
+        let stats = player.weapon.type.stats
+        let front = Dummy(CGPoint(x: 30, y: 0)), side = Dummy(CGPoint(x: 0, y: 40)), back = Dummy(CGPoint(x: -40, y: 40))
+        player.weapon.targetProvider = { [front, side, back] }
+        player.weapon.fallbackTargetProvider = { [] }
+        let own = player.weapon.type.chain
+        guard own == 0 else { throw XCTSkip("у оружия своя цепь") }
+        player.weapon.strike(from: .zero, angle: 0, melee: melee, stats: stats)
+        XCTAssertTrue(side.damage.isEmpty && back.damage.isEmpty, "без усиления цепи нет")
+        player.stats.extraChain = 1
+        player.weapon.strike(from: .zero, angle: 0, melee: melee, stats: stats)
+        XCTAssertEqual([front.damage.count, side.damage.count, back.damage.count], [2, 1, 0])
+        XCTAssertEqual(side.damage[0], max(1, Int((CGFloat(front.damage[1]) * 0.7).rounded())))
+        player.stats.extraChain = 5
+        player.weapon.strike(from: .zero, angle: 0, melee: melee, stats: stats)
+        XCTAssertEqual([front.damage.count, side.damage.count, back.damage.count], [3, 2, 1], "каждого один раз")
+        player.weapon.strike(from: .zero, angle: -.pi / 2, melee: melee, stats: stats)
+        XCTAssertEqual(front.damage.count, 3, "взмах мимо цепи не даёт")
+    }
+
+    /// У эволюции без своих кадров замаха играет замах исходного оружия
+    func testEvolvedMeleeUsesBaseAttack() throws {
+        let player = PlayerEntity(playerClass: nil, weapon: .starting)
+        let pairs = WeaponType.allCases.filter { $0.def.melee != nil && $0.baseID != $0.rawValue }
+        var checked = 0
+        for evolved in pairs {
+            guard let base = WeaponType(rawValue: evolved.baseID), player.playAttack(weapon: base, angle: 0, duration: 0.3) else { continue }
+            XCTAssertTrue(player.playAttack(weapon: evolved, angle: 0, duration: 0.3), evolved.rawValue)
+            checked += 1
+        }
+        if checked == 0 { throw XCTSkip("в пакете нет эволюций ближнего боя с нарисованным замахом") }
+    }
+
     // MARK: Герой
 
     func testShieldBlocksOneHitAndRecharges() throws {

@@ -12,7 +12,7 @@ import Foundation
 /// | `dashCooldownMult` | множитель отката рывка (не меньше `PlayerStats.minDashCooldown`) |
 /// | `critChance` | +шанс крита (не выше 1) |
 /// | `critDamage`, `armor` | +бонус крита, +броня |
-/// | `extraPierce`, `extraChain` | +враг насквозь, +враг в цепи у всех стволов |
+/// | `extraPierce`, `extraChain` | +враг насквозь, +враг в цепи у всех стволов; `extraChain` — и у взмаха ближнего боя (от ближайшего задетого, вне дуги) |
 /// | `dodge`, `moveSpeedMult`, `rangeMult` | +уворот (не выше 0,9), множители скорости бега и дальности |
 /// | `reloadMult`, `abilityCooldownMult` | множители ВРЕМЕНИ: 0.85 — перезарядка или откат навыков на 15% короче |
 /// | `onHit`, `onKillBlast`, `lifeOnKillEvery`, `versusStatus`, `arcMult`, `lowHpDamageMult`, `fullHpDamageMult`, `bossDamageMult`, `thorns`, `shieldEvery`, `dashStrike`, `crushMult` | боевые эффекты — `CombatExtras` |

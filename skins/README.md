@@ -114,7 +114,7 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    `weapons/<icon>`, `effects/<эффект>`, `backgrounds/bg_<биом>`, `obstacles/`, `props/`. Без них падает
    `PackTests.testEveryPackArtExists`.
 4. **Что видно в каждой игре и иначе останется заглушкой движка** (переодеть всё — иначе вперемешку):
-   герой и классы `characters/hero|<класс>` (+ `_attack` и `_attack_<оружие>` для ближнего боя), `hud/*` (рамки,
+   герой и классы `characters/hero|<класс>` (+ `_attack` и `_attack_<оружие>` для ближнего боя; у эволюции без своих кадров — замах исходного оружия), `hud/*` (рамки,
    полосы, `doll_mannequin`, `slot_<тип>`), `main_menu/*` + `panel_life.json`, `cover`, иконка приложения,
    `items/<id>` (вещи из `content/items.json`), `ui_icons/<icon>` усилений (`content/perks.json`) и `book|skull|stat_damage`, `skills/` (улучшения), `abilities/`,
    `classes/<класс>_icon` и `spec_<id>` (по значку на развилку), `support/`, `buffs/`, `sfx/` (имена как у движка), музыка `music/`.

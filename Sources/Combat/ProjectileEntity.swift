@@ -171,7 +171,7 @@ final class ProjectileEntity: SKNode {
 
             hitTargets.insert(ObjectIdentifier(target))
             hit(target)
-            if spec.chain > 0 { chainLightning(from: target, targets: targets) }
+            if spec.chain > 0 { Self.chain(spec, from: target, struck: hitTargets, targets: targets, in: parent) }
 
             if pierceLeft <= 0 {
                 return false
@@ -191,12 +191,12 @@ final class ProjectileEntity: SKNode {
 
     /// Цепная молния tesla_gun: от поражённого — к ближайшему ещё не задетому врагу в радиусе 130,
     /// и так `spec.chain` раз; урон каждого прыжка ×0.7 от предыдущего (не меньше 1), шанс оглушения
-    /// тот же. Молния — ломаная линия с белой сердцевиной, гаснет за 0,15 с
-    private func chainLightning(from first: DamageableTarget, targets: [DamageableTarget]) {
-        guard let parent else { return }
+    /// тот же. Молния — ломаная линия с белой сердцевиной, гаснет за 0,15 с. У ближнего боя — то же от цели взмаха
+    static func chain(_ spec: ShotSpec, from first: DamageableTarget, struck already: Set<ObjectIdentifier>,
+                      targets: [DamageableTarget], in parent: SKNode?) {
         let reach = 130 * EnemyType.worldScale
         var from = first
-        var struck: Set<ObjectIdentifier> = hitTargets
+        var struck = already
         var damage = CGFloat(spec.damage)
         for _ in 0..<spec.chain {
             var best: DamageableTarget?
@@ -213,12 +213,12 @@ final class ProjectileEntity: SKNode {
             damage *= 0.7
             let amount = spec.extras.damage(max(1, Int(damage.rounded())), to: next)
             next.receiveDamage(amount, isCrit: false)
-            Self.onDamageDealt?(amount)
+            onDamageDealt?(amount)
             if let status = spec.status, Double.random(in: 0..<1) < status.chance {
                 next.receiveStatus(status.kind, duration: status.duration)
             }
             spec.extras.inflict(on: next)
-            Self.drawBolt(from: from.targetPosition, to: next.targetPosition, in: parent)
+            if let parent { drawBolt(from: from.targetPosition, to: next.targetPosition, in: parent) }
             from = next
         }
     }

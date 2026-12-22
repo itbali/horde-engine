@@ -452,9 +452,11 @@ final class PlayerEntity: Entity {
     }
 
     /// Удар оружием ближнего боя нарисованным замахом героя (`<скин>_attack`, если он есть для этого оружия):
-    /// герой смотрит на цель, оружие в руках на время замаха прячется. false — замаха нет, взмахивает оружие
+    /// герой смотрит на цель, оружие в руках на время замаха прячется. false — замаха нет, взмахивает оружие.
+    /// У эволюции без своих кадров — замах исходного оружия
     func playAttack(weapon: WeaponType, angle: CGFloat, duration: TimeInterval) -> Bool {
-        guard animator.playAttack(weapon: weapon.rawValue, duration: duration) else { return false }
+        guard animator.playAttack(weapon: weapon.rawValue, duration: duration)
+            || animator.playAttack(weapon: weapon.baseID, duration: duration) else { return false }
         weaponHold.keepAim(angle: angle, holdFor: duration + 0.2)
         weaponHold.isHidden = true
         removeAction(forKey: "attackHold")

@@ -249,7 +249,11 @@ final class WeaponComponent: Component {
         // «Широкий замах» (`arcMult` усилений) — не больше полного круга
         let half = min(360, melee.arc * (player?.extras.arcMult ?? 1)) * .pi / 360
         var struck = 0
-        for target in targetProvider() + fallbackTargetProvider() where !target.isDeadTarget {
+        let targets = targetProvider() + fallbackTargetProvider()
+        // Цепь (`extraChain`) — одна на взмах, от ближайшего задетого врага
+        var hit = Set<ObjectIdentifier>()
+        var nearest: (target: DamageableTarget, distance: CGFloat)?
+        for target in targets where !target.isDeadTarget {
             let dx = target.targetPosition.x - origin.x, dy = target.targetPosition.y - origin.y
             let distance = hypot(dx, dy)
             guard distance <= spec.range + target.bodyRadius else { continue }
@@ -277,6 +281,11 @@ final class WeaponComponent: Component {
                          rotation: atan2(dy, dx) + .pi)
             }
             struck += 1
+            hit.insert(ObjectIdentifier(target))
+            if !(target is CrateNode), distance < nearest?.distance ?? .infinity { nearest = (target, distance) }
+        }
+        if spec.chain > 0, let first = nearest?.target {
+            ProjectileEntity.chain(spec, from: first, struck: hit, targets: targets, in: entity?.parent)
         }
         if let world = entity?.parent {
             Self.drawSwing(at: origin, angle: angle, reach: spec.range, half: half, size: spec.range * melee.swing, spec: spec, in: world)
