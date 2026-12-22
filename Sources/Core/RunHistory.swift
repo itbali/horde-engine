@@ -84,6 +84,12 @@ enum RunHistory {
     static func debugRestore(_ snapshot: Stored) { stored = snapshot }
     #endif
 
+    /// Сохранение из облака (`CloudSave`)
+    static func replace(with other: Stored) {
+        stored = other
+        save()
+    }
+
     /// NEW GAME — история и рекорды тоже с нуля
     static func reset() {
         stored = Stored()

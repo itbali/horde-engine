@@ -145,7 +145,9 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    `Resources/`.
    Окно игрокам прошлой версии (`LegacyNotice`, `"legacyNotice": {"enabled": true}` в `skin.json`) — только у
    первой игры (переезд 2.0.1 → 2.1 в App Store); новой игре его не включать.
-11. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
+11. **Службы платформы** — раздел «Службы платформы» ниже: оценка, «Поделиться», Game Center, напоминание, iCloud —
+   поля `skin.json`, entitlements в `project.yml` и записи в App Store Connect.
+12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
    `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
    `-demoDaily`, `-demoLang <язык>`.
 
@@ -191,6 +193,12 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 | `earn_virtual_currency` | монеты за забег | `value` |
 | `spend_virtual_currency` | покупка в Арсенале | `value`, `item_name` (id), `item_category` (weapon, upgrade, skill, skill_level, respec) |
 | `select_class`, `select_spec` | выбран класс, ветка класса | `class`, `spec`, `tier`, `wave` |
+| `review_request` | попросили систему показать окно оценки (показала ли — неизвестно) | `version` |
+| `share_open`, `share` | открыто окно «Поделиться»; отправлено | `wave`, `method` (id приложения; у `share`) |
+| `unlock_achievement` | заслужено достижение Game Center | `achievement_id` |
+| `leaderboards_open` | нажата кнопка таблиц в «Рекордах» | |
+| `reminder_answer`, `reminder_open` | ответ на окно о напоминаниях; вход в игру по уведомлению | `answer` (allowed, denied, not_now; у `reminder_answer`) |
+| `cloud_choice`, `cloud_restore` | выбор из двух сохранений; прогресс взят из облака | `choice` (device, cloud, later); `wave` |
 
 Свойства игрока: `game_pack` (id пакета), `player_class`, `best_wave` (десятками: «30-39»), `runs`.
 Удержание (D1/D7/D30), сессии и первый запуск сервис считает сам.
@@ -212,6 +220,84 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 сборки (вместе с `-FIRDebugEnabled` события видны в Firebase → DebugView), `-analyticsLog` — печатать события
 в консоль (`log stream --predicate 'eventMessage CONTAINS "[analytics]"'`). Другой сервис (GameAnalytics и т.п.) —
 ещё один `TelemetrySink` рядом с `TelemetryFirebase.swift`.
+
+## Службы платформы: оценка, «Поделиться», Game Center, напоминание, iCloud
+
+Каждую службу игра включает в **своём** `skin.json`. Нет поля — службы нет, игра ведёт себя как прежде. От базы
+движка эти поля **не наследуются** (в `assets/skin.json` лежит пример демо-игры), в отличие от `loading`.
+Код — `Sources/Platform/`.
+
+```json
+{
+  "review": {"enabled": true},
+  "share": {"title": "Beat my wave!", "url": "https://apps.apple.com/app/id0000000000"},
+  "gameCenter": {
+    "leaderboards": {"bestWave": "…lb.bestWave", "daily": "…lb.daily", "kills": "…lb.kills"},
+    "achievements": [
+      {"id": "…ach.wave10", "when": {"kind": "wave", "value": 10}},
+      {"id": "…ach.queen", "when": {"kind": "boss", "value": "queen"}}
+    ]
+  },
+  "dailyReminder": {"enabled": true, "hour": 19, "texts": ["Your daily challenge is waiting!"]},
+  "cloudSave": true
+}
+```
+
+`share.title` и `dailyReminder.texts` — ключи перевода: переводы — в `i18n/` пакета, пропуски найдёт
+`scripts/i18n/check.py`.
+
+- **review** — системное окно оценки через 1,5 с после окна победы над боссом, не раньше третьего забега, раз на
+  версию игры, никогда по кнопке. Показывать ли его, решает iOS (не чаще трёх раз в год); в TestFlight его не бывает.
+- **share** — кнопка на экране конца забега: картинка 1080×1350 (обложка `loading.cover`, имя игры, волна, убийства,
+  класс, оружие, усиления), текст и ссылка. `title` и `url` необязательны; без `url` уходят картинка и текст. Логотип
+  на обложке держите в верхней трети: имя игры и волна пишутся ниже. Пункт «Сохранить изображение» появится,
+  только если в `Info.plist` игры есть `NSPhotoLibraryAddUsageDescription` (без него iOS роняет приложение, поэтому
+  движок пункт прячет).
+- **gameCenter** — вход тихий: окно входа само не всплывает, только по кнопке таблиц в «Рекордах». Без входа и сети
+  результаты ждут в очереди и уходят при следующем запуске, входе или конце забега. Неизвестный id или отказ сервиса
+  игре не мешает: запись остаётся в очереди, достижения уходят по одному. Любую таблицу можно не задавать.
+  - `bestWave` — лучшая волна обычного забега; `kills` — больше всего убийств за **один** забег; `daily` — очки
+    задания дня: выполнил — 10 000 + (3600 − секунды, не меньше 0); нет — доля задачи × 5000 + убийства (до 4999).
+  - Задана `daily` — день задания считается **по UTC**, чтобы у всех в одну дату было одно задание (серия и награда
+    тоже). Не задана — по часам игрока, как прежде. Новичку, у которого волна задания урезана до достигнутой, результат в
+    таблицу не идёт: задание у него легче.
+  - `when.kind`: `wave` (волна), `boss` (сколько боссов убито или id босса), `kills` (всего убийств), `evolution`
+    (сколько разных эволюций или id оружия), `synergy` (сколько разных сочетаний или id), `prestige`, `bestiary`
+    (открыто записей). Прошлые заслуги засчитываются при первом запуске.
+  - App Store Connect: таблицы — целое число, больше — лучше; `daily` — повторяющаяся (recurring), начало 00:00 UTC,
+    длительность и повтор — сутки. В `project.yml` игры — entitlement `com.apple.developer.game-center: true`,
+    у App ID — возможность Game Center.
+- **dailyReminder** — одно местное уведомление в день в `hour` часов по времени игрока, если задание дня не пройдено.
+  Окно игры спрашивает о нём один раз после первого пройденного задания, и лишь после «да» — система. Выключатель —
+  Настройки → Экран. Уведомления ставятся на неделю вперёд и переставляются при запуске, выходе и выполнении задания:
+  кто неделю не заходил, того больше не зовём. `texts` чередуются по дням; пусто — строка движка.
+- **cloudSave** — прогресс, рюкзак, рекорды и просмотренные комиксы в iCloud (хранилище «ключ — значение»). В
+  `project.yml` игры:
+
+  ```yaml
+  entitlements:
+    path: Game.entitlements
+    properties:
+      com.apple.developer.game-center: true
+      com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+  ```
+
+  У App ID — возможность iCloud (Key-value storage), профиль подписи перевыпустить.
+  - Одно сохранение продолжает другое — берётся более новое. Новая установка забирает облачное сама.
+    Разошлись (играли на двух устройствах без сети) — окно с волной, монетами и датой обоих; «Решить позже» ничего не
+    меняет, а облако до ответа не перезаписывается.
+  - Проигравшее сохранение — местное или облачное — перед заменой копируется на устройство (последние 3 копии,
+    `CloudSave.backups`; кнопки восстановления в игре нет).
+  - NEW GAME не стирает облако другого устройства молча: будет то же окно. Если облако писало только это устройство,
+    прежнее сохранение остаётся и в облаке (ключ `save_previous`), и в копии на устройстве.
+  - Нет iCloud, входа или места — игра живёт на локальном сохранении.
+
+**Отладка.** Отладочная сборка наружу ничего не отправляет, запуски `-demo…` и тесты сами окон не показывают.
+Аргументы: `-demoReview` — просить оценку после каждого босса; `-gameCenterLog` — печатать, что ушло бы в Game Center;
+`-demoReminder` — окно о напоминании сразу и список поставленных уведомлений в лог; `-demoCloud` — окно двух сохранений с
+ненастоящим облаком (прогресс не меняется); `-cloudSave` — настоящий iCloud из отладочной сборки. В DEV-панели:
+WAVE → CHOICE WINDOWS → BOSS VICTORY, GAME OVER, SHARE CARD. Настоящие Game Center и iCloud проверяются в
+TestFlight, облако — на двух устройствах с одним Apple ID.
 
 ## Реклама и покупка «Без рекламы»
 

@@ -45,6 +45,8 @@ final class GameViewController: UIViewController {
         guard !adsStarted else { return }
         adsStarted = true
         Ads.start(from: self)
+        GameCenter.start()
+        DailyReminder.checkPermission()
     }
     private var adsStarted = false
 
@@ -175,7 +177,7 @@ final class GameViewController: UIViewController {
             d.weaponKills = Dictionary(zip([order.first, order.dropFirst().first, order.last].compactMap { $0 }, [400, 2100, 9500]),
                                        uniquingKeysWith: max)
             d.dailyStreak = 3
-            d.dailyClaimed = DailyChallenge.dayString(Date().addingTimeInterval(-86_400))
+            d.dailyClaimed = DailyChallenge.dayKey(Date().addingTimeInterval(-86_400))
             let week = WeeklyTasks.weekKey(Date())
             for (i, task) in WeeklyTasks.tasks(week: week).enumerated() {
                 WeeklyTasks.record(task.kind, amount: i == 0 ? task.goal : task.goal / (i + 1), state: &d.weekly, week: week)

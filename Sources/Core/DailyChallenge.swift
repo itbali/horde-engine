@@ -93,7 +93,7 @@ struct DailyChallenge: Equatable {
         }
     }
 
-    /// День «yyyy-MM-dd» (по часовому поясу игрока)
+    /// День «yyyy-MM-dd» (`dayKey`)
     let day: String
     let weapon: WeaponType
     let rule: Rule
@@ -122,6 +122,22 @@ struct DailyChallenge: Equatable {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
+
+    /// Общая таблица задания дня (`skin.json` → `gameCenter.leaderboards.daily`): день у всех меняется в полночь UTC,
+    /// иначе в одной таблице соревновались бы разные задания. Без таблицы — по часовому поясу игрока, как прежде
+    static var isShared: Bool { PlatformConfig.current.gameCenter?.leaderboards.daily != nil }
+
+    static func dayKey(_ date: Date, shared: Bool = isShared) -> String {
+        guard shared else { return dayString(date) }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return dayString(date, calendar: calendar)
+    }
+
+    static var todayKey: String { dayKey(Date()) }
+
+    /// Задание такое же, как у всех: волна не урезана до достигнутой. Урезанное (новичку легче) в таблицу не идёт
+    var isRanked: Bool { startWave == Self.forDay(day, maxWave: .max).startWave }
 
     /// Сколько врагов реально убить за `seconds` на волне `wave`: доля `kill.share` того, что успеет выйти
     /// (темп спавна `WaveSystem`, пачки поздних волн и правила «Рой»), кратно `kill.roundTo`, от `kill.min` до
@@ -169,11 +185,17 @@ struct DailyChallenge: Equatable {
     }
 
     static var today: DailyChallenge {
-        forDay(dayString(Date()), maxWave: ProgressionStore.data.maxWaveReached)
+        forDay(todayKey, maxWave: ProgressionStore.data.maxWaveReached)
     }
 
     /// Награда за этот день ещё не получена
-    func isUnclaimed(lastClaimed: String?) -> Bool { lastClaimed != day }
+    func isUnclaimed(lastClaimed: String?) -> Bool { isUnclaimed(lastClaimed: lastClaimed, shared: Self.isShared) }
+
+    /// Общий день (UTC) бывает раньше местного, по которому награду взяли до обновления игры: «завтра» — уже получена
+    func isUnclaimed(lastClaimed: String?, shared: Bool) -> Bool {
+        if shared, let last = lastClaimed.flatMap(DailyStreak.dayNumber), last - 1 == DailyStreak.dayNumber(day) { return false }
+        return lastClaimed != day
+    }
 
     /// Задание выполнено: начислить награду, если сегодня ещё не получали. Возвращает монеты (0 — уже
     /// получали). Чистая функция над данными — для тестов

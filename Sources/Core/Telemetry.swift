@@ -180,6 +180,23 @@ extension Telemetry {
     /// Куплено «Убрать рекламу»
     static func removeAdsPurchased(price: String) { log("remove_ads_purchase", ["price": price]) }
 
+    // MARK: Службы платформы
+
+    static func reviewRequested(version: String) { log("review_request", ["version": version]) }
+    static func shareOpened(wave: Int) { log("share_open", ["wave": wave]) }
+    /// `method` — куда отправили (id приложения или службы)
+    static func shareDone(wave: Int, method: String) { log("share", ["wave": wave, "method": String(method.prefix(100))]) }
+    static func achievementUnlocked(_ id: String) { log("unlock_achievement", ["achievement_id": String(id.prefix(100))]) }
+    static func leaderboardsOpened() { log("leaderboards_open") }
+    /// Ответ на предложение напоминать: allowed, denied (отказ в системном окне), not_now
+    static func reminderAnswered(_ answer: String) { log("reminder_answer", ["answer": answer]) }
+    /// Игру открыли из напоминания
+    static func reminderOpened() { log("reminder_open") }
+    /// Выбор из двух сохранений: device, cloud, later
+    static func cloudAnswered(_ choice: String) { log("cloud_choice", ["choice": choice]) }
+    /// Прогресс восстановлен из iCloud на чистом устройстве
+    static func cloudRestored(wave: Int) { log("cloud_restore", ["wave": wave]) }
+
     /// Свойства игрока для разбивки отчётов: лучшая волна десятками («0-9», «10-19», …)
     static func updatePlayer(bestWave: Int, runs: Int) {
         let low = bestWave / 10 * 10

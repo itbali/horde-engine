@@ -112,6 +112,27 @@ final class BestiaryBarricadeTests: XCTestCase {
 
 /// Настройки на трёх вкладках (GENERAL, SCREEN, AIM): на малом iPhone (667×375) и на iPad строки не заходят на BACK и вкладки
 final class SettingsLayoutTests: XCTestCase {
+    /// Кнопка языка целиком на экране, в том числе на iPad стоя
+    func testLanguageButtonStaysOnScreen() {
+        defer { Localization.choice = nil }
+        for language in Language.allCases {
+        Localization.choice = language
+        for size in [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 744, height: 1133),
+                     CGSize(width: 1133, height: 744), CGSize(width: 834, height: 1210), CGSize(width: 1032, height: 1376)] {
+            let panel = SettingsPanel(sceneSize: size, languagePicker: true)
+            let half = CGSize(width: size.width / 2 / panel.xScale, height: size.height / 2 / panel.yScale)
+            let title = panel.children.first { ($0 as? SKLabelNode)?.fontSize == 40 }
+            XCTAssertGreaterThan(title?.frame.minX ?? -.infinity, -half.width, "\(size)")
+            for button in panel.children.compactMap({ $0 as? GameButton }) {
+                if let title { XCTAssertFalse(button.calculateAccumulatedFrame().intersects(title.frame), "\(size) заголовок") }
+                let frame = button.calculateAccumulatedFrame()
+                XCTAssertLessThanOrEqual(abs(frame.midX) + frame.width / 2, half.width + 1, "\(size)")
+                XCTAssertLessThanOrEqual(abs(frame.midY) + frame.height / 2, half.height + 1, "\(size)")
+            }
+        }
+        }
+    }
+
     func testRowsStayBetweenTabsAndBack() {
         for size in [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 834, height: 1210)] {
             let panel = SettingsPanel(sceneSize: size)

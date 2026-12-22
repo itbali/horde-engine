@@ -378,6 +378,7 @@ final class GameScene: SKScene {
         if newRun { run.firstWave = startWave }
         if tracksTelemetry {
             if newRun {
+                ReviewPrompt.runStarted(finished: RunHistory.records.runs)
                 Telemetry.runStart(wave: startWave, classID: playerClass?.rawValue, daily: daily != nil,
                                    weapons: weaponLoadout.count, runsBefore: RunHistory.records.runs)
             }
@@ -1310,6 +1311,8 @@ final class GameScene: SKScene {
         if reward > 0 { WeeklyTasks.record(.dailyWins, amount: 1, state: &data.weekly, week: WeeklyTasks.weekKey(Date())) }
         ProgressionStore.data = data
         ProgressionStore.saveNow()
+        // Сегодня уже пройдено — вечернее напоминание не нужно
+        DailyReminder.refresh()
         SFXManager.shared.play(.levelup)
         Haptics.success()
         // Итог — после короткой паузы: видно последнее убийство
@@ -1337,6 +1340,7 @@ final class GameScene: SKScene {
                             color: SKColor(white: 0.6, alpha: 1))
         }
         #endif
+        addShare(to: result)
         presentOverlay(result)
         state = .gameOver
     }
@@ -1351,6 +1355,7 @@ final class GameScene: SKScene {
             return
         }
         if run.waveCleared() { runChanged(healing: false) }
+        if wasBoss { checkAchievements() }
         guard wasBoss else { offerAfterWave(wave); return }
         // Победа над боссом: через 2 с (видно «BOSS DEFEATED!» и можно собрать лут) — сначала
         // (один раз) выбор класса, затем «Armory или дальше?»
@@ -2495,6 +2500,7 @@ final class GameScene: SKScene {
             self?.waves.continueAfterBoss()
         }
         presentOverlay(victory)
+        askForReview(on: victory)
     }
 
     /// Выбор класса после первого босса — навсегда для сохранения.
@@ -2938,6 +2944,7 @@ final class GameScene: SKScene {
                              seconds: run.seconds, kills: run.kills, coins: run.coins, bosses: run.bosses,
                              classID: playerClass?.rawValue, daily: daily != nil)
             Telemetry.updatePlayer(bestWave: RunHistory.records.bestWave, runs: RunHistory.records.runs)
+            sendResults(daily: daily, won: dailyWon, progress: dailyProgress, seconds: Int(elapsed))
         }
         #if DEBUG
         keepSandboxHold()
@@ -3013,6 +3020,11 @@ final class GameScene: SKScene {
         showGameOver()
     }
 
+    #if DEBUG
+    fileprivate func devVictory() { showBossVictory(boss: BossType.rotation[0], reward: GameRules.current.coins.boss) }
+    fileprivate func devGameOver() { showGameOver() }
+    #endif
+
     private func showGameOver() {
         let dead = GameOverOverlay(sceneSize: size, wave: waves.wave, coins: runCoins, kills: kills,
                                    retryTitle: daily != nil ? L("TRY AGAIN") : nil)
@@ -3024,6 +3036,7 @@ final class GameScene: SKScene {
         dead.onRetry = { [weak self] in self?.endRun(to: self?.daily != nil ? .retryDaily : .retry(wave: wave)) }
         dead.onRevive = { [weak self] in self?.watchRevive() }
         dead.onDoubleCoins = { [weak self] in self?.watchDoubleCoins() }
+        addShare(to: dead)
         presentOverlay(dead)
         state = .gameOver
         refreshAdOffers()
@@ -3289,6 +3302,9 @@ extension GameScene {
                     act("EVENT", stay: GameContent.current.events == nil) { $0.showRunEvent(evenIfOff: true) },
                     act("SYNERGY") { $0.devSynergy() },
                     act("EVOLVE WEAPON") { $0.devEvolve() },
+                    act("BOSS VICTORY") { $0.devVictory() },
+                    act("GAME OVER") { $0.devGameOver() },
+                    act("SHARE CARD", stay: true) { $0.devShare() },
                 ] + ClassSpecs.tiers.map { tier in act("SPEC \(tier)") { $0.devSpecChoice(tier: tier) } }),
             ]
 

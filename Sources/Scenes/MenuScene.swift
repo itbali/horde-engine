@@ -47,7 +47,75 @@ final class MenuScene: SKScene {
         if ProcessInfo.processInfo.arguments.contains("-demoDaily") { showDaily() }
         if ProcessInfo.processInfo.arguments.contains("-demoSandboxMenu") { showSandbox() }
         #endif
-        if LegacyNotice.pending { showLegacyNotice() }
+        if LegacyNotice.pending { showLegacyNotice() } else { runPlatform() }
+    }
+
+    // MARK: Службы платформы (`Sources/Platform`): облако, напоминание, достижения
+
+    /// Прогресс восстановлен — сказать после того, как меню собралось заново
+    private static var restored = false
+
+    private func runPlatform() {
+        GameCenter.shared?.sync()
+        if Self.restored {
+            Self.restored = false
+            showMessage(L("PROGRESS RESTORED"), [L("Your progress from iCloud is on this device.")])
+        }
+        CloudSave.shared?.onExternalChange = { [weak self] in self?.checkCloud() }
+        checkCloud()
+        if classOverlay == nil, DailyReminder.shouldAsk { showReminder() }
+        DailyReminder.refresh()
+    }
+
+    private func checkCloud() {
+        // Окно открыто или меню уже уходит с экрана — сверка в следующий показ меню
+        guard let cloud = CloudSave.shared, classOverlay == nil, view?.scene === self else { return }
+        switch cloud.sync(canReplace: true) {
+        case .adopted(let restored):
+            if restored { Telemetry.cloudRestored(wave: ProgressionStore.data.maxWaveReached) }
+            reload(restored: restored)
+        case .conflict: showCloudConflict(cloud)
+        case .nothing, .uploaded, .unsupported: break
+        }
+    }
+
+    /// Меню заново: строка рекорда, монеты, плашки — от нового сохранения
+    private func reload(restored: Bool) {
+        Self.restored = restored
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let view = self.view, view.scene === self else { return }
+            let fresh = MenuScene(size: self.size)
+            fresh.scaleMode = self.scaleMode
+            view.presentScene(fresh)
+        }
+    }
+
+    private func showCloudConflict(_ cloud: CloudSave) {
+        guard let other = cloud.conflict, let mine = cloud.currentSave else { return }
+        let window = CloudConflictOverlay(sceneSize: size, device: mine, cloud: other)
+        window.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        window.zPosition = 100
+        window.onChoice = { [weak self, weak cloud] choice in
+            guard let self, let cloud, self.classOverlay != nil else { return }
+            self.classOverlay?.removeFromParent()
+            self.classOverlay = nil
+            if !cloud.resolve(choice) { self.checkCloud() } else if choice == .cloud { self.reload(restored: false) }
+        }
+        addChild(window)
+        classOverlay = window
+    }
+
+    private func showReminder() {
+        let window = ReminderOverlay(sceneSize: size)
+        window.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        window.zPosition = 100
+        window.onAnswer = { [weak self] yes in
+            self?.classOverlay?.removeFromParent()
+            self?.classOverlay = nil
+            DailyReminder.answer(yes)
+        }
+        addChild(window)
+        classOverlay = window
     }
 
     /// Нарисованная кнопка (`<имя>_blank`, без букв) и подпись кодом на всех языках: в пиксельной копии
@@ -338,6 +406,7 @@ final class MenuScene: SKScene {
             self?.classOverlay = nil
         }
         confirm.onConfirm = { [weak self] in
+            CloudSave.shared?.willStartOver()
             ProgressionStore.resetAll()
             InventoryStore.reset()
             RunHistory.reset()

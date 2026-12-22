@@ -55,6 +55,7 @@ extension GameScene {
         hud.showBanner(L("EVOLUTION: %@", offer.to.title), color: DialogOverlay.gold, duration: 2.5)
         SFXManager.shared.play(.levelup)
         if tracksTelemetry { Telemetry.weaponEvolved(from: offer.from.rawValue, to: offer.to.rawValue, wave: waves.wave) }
+        if tracksTelemetry { GameCenter.shared?.evolved(to: offer.to.rawValue); checkAchievements() }
         #if DEBUG
         if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) evolution=\(offer.to.rawValue)") }
         #endif
@@ -167,6 +168,7 @@ extension GameScene {
         SFXManager.shared.play(.levelup)
         Haptics.success()
         if tracksTelemetry { Telemetry.synergy(new.id, wave: waves.wave) }
+        if tracksTelemetry { GameCenter.shared?.synergyReady(new.id); checkAchievements() }
         #if DEBUG
         if Bench.bot != nil { Self.benchLog("BENCHPICK t=\(Int(Bench.time)) wave=\(waves.wave) synergy=\(new.id)") }
         #endif

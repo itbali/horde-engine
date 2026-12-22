@@ -28,6 +28,8 @@ struct Skin {
     /// только первая игра на движке (App Store, обновление 2.0.1 → 2.1) включает его в `skin.json` →
     /// `legacyNotice.enabled`; у базового скина и других игр — нет, при запуске ничего не проверяется
     var legacyNotice = false
+    /// Оценка, «Поделиться», Game Center, напоминание, облако — только из своего `skin.json` (не наследуются от базы)
+    var platform = PlatformConfig()
 
     struct Fonts {
         /// Обычный текст (подписи, описания)
@@ -207,6 +209,24 @@ struct SkinConfig: Decodable {
     }
     var legacyNotice: LegacyNotice?
     var ads: AdConfig?
+    /// Поля `review`, `share`, `gameCenter`, `dailyReminder`, `cloudSave` — на верхнем уровне файла
+    var platform = PlatformConfig()
+
+    private enum CodingKeys: String, CodingKey { case name, fonts, palette, loading, analytics, legacyNotice, ads }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decodeIfPresent(String.self, forKey: .name)
+        fonts = try c.decodeIfPresent(Fonts.self, forKey: .fonts)
+        palette = try c.decodeIfPresent(Palette.self, forKey: .palette)
+        loading = try c.decodeIfPresent(Loading.self, forKey: .loading)
+        analytics = try c.decodeIfPresent(Analytics.self, forKey: .analytics)
+        legacyNotice = try c.decodeIfPresent(LegacyNotice.self, forKey: .legacyNotice)
+        ads = try c.decodeIfPresent(AdConfig.self, forKey: .ads)
+        platform = try PlatformConfig(from: decoder)
+    }
 
     func apply(to base: Skin, id: String, roots: [String], bundle: Bundle) -> Skin {
         var fonts = base.fonts, palette = base.palette, loading = base.loading
@@ -232,7 +252,7 @@ struct SkinConfig: Decodable {
         if let v = self.loading?.tips, !v.isEmpty { loading.tips = v }
         return Skin(id: id, roots: roots, fonts: fonts, palette: palette, loading: loading,
                     analyticsEnabled: analytics?.enabled ?? base.analyticsEnabled, ads: ads ?? base.ads,
-                    legacyNotice: legacyNotice?.enabled ?? base.legacyNotice)
+                    legacyNotice: legacyNotice?.enabled ?? base.legacyNotice, platform: platform)
     }
 
     private func color(_ hex: String?) -> SKColor? {

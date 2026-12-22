@@ -67,6 +67,11 @@ enum AssetStore {
         return texture
     }
 
+    /// Картинка для рисования вне SpriteKit (карточка «Поделиться»); nil — файла нет
+    static func image(subdirectory: String, _ name: String) -> UIImage? {
+        Skin.current.url(name, ext: "webp", subdirectory: subdirectory).flatMap(loadImage)
+    }
+
     /// Есть ли текстура в кэше (ключ — «подпапка/имя», как у optionalTexture)
     static func isCached(_ key: String) -> Bool { cache[key] != nil }
 

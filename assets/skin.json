@@ -1,5 +1,5 @@
 {
-  "_comment": "Оформление базы (Skin): поверх умолчаний движка. Советы заставки загрузки — про демо-игру (ключи перевода); скин skins/<id>/skin.json берёт их, если не задал свои.",
+  "_comment": "Оформление базы (Skin): поверх умолчаний движка. Советы заставки загрузки — про демо-игру (ключи перевода); скин skins/<id>/skin.json берёт их, если не задал свои. Службы платформы (review, share, gameCenter, dailyReminder, cloudSave) — пример; другие игры их отсюда не берут, каждая включает свои.",
   "loading": {
     "tips": [
       "Dash makes you invulnerable for a short time",
@@ -18,5 +18,79 @@
       "Higher waves give more coins per kill",
       "Buy skills in the Armory, equip them in your loadout"
     ]
-  }
+  },
+  "review": {
+    "enabled": true
+  },
+  "share": {
+    "title": "The slimes are still coming. Beat my wave!",
+    "url": "https://github.com/itbali/horde-engine"
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "bestWave": "dev.hordeengine.lb.bestWave",
+      "daily": "dev.hordeengine.lb.daily",
+      "kills": "dev.hordeengine.lb.kills"
+    },
+    "achievements": [
+      {
+        "id": "dev.hordeengine.ach.wave10",
+        "when": {
+          "kind": "wave",
+          "value": 10
+        }
+      },
+      {
+        "id": "dev.hordeengine.ach.firstBoss",
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      },
+      {
+        "id": "dev.hordeengine.ach.kills1000",
+        "when": {
+          "kind": "kills",
+          "value": 1000
+        }
+      },
+      {
+        "id": "dev.hordeengine.ach.evolution",
+        "when": {
+          "kind": "evolution",
+          "value": 1
+        }
+      },
+      {
+        "id": "dev.hordeengine.ach.synergy3",
+        "when": {
+          "kind": "synergy",
+          "value": 3
+        }
+      },
+      {
+        "id": "dev.hordeengine.ach.prestige",
+        "when": {
+          "kind": "prestige",
+          "value": 1
+        }
+      },
+      {
+        "id": "dev.hordeengine.ach.bestiary12",
+        "when": {
+          "kind": "bestiary",
+          "value": 12
+        }
+      }
+    ]
+  },
+  "dailyReminder": {
+    "enabled": true,
+    "hour": 19,
+    "texts": [
+      "Fresh slimes, fresh daily challenge!",
+      "One challenge, a few minutes, a pile of coins."
+    ]
+  },
+  "cloudSave": true
 }

@@ -522,7 +522,14 @@ final class SettingsPanel: SKNode {
             let auto = Localization.choice == nil
             let name = auto ? L("AUTO") + " · " + Localization.systemLanguage.nativeName : Localization.current.nativeName
             let language = GameButton(title: name, size: CGSize(width: 200, height: 40), fontSize: 13, icon: "globe")
-            language.position = CGPoint(x: 245, y: title.position.y)
+            let half = CGSize(width: sceneSize.width / scale / 2, height: sceneSize.height / scale / 2)
+            if half.width < 345, half.height > title.position.y + 90 {
+                // iPad стоя: справа от заголовка кнопка вышла бы за край — ставим над ним
+                language.position = CGPoint(x: 0, y: title.position.y + 60)
+            } else {
+                language.position = CGPoint(x: min(245, half.width - 108), y: title.position.y)
+                title.position.x = min(0, language.position.x - 112 - title.frame.width / 2)
+            }
             language.onTap = { [weak self] in
                 let order: [Language?] = [nil] + Language.allCases.map { $0 }
                 let index = order.firstIndex(where: { $0 == Localization.choice }) ?? 0
@@ -589,6 +596,14 @@ final class SettingsPanel: SKNode {
             }
         }
 
+        // Напоминание о задании дня — только если игра его включила; место — свободный ряд вкладки SCREEN
+        if DailyReminder.config != nil {
+            addToggle(L("DAILY REMINDER"), column: 0, y: row(3), page: 1, on: DailyReminder.isOn) { [weak self] in
+                self?.flipReminder() ?? false
+            }
+            reminderMark = toggles.last?.mark
+        }
+
         // AIM: приоритет (кнопка по кругу), пояснение к нему, два флажка
         let priorityLabel = SKLabelNode(fontNamed: Skin.boldFont)
         priorityLabel.text = L("TARGET")
@@ -634,6 +649,18 @@ final class SettingsPanel: SKNode {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    private var reminderMark: SKLabelNode?
+
+    /// Включение ждёт ответа системы; уведомления запрещены в настройках iOS — открыть их, флажок остаётся снятым
+    private func flipReminder() -> Bool {
+        guard !DailyReminder.isOn else { DailyReminder.turnOff(); return false }
+        DailyReminder.turnOn { [weak self] granted in
+            self?.reminderMark?.isHidden = !granted
+            if !granted, let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+        }
+        return false
+    }
 
     /// Пояснение к приоритету: до двух строк по 12 pt под кнопкой
     private func showAimHint(top: CGFloat) {

@@ -42,6 +42,15 @@ final class TelemetryTests: XCTestCase {
         }
         Telemetry.adPaid(nil, value: 0.01, currency: "USD")
         Telemetry.removeAdsPurchased(price: "4,99 €")
+        Telemetry.reviewRequested(version: "2.1.10")
+        Telemetry.shareOpened(wave: 120)
+        Telemetry.shareDone(wave: 120, method: String(repeating: "com.example.share.", count: 10))
+        Telemetry.achievementUnlocked(String(repeating: "com.example.achievement.", count: 6))
+        Telemetry.leaderboardsOpened()
+        Telemetry.reminderAnswered("not_now")
+        Telemetry.reminderOpened()
+        Telemetry.cloudAnswered("device")
+        Telemetry.cloudRestored(wave: 57)
     }
 
     // MARK: Правила Firebase (firebase.google.com/docs/reference/cpp/group/event-names и limits)

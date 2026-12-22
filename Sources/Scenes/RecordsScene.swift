@@ -9,7 +9,32 @@ final class RecordsScene: MenuPageScene {
     override var pageTitle: String { L("RECORDS") }
     override var pageIcon: String? { "trophy" }
 
+    /// Таблицы Game Center (`skin.json` → `gameCenter`): внизу справа, рядом с BACK
+    private func addLeaderboards() {
+        guard PlatformConfig.current.gameCenter != nil else { return }
+        let width: CGFloat = 150
+        let button = GameButton(title: L("LEADERBOARDS"), size: CGSize(width: width, height: 42), fontSize: 12, icon: "trophy")
+        button.position = CGPoint(x: 90 + 14 + width / 2, y: -top + 32)
+        button.zPosition = 3
+        button.name = "leaderboards"
+        button.onTap = { [weak self] in self?.openLeaderboards() }
+        content.addChild(button)
+    }
+
+    private func openLeaderboards() {
+        Telemetry.leaderboardsOpened()
+        guard !GameCenter.openLeaderboards(from: view?.window?.rootViewController) else { return }
+        let message = MessageOverlay(sceneSize: size, title: "Game Center", lines: [
+            L("You are not signed in to Game Center."), L("Sign in: iOS Settings, Game Center."),
+        ])
+        message.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        message.zPosition = 100
+        message.onClose = { [weak message] in message?.removeFromParent() }
+        addChild(message)
+    }
+
     override func build() {
+        addLeaderboards()
         let r = RunHistory.records
         let data = ProgressionStore.data
         func time(_ s: Int) -> String { s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)

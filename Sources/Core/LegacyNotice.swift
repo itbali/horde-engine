@@ -83,6 +83,7 @@ enum LegacyNotice {
     /// Выбор игрока: `reset` — как NEW GAME (прогресс, рюкзак, история и рекорды с нуля; настройки остаются)
     static func resolve(reset: Bool, _ defaults: UserDefaults = .standard) {
         if reset {
+            CloudSave.shared?.willStartOver()
             ProgressionStore.resetAll()
             InventoryStore.reset()
             RunHistory.reset()

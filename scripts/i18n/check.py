@@ -9,7 +9,8 @@
   - текстовые поля пакета игры assets/content/*.json (враги, боссы, оружие, навыки, апгрейды, классы, вещи
     и комплекты, усиления забега): `name`, `shortName`, `about`, `description`, `title`, `details`, `skillNote`
     и списки `card` (в rules.json текстов нет);
-  - надписи главного меню assets/main_menu/layout.json (`text`, `title`) и советы загрузки (skin.json → `loading.tips`);
+  - надписи главного меню assets/main_menu/layout.json (`text`, `title`) и тексты skin.json (`loading.tips`, `share.title`,
+    `dailyReminder.texts`);
   - подписи комиксов story/story.json (`caption`).
 
 Проверки: у каждого языка есть все ключи; спецификаторы (%d, %@, %.1f) те же и в том же
@@ -104,8 +105,13 @@ def keys() -> list[str]:
     # Советы загрузки: skin.json папки оформления (у базы — assets/skin.json)
     skin = ASSETS / "skin.json"
     if skin.exists():
-        for tip in (json.loads(skin.read_text()).get("loading") or {}).get("tips") or []:
-            found.setdefault(tip, str(skin))
+        look = json.loads(skin.read_text())
+        texts = list((look.get("loading") or {}).get("tips") or [])
+        # Службы платформы: текст «Поделиться» и напоминаний
+        texts += [t for t in [(look.get("share") or {}).get("title")] if t]
+        texts += (look.get("dailyReminder") or {}).get("texts") or []
+        for text in texts:
+            found.setdefault(text, str(skin))
     # Комиксы пакета: подписи панелей
     story = ASSETS / "story/story.json"
     if story.exists():
