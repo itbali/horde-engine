@@ -37,7 +37,8 @@ final class Encounter {
         timeLeft = def.wait ?? EncounterDef.defaultWait
     }
 
-    /// Идущая задача держит волну открытой. Срок есть у каждой, поэтому навсегда волна не зависнет
+    /// Идущая задача держит волну открытой. Срок есть у каждой, поэтому навсегда волна не зависнет (у мини-карты срока нет,
+    /// но и волна, пока герой в ней, не идёт)
     var holdsWave: Bool { stage == .running && def.kind.isTask }
     /// О чём можно сказать игроку
     var isKnown: Bool { stage != .hidden }
@@ -79,6 +80,15 @@ extension GameScene {
         if let i = args.firstIndex(of: "-demoEncounter"), i + 1 < args.count, wave == startWave {
             def = GameContent.current.encounters?.kinds.first { $0.id == args[i + 1] }
         }
+        // `-demoDungeon <id>` — сразу внутрь мини-карты
+        if let i = args.firstIndex(of: "-demoDungeon"), i + 1 < args.count, wave == startWave,
+           let portal = GameContent.current.encounters?.kinds.first(where: { $0.dungeon == args[i + 1] }) {
+            worldNode.run(.sequence([.wait(forDuration: 1), .run { [weak self] in
+                guard let self, self.state == .playing else { return }
+                self.devEnter(portal)
+            }]))
+            return true
+        }
         #endif
         if def == nil {
             guard hasEncounters, !waves.isBossWave, !waves.isMiniBossWave, run.encounterWave != wave else { return false }
@@ -99,6 +109,7 @@ extension GameScene {
     // MARK: Начало
 
     func startEncounter(_ def: EncounterDef) {
+        guard dungeon == nil else { return }
         removeEncounter()
         let e = Encounter(def: def, stage: def.hidden == nil ? .waiting : .hidden)
         encounter = e
@@ -166,7 +177,7 @@ extension GameScene {
 
     private func placeEncounter(_ e: Encounter, at point: CGPoint) {
         let def = e.def
-        let standsIn = def.kind == .trial || def.kind == .merchant
+        let standsIn = def.kind.needsDwell
         // Повозка сквозная: иначе толкала бы героя и врагов
         let node = EncounterNode(sprite: def.sprite, height: def.height ?? EncounterDef.defaultHeight, maxHP: toughness(def),
                                  solid: def.kind != .escort, ring: standsIn ? Self.ringRadius : Self.taskRadius)
@@ -260,11 +271,12 @@ extension GameScene {
             return
         }
         // Герой уже тут — встреча не уйдёт у него из-под носа
-        guard e.def.kind == .trial || e.def.kind == .merchant else { begin(e); return }
+        guard e.def.kind.needsDwell else { begin(e); return }
         guard e.armed else { return }
         e.dwell += dt
-        node.setRing(progress: CGFloat(e.dwell / Self.dwellTime))
-        guard e.dwell >= Self.dwellTime else { return }
+        let need = e.def.kind == .portal ? Self.portalDwell : Self.dwellTime
+        node.setRing(progress: CGFloat(e.dwell / need))
+        guard e.dwell >= need else { return }
         e.dwell = 0
         node.setRing(progress: 0)
         if e.def.kind == .merchant { visit(e) } else { begin(e) }
@@ -294,7 +306,9 @@ extension GameScene {
         SFXManager.shared.play(.levelup, volume: 0.5)
         run.encounterWave = waves.wave
         if tracksTelemetry { Telemetry.encounter(e.def.id, result: "started", wave: waves.wave) }
+        // Запись — до спуска: вышли из игры внизу — забег продолжится наверху, с начала этой волны
         saveRun()
+        if let id = e.def.dungeon { enterDungeon(id) }
     }
 
     private func advance(_ e: Encounter, _ dt: TimeInterval) {
@@ -314,6 +328,9 @@ extension GameScene {
             hatch(e, dt)
         case .trial:
             if e.foes.isEmpty { finishEncounter(e, won: true) } else if e.timeLeft <= 0 { finishEncounter(e, won: false) }
+        case .portal:
+            // Мини-карты не вышло — ход просто закрывается
+            if dungeon == nil { removeEncounter() } else { updateDungeon(dt) }
         case .merchant:
             break
         }
@@ -420,6 +437,7 @@ extension GameScene {
 
     /// Стрелки к встрече за краем экрана: «!» — задача, «?» — гость
     var encounterMarkers: [(position: CGPoint, color: SKColor, mark: ColorMark)] {
+        if let dungeon { return dungeon.exits.map { ($0.node.position, $0.deeper ? DialogOverlay.red : DialogOverlay.green, .danger) } }
         guard let e = encounter, e.isKnown else { return [] }
         let look: (SKColor, ColorMark) = e.def.kind.isTask ? (SKColor(red: 1, green: 0.55, blue: 0.2, alpha: 1), .danger) : (DialogOverlay.gold, .chest)
         return ([e.node].compactMap { $0 } + e.nests).map { ($0.position, look.0, look.1) }
@@ -428,6 +446,10 @@ extension GameScene {
     /// Строка под счётчиком волны: что за задача, сколько осталось и как дела
     var taskLine: (text: String, icon: String, urgent: Bool)? {
         guard let e = encounter, e.stage == .running else { return nil }
+        if let dungeon {
+            let depth = dungeon.def.deeper == nil ? "\(dungeon.floor)/\(dungeon.def.floors.count)" : "\(dungeon.floor)"
+            return (L(e.def.title) + "  " + depth, e.def.icon, false)
+        }
         var parts = [L(e.def.title), DailyChallenge.Goal.clock(max(0, e.timeLeft))]
         var urgent = e.def.kind != .defend && e.timeLeft < 8
         switch e.def.kind {
@@ -438,7 +460,7 @@ extension GameScene {
             parts.append("\(e.total - e.nests.count)/\(e.total)")
         case .trial:
             parts.append("\((e.def.count ?? 0) - min(e.def.count ?? 0, e.foes.count))/\(e.def.count ?? 0)")
-        case .merchant:
+        case .merchant, .portal:
             break
         }
         return (parts.joined(separator: "  "), e.def.icon, urgent)
@@ -448,7 +470,7 @@ extension GameScene {
     var encounterNotes: [RunNote] {
         guard let e = encounter, e.isKnown else { return [] }
         return [RunNote(texture: UIIcon.texture(e.def.icon), title: L(e.def.title), details: L(e.def.details),
-                        badge: DailyChallenge.Goal.clock(max(0, e.timeLeft)), now: true)]
+                        badge: dungeon.map { L("Floor %d", $0.floor) } ?? DailyChallenge.Goal.clock(max(0, e.timeLeft)), now: true)]
     }
 }
 
@@ -457,9 +479,31 @@ extension GameScene {
     /// DEV-панель, вкладка EVENTS: любая встреча сразу
     var devEncounterSection: [DevPanelOverlay.Section] {
         guard let kinds = GameContent.current.encounters?.kinds else { return [] }
-        return [.init("ENCOUNTERS", kinds.map { def in
+        var sections: [DevPanelOverlay.Section] = [.init("ENCOUNTERS", kinds.map { def in
             .init(Self.devLabel(def.id)) { [weak self] in self?.startEncounter(def) }
         })]
+        // Сразу внутрь, без хода; изнутри — сразу наверх или на этаж ниже
+        if let d = dungeon {
+            sections.append(.init("MINI-MAP", [.init("LEAVE") { [weak self] in self?.leaveDungeon() }]
+                + (d.def.plan(d.floor + 1) == nil ? [] : [.init("NEXT FLOOR") { [weak self] in self?.descend(to: d.floor + 1) }])))
+        } else {
+            let portals = kinds.filter { $0.dungeon != nil }
+            if !portals.isEmpty {
+                sections.append(.init("MINI-MAPS", portals.map { def in
+                    .init(Self.devLabel(def.dungeon ?? "")) { [weak self] in self?.devEnter(def) }
+                }))
+            }
+        }
+        return sections
+    }
+
+    /// Войти в мини-карту сразу, минуя ход и преграду
+    func devEnter(_ portal: EncounterDef) {
+        startEncounter(portal)
+        guard let e = encounter else { return }
+        e.cover?.removeFromParent()
+        e.cover = nil
+        begin(e)
     }
 }
 #endif

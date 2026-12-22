@@ -79,6 +79,10 @@ def pack_prefixes() -> set[str]:
             out |= {f"encounters/{k['sprite']}", f"ui_icons/{k['icon']}"}
             if k.get("hidden"):
                 out.add(f"encounters/{k['hidden']['sprite']}")
+        for d in load("encounters").get("dungeons", []):
+            out |= {f"encounters/{d[key]}" for key in ("wall", "down", "exit") if d.get(key)}
+            if d.get("field", {}).get("icon"):
+                out.add(f"ui_icons/{d['field']['icon']}")
     return out
 
 

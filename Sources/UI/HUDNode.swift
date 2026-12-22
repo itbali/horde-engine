@@ -529,8 +529,11 @@ final class HUDNode: SKNode {
     }
 
     /// «Wave N» и «Hostiles: убито/всего»
-    func setWave(_ number: Int, killed: Int, total: Int) {
-        let wave = L("Wave %d", number), hostiles = L("Hostiles: %d/%d", killed, total)
+    func setWave(_ number: Int, killed: Int, total: Int) { setCounter(L("Wave %d", number), killed: killed, total: total) }
+
+    /// `wave` — первая строка плашки: волна или этаж мини-карты
+    func setCounter(_ wave: String, killed: Int, total: Int) {
+        let hostiles = L("Hostiles: %d/%d", killed, total)
         guard waveLabel.text != wave || hostilesLabel.text != hostiles else { return }
         waveLabel.setText(wave)
         hostilesLabel.setText(hostiles)

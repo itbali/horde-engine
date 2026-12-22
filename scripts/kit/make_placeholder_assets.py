@@ -220,12 +220,28 @@ def wall_sign(d, w, h):
     shapes(d, w, h, [("box", (a, y, b, y + 0.27), STONE) for y, xs in rows for a, b in zip(xs, xs[1:])] + [("line", (0.52, 0.12, 0.44, 0.4, 0.56, 0.62, 0.48, 0.9), OUTLINE)])
 
 
+def hole_sign(d, w, h):
+    shapes(d, w, h, [("oval", (0.04, 0.3, 0.96, 0.94), WOOD), ("oval", (0.18, 0.42, 0.82, 0.84), (18, 14, 16, 255)), ("line", (0.4, 0.2, 0.4, 0.66), GOLD),
+                     ("line", (0.6, 0.2, 0.6, 0.66), GOLD), ("line", (0.4, 0.32, 0.6, 0.32), GOLD), ("line", (0.4, 0.48, 0.6, 0.48), GOLD)])
+
+
+def rope_sign(d, w, h):
+    shapes(d, w, h, [("poly", (0.2, 0.02, 0.8, 0.02, 0.94, 0.92, 0.06, 0.92), (255, 240, 170, 110)), ("oval", (0.24, 0.8, 0.76, 0.96), STONE),
+                     ("line", (0.5, 0.02, 0.46, 0.3, 0.54, 0.6, 0.5, 0.86), WOOD), ("oval", (0.4, 0.26, 0.54, 0.38), WOOD), ("oval", (0.46, 0.54, 0.6, 0.66), WOOD)])
+
+
+def root_sign(d, w, h):
+    shapes(d, w, h, [("oval", (0.0, 0.16, 0.5, 0.86), (84, 58, 44, 255)), ("oval", (0.46, 0.1, 1.0, 0.8), (98, 68, 50, 255)), ("oval", (0.2, 0.4, 0.8, 1.0), (72, 50, 40, 255)),
+                     ("line", (0.1, 0.3, 0.36, 0.6, 0.3, 0.9), WOOD), ("line", (0.9, 0.24, 0.62, 0.5, 0.74, 0.86), WOOD)])
+
+
 # Значки, которым мало буквы: рядом стоят несколько похожих
 PICTOGRAMS = {"weather_rain": rain_sign, "weather_fog": fog_sign, "weather_snow": snow_sign, "time_night": moon_sign,
-              "task_well": well_sign, "task_cart": cart_sign, "task_nest": nest_sign, "task_trader": trader_sign}
+              "task_well": well_sign, "task_cart": cart_sign, "task_nest": nest_sign, "task_trader": trader_sign, "task_burrow": hole_sign}
 # Предметы и гости встреч (`encounters/`): игрок должен узнать их с первого взгляда
 ENCOUNTERS = {"well": well_sign, "honey_cart": cart_sign, "slime_nest": nest_sign, "sealed_chest": chest_sign,
-              "mushroom_trader": trader_sign, "old_wall": wall_sign}
+              "mushroom_trader": trader_sign, "old_wall": wall_sign, "burrow_hole": hole_sign, "ladder_down": hole_sign,
+              "rope_up": rope_sign, "root_wall": root_sign}
 
 
 def encounter(im, key, stem, night):

@@ -2,9 +2,10 @@ import SpriteKit
 
 /// Боссы и мини-боссы: выход, победа, гибель
 extension GameScene {
-    func spawnBoss(_ type: BossType) {
+    /// `levels` — на сколько волн сильнее нынешней, `spot` — где именно (мини-карта); иначе — у края экрана
+    func spawnBoss(_ type: BossType, levels: Int = 0, at spot: CGPoint? = nil) {
         let rect = cameraVisibleRect().insetBy(dx: -120, dy: -120)
-        let boss = BossEntity(type: type, wave: waves.wave, target: player)
+        let boss = BossEntity(type: type, wave: waves.wave + levels, target: player)
         // Сверху по центру, а если там препятствие — другая сторона или угол
         let candidates = [CGPoint(x: rect.midX, y: rect.maxY), CGPoint(x: rect.midX, y: rect.minY),
                           CGPoint(x: rect.minX, y: rect.midY), CGPoint(x: rect.maxX, y: rect.midY),
@@ -19,6 +20,7 @@ extension GameScene {
                           CGPoint(x: player.position.x - view.width * 0.3, y: player.position.y)]
             if let spot = inside.first(where: { !props.isBlocked($0, radius: 90) }) { boss.position = spot }
         }
+        if let spot { boss.position = spot }
         boss.onDamaged = { [weak self] amount, isCrit, point in
             self?.damageNumbers.show(amount, isCrit: isCrit, at: point)
         }

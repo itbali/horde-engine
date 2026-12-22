@@ -174,7 +174,12 @@ extension Telemetry {
     }
 
     /// Встреча волны (`encounters.json`): started, won, lost
-    static func encounter(_ id: String, result: String, wave: Int) { log("run_encounter", ["encounter": id, "result": result, "wave": wave]) }
+    /// `floor` — этаж мини-карты, у остальных встреч его нет
+    static func encounter(_ id: String, result: String, wave: Int, floor: Int? = nil) {
+        var params: [String: TelemetryValue] = ["encounter": id, "result": result, "wave": wave]
+        if let floor { params["floor"] = floor }
+        log("run_encounter", params)
+    }
 
     // MARK: Реклама и покупки (места — `AdPlacement`: revive, double_coins, chest, interstitial)
 

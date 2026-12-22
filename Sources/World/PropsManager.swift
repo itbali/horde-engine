@@ -14,6 +14,19 @@ final class PropsManager {
     private weak var worldNode: SKNode?
     /// Точка, вокруг которой не ставим препятствий (герой при смене биома посреди забега)
     private let clearPoint: CGPoint?
+    /// Огороженная площадка мини-карты вместо бесконечного мира: предметы ставятся один раз
+    private let plot: Plot?
+    private static let plotKey = BackgroundManager.GridCoord(x: 77_777, y: 77_777)
+
+    /// Площадка `area`: сколько на ней чего; вокруг `clear` (там появится герой) препятствий нет
+    struct Plot {
+        let area: CGRect
+        let clear: CGPoint
+        let obstacles: Int
+        let props: Int
+        let crates: Int
+        let seed: UInt64
+    }
     private var placed: [BackgroundManager.GridCoord: [SKNode]] = [:]
     /// Рамки препятствий по участкам — не появляться врагам внутри
     private var blockers: [BackgroundManager.GridCoord: [CGRect]] = [:]
@@ -43,6 +56,19 @@ final class PropsManager {
         self.biome = biome
         self.worldNode = worldNode
         self.clearPoint = clearPoint
+        plot = nil
+    }
+
+    /// Предметы мини-карты: между препятствиями и до стен остаётся проход
+    init(biome: Biome, worldNode: SKNode, plot: Plot) {
+        self.biome = biome
+        self.worldNode = worldNode
+        self.plot = plot
+        clearPoint = nil
+        var rng = SeededRandom(x: Int(truncatingIfNeeded: plot.seed), y: 1)
+        placed[Self.plotKey] = fill(Self.plotKey, area: plot.area.insetBy(dx: 90, dy: 90), center: plot.clear, safe: 200, gap: 80,
+                                    obstacles: plot.obstacles, props: plot.props, crates: plot.crates, rng: &rng, worldNode: worldNode)
+        bumpVersion()
     }
 
     /// Убрать всё расставленное (смена биома)
@@ -58,30 +84,25 @@ final class PropsManager {
     /// Ловушка декора под точкой (ядовитая лужа, топь) — статус для героя
     func hazard(at point: CGPoint) -> ContentStatus? {
         guard !hazards.isEmpty else { return nil }
-        let c = coord(of: point)
-        for dx in -1...1 {
-            for dy in -1...1 {
-                for (rect, status) in hazards[BackgroundManager.GridCoord(x: c.x + dx, y: c.y + dy)] ?? []
-                where rect.contains(point) {
-                    return status
-                }
-            }
+        for key in keys(around: point) {
+            for (rect, status) in hazards[key] ?? [] where rect.contains(point) { return status }
         }
         return nil
     }
 
     /// Точка внутри препятствия (с запасом `radius`)
     func isBlocked(_ point: CGPoint, radius: CGFloat = 30) -> Bool {
-        let c = coord(of: point)
-        for dx in -1...1 {
-            for dy in -1...1 {
-                for rect in blockers[BackgroundManager.GridCoord(x: c.x + dx, y: c.y + dy)] ?? []
-                where rect.insetBy(dx: -radius, dy: -radius).contains(point) {
-                    return true
-                }
-            }
+        for key in keys(around: point) {
+            for rect in blockers[key] ?? [] where rect.insetBy(dx: -radius, dy: -radius).contains(point) { return true }
         }
         return false
+    }
+
+    /// Участок точки и соседние
+    private func keys(around point: CGPoint) -> [BackgroundManager.GridCoord] {
+        if plot != nil { return [Self.plotKey] }
+        let c = coord(of: point)
+        return (-1...1).flatMap { dx in (-1...1).map { BackgroundManager.GridCoord(x: c.x + dx, y: c.y + $0) } }
     }
 
     /// Растёт при каждой загрузке/выгрузке участка — карта обхода (`NavField`) сбрасывает кэш стен.
@@ -94,7 +115,7 @@ final class PropsManager {
     }
 
     func update(visibleRect: CGRect) {
-        guard let worldNode else { return }
+        guard let worldNode, plot == nil else { return }
         // Участок грузим заранее, пока он ещё за краем экрана (с запасом в получасток)
         let expanded = visibleRect.insetBy(dx: -Self.chunkSize / 2, dy: -Self.chunkSize / 2)
         let lo = coord(of: CGPoint(x: expanded.minX, y: expanded.minY))
@@ -134,7 +155,14 @@ final class PropsManager {
         let center = CGPoint(x: origin.x + size / 2, y: origin.y + size / 2)
         let total = Int(rng.range(7, 11))
         let propCount = Int(rng.range(2, 3))
+        return fill(key, area: CGRect(origin: origin, size: CGSize(width: size, height: size)), center: center, safe: Self.safeRadius, gap: 0,
+                    obstacles: max(0, total - propCount), props: propCount, crates: nil, rng: &rng, worldNode: worldNode)
+    }
 
+    /// Расставить предметы на `area` без наложений (`gap` — ещё и с проходом между препятствиями) и не ближе `safe` к `center`.
+    /// `crates` nil — ящиков 0–2, как выпадет
+    private func fill(_ key: BackgroundManager.GridCoord, area: CGRect, center: CGPoint, safe: CGFloat, gap: CGFloat, obstacles: Int, props: Int,
+                      crates: Int?, rng: inout SeededRandom, worldNode: SKNode) -> [SKNode] {
         var nodes: [SKNode] = []
         var taken: [CGRect] = []
         var solid: [CGRect] = []
@@ -151,12 +179,12 @@ final class PropsManager {
             let h = texture.size().height * item.scale * EnemyType.worldScale
             let pad = 50 * EnemyType.worldScale
             for _ in 0..<20 {
-                let x = origin.x + rng.range(pad, max(pad + 1, size - pad - w))
-                let y = origin.y + rng.range(pad, max(pad + 1, size - pad - h))
+                let x = area.minX + rng.range(pad, max(pad + 1, area.width - pad - w))
+                let y = area.minY + rng.range(pad, max(pad + 1, area.height - pad - h))
                 let frame = CGRect(x: x, y: y, width: w, height: h)
                 let mid = CGPoint(x: frame.midX, y: frame.midY)
-                guard !taken.contains(where: { $0.intersects(frame) }),
-                      hypot(mid.x - center.x, mid.y - center.y) >= Self.safeRadius,
+                guard !taken.contains(where: { $0.insetBy(dx: -gap, dy: -gap).intersects(frame) }),
+                      hypot(mid.x - center.x, mid.y - center.y) >= safe + (gap > 0 ? max(w, h) / 2 : 0),
                       clearPoint.map({ hypot(mid.x - $0.x, mid.y - $0.y) >= Self.safeRadius + max(w, h) / 2 }) ?? true
                 else { continue }
                 taken.append(frame)
@@ -225,16 +253,16 @@ final class PropsManager {
             }
         }
 
-        for _ in 0..<max(0, total - propCount) {
+        for _ in 0..<obstacles {
             if let item = pick(biome.obstacles, &rng) { place(item, category: .obstacles, isObstacle: true) }
         }
-        for _ in 0..<propCount {
+        for _ in 0..<props {
             if let item = pick(biome.props, &rng) { place(item, category: .props, isObstacle: false) }
         }
         // Ящики с лутом во всех биомах (в TS только в Horde, ~0.7 на участок, и их никто не замечал):
         // 0–2 сверх декора. Розыгрыш — после прежних, чтобы раскладка препятствий не сдвинулась.
         let roll = rng.next()
-        let extraCrates = roll < 0.45 ? 0 : (roll < 0.85 ? 1 : 2)
+        let extraCrates = crates ?? (roll < 0.45 ? 0 : (roll < 0.85 ? 1 : 2))
         for _ in 0..<extraCrates { place(Self.crateItem, category: .props, isObstacle: false) }
         blockers[key] = solid
         hazards[key] = traps.isEmpty ? nil : traps

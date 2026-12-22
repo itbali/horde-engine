@@ -37,6 +37,12 @@ final class PackTests: XCTestCase {
                 }
                 XCTAssertTrue(exists("ui_icons/\(k.icon).webp"), "\(id): нет значка встречи \(k.icon)")
             }
+            for d in pack.encounters?.dungeons ?? [] {
+                for sprite in [d.wall, d.down, d.exit].compactMap({ $0 }) {
+                    XCTAssertTrue(exists("encounters/\(sprite).webp"), "\(id): нет картинки мини-карты \(sprite)")
+                }
+                if let icon = d.field?.icon { XCTAssertTrue(exists("ui_icons/\(icon).webp"), "\(id): нет значка условия \(icon)") }
+            }
         }
     }
 

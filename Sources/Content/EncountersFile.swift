@@ -7,6 +7,8 @@ struct EncountersFile: Decodable {
     let first: Int
     let chance: Double
     let kinds: [EncounterDef]
+    /// Мини-карты, в которые ведут встречи вида `portal`
+    let dungeons: [DungeonDef]?
 }
 
 struct EncounterDef: Decodable {
@@ -21,9 +23,13 @@ struct EncounterDef: Decodable {
         case trial
         /// Гость с вариантами на выбор — то же окно, что у событий между волнами
         case merchant
+        /// Ход в мини-карту `dungeon`: постоял рядом — герой внутри, волна ждёт
+        case portal
 
-        /// Задача: идёт на время, и волна без неё не закроется
+        /// Задача, а не гость
         var isTask: Bool { self != .merchant }
+        /// Начинается не с первого шага в круг, а когда герой в нём постоял
+        var needsDwell: Bool { self == .trial || self == .merchant || self == .portal }
     }
 
     let id: String
@@ -55,6 +61,8 @@ struct EncounterDef: Decodable {
     let hidden: Hidden?
     let reward: RunEventDef.Reward?
     let choices: [RunEventDef.Choice]?
+    /// Ход: куда ведёт (`dungeons[].id`)
+    let dungeon: String?
 
     /// Кто мешает: раз в `every` секунд выходит враг (у гнёзд — из каждого), живых не больше `cap`
     struct Raiders: Decodable {
@@ -81,7 +89,7 @@ struct EncounterDef: Decodable {
 
 extension EncountersFile {
     static let shape: PackShape = {
-        let reward = PackShape.object(["coins": .any, "heal": .any, "perk": .any, "item": .any, "buff": .any, "ability": .fields("id", "count")])
+        let reward = RunEventDef.Reward.shape
         let outcome = PackShape.object(["weight": .any, "details": .any, "reward": reward, "ambush": .fields("enemy", "count"),
                                         "curse": .fields("effect", "waves", "title", "details", "icon")])
         let choice = PackShape.object(["title": .any, "details": .any, "cost": .fields("coins", "hpShare"), "outcomes": .list(outcome)])
@@ -89,12 +97,13 @@ extension EncountersFile {
             "id": .any, "kind": .any, "title": .any, "details": .any, "icon": .any, "sprite": .any, "height": .any, "weight": .any,
             "minWave": .any, "maps": .any, "wait": .any, "seconds": .any, "hp": .any, "distance": .any, "speed": .any, "count": .any,
             "elites": .any, "raiders": .fields("every", "cap"), "hidden": .fields("sprite", "height", "hp", "hint"),
-            "reward": reward, "choices": .list(choice),
+            "reward": reward, "choices": .list(choice), "dungeon": .any,
         ])
-        return .object(["first": .any, "chance": .any, "kinds": .list(kind)])
+        return .object(["first": .any, "chance": .any, "kinds": .list(kind), "dungeons": .list(DungeonDef.shape)])
     }()
 
-    func validate(perk: (String) -> Bool, enemy: (String) -> Bool, skill: (String) -> Bool, map: (String) -> Bool) throws {
+    func validate(perk: (String) -> Bool, enemy: (String) -> Bool, skill: (String) -> Bool, map: (String) -> Bool,
+                  miniBoss: (String) -> Bool) throws {
         if first < 1 { throw ContentError.badFile("encounters", "first — не меньше 1") }
         if !(0...1).contains(chance) { throw ContentError.badFile("encounters", "chance — от 0 до 1") }
         if kinds.isEmpty { throw ContentError.badFile("encounters", "kinds пуст") }
@@ -103,6 +112,14 @@ extension EncountersFile {
             if !seen.insert(k.id).inserted { throw ContentError.duplicateID("encounters", k.id) }
             try k.validate(perk: perk, enemy: enemy, skill: skill, map: map)
         }
+        var places = Set<String>()
+        for d in dungeons ?? [] {
+            if !places.insert(d.id).inserted { throw ContentError.duplicateID("encounters.dungeons", d.id) }
+            try d.validate(perk: perk, enemy: enemy, skill: skill, map: map, miniBoss: miniBoss)
+        }
+        let targets = Set(kinds.compactMap(\.dungeon))
+        if let lost = targets.subtracting(places).min() { throw ContentError.unknownID("encounters.dungeon", lost) }
+        if let idle = places.subtracting(targets).min() { throw ContentError.badFile("encounters", "в мини-карту \(idle) не ведёт ни один portal") }
     }
 }
 
@@ -115,6 +132,7 @@ extension EncounterDef {
         case .nests: return (["seconds", "hp", "count", "raiders", "reward"], [])
         case .trial: return (["seconds", "count", "reward"], ["elites", "hidden"])
         case .merchant: return (["choices"], ["hidden"])
+        case .portal: return (["dungeon"], ["hidden"])
         }
     }
 
@@ -122,7 +140,7 @@ extension EncounterDef {
         func bad(_ why: String) -> ContentError { .badFile("encounters", "\(id): \(why)") }
         let given = Set([("seconds", seconds != nil), ("hp", hp != nil), ("distance", distance != nil), ("speed", speed != nil),
                          ("count", count != nil), ("elites", elites != nil), ("raiders", raiders != nil), ("hidden", hidden != nil),
-                         ("reward", reward != nil), ("choices", choices != nil)].filter(\.1).map(\.0))
+                         ("reward", reward != nil), ("choices", choices != nil), ("dungeon", dungeon != nil)].filter(\.1).map(\.0))
         if let missing = needs.required.subtracting(given).min() { throw bad("для \(kind.rawValue) нужно поле \(missing)") }
         if let extra = given.subtracting(needs.required).subtracting(needs.optional).min() { throw bad("поле \(extra) у \(kind.rawValue) ничего не делает") }
 

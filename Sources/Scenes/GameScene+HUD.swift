@@ -73,7 +73,11 @@ extension GameScene {
     func refreshHUD() {
         hud.update(hp: player.hp, maxHP: player.maxHP, elapsed: elapsed, kills: kills,
                    coins: ProgressionStore.data.coins)
-        hud.setWave(waves.wave, killed: waves.hostilesKilled, total: waves.total)
+        if let d = dungeon {
+            hud.setCounter(L("Floor %d", d.floor), killed: max(0, d.spawned - enemies.count), total: d.plan.enemies)
+        } else {
+            hud.setWave(waves.wave, killed: waves.hostilesKilled, total: waves.total)
+        }
         hud.updateAmmo(player.weapon.ammo, magazine: player.weapon.effectiveMagazine,
                        reloading: player.weapon.isReloading, progress: player.weapon.reloadProgress,
                        endless: player.weapon.type.def.melee != nil)

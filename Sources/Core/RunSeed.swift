@@ -6,6 +6,12 @@ import Foundation
 enum RunSeed {
     static func random() -> UInt64 { UInt64.random(in: UInt64.min...UInt64.max) }
 
+    /// Одно число того же потока — зерно для чужого генератора
+    static func generatorValue(_ seed: UInt64, _ stream: String, _ index: Int = 0) -> UInt64 {
+        var rng = generator(seed, stream, index)
+        return rng.next()
+    }
+
     static func generator(_ seed: UInt64, _ stream: String, _ index: Int = 0) -> SeededGenerator {
         // FNV-1a: `Hasher` в каждом запуске свой, а нужен один и тот же ответ
         var hash: UInt64 = 0xCBF2_9CE4_8422_2325

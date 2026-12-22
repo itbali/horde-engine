@@ -33,8 +33,10 @@ extension GameScene {
     /// Условия волны: сначала время суток, потом погода
     private func fieldNow() -> [WorldClock.Active] {
         #if DEBUG
-        if let ids = devField { return Self.field(named: ids) }
+        if dungeon == nil, let ids = devField { return Self.field(named: ids) }
         #endif
+        // В мини-карте — её собственное условие, погода осталась наверху
+        if let dungeon { return dungeon.def.field.map { [WorldClock.Active(condition: $0, wavesLeft: 0)] } ?? [] }
         guard hasField, let world = GameContent.current.world else { return [] }
         #if DEBUG
         if let ids = Self.demoField { return Self.field(named: ids) }
@@ -86,7 +88,7 @@ extension GameScene {
     var fieldNotes: [RunNote] {
         field.filter(\.condition.isNotable).map { active in
             RunNote(texture: active.condition.icon.flatMap(UIIcon.texture), title: L(active.condition.title),
-                    details: L(active.condition.details ?? ""), badge: L("%d waves", active.wavesLeft), now: true)
+                    details: L(active.condition.details ?? ""), badge: active.wavesLeft > 0 ? L("%d waves", active.wavesLeft) : nil, now: true)
         }
     }
 }

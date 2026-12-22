@@ -75,19 +75,10 @@ struct FieldCondition: Decodable {
 }
 
 extension WorldFile {
-    static let shape: PackShape = {
-        let condition = PackShape.object([
-            "id": .any, "title": .any, "details": .any, "icon": .any, "hero": .any, "statuses": .any, "loot": .any,
-            "weight": .any, "minWave": .any, "maps": .any, "waves": .any,
-            "enemies": .fields("hp", "damage", "speed", "elite", "weights"),
-            "look": .object(["shade": .fields("color", "alpha", "light"), "fog": .any, "fogAlpha": .any,
-                             "particles": Biome.Ambience.Particles.shape]),
-        ])
-        return .object([
-            "weather": .object(["first": .any, "chance": .any, "waves": .any, "kinds": .list(condition)]),
-            "dayCycle": .object(["phases": .list(condition)]),
-        ])
-    }()
+    static let shape = PackShape.object([
+        "weather": .object(["first": .any, "chance": .any, "waves": .any, "kinds": .list(FieldCondition.shape)]),
+        "dayCycle": .object(["phases": .list(FieldCondition.shape)]),
+    ])
 
     func validate(enemy: (String) -> Bool, map: (String) -> Bool) throws {
         func bad(_ why: String) -> ContentError { .badFile("world", why) }
@@ -113,16 +104,25 @@ extension WorldFile {
 }
 
 extension FieldCondition {
-    fileprivate func validate(enemy: (String) -> Bool, map: (String) -> Bool) throws {
-        func bad(_ why: String) -> ContentError { .badFile("world", "\(id): \(why)") }
+    static let shape = PackShape.object([
+        "id": .any, "title": .any, "details": .any, "icon": .any, "hero": .any, "statuses": .any, "loot": .any,
+        "weight": .any, "minWave": .any, "maps": .any, "waves": .any,
+        "enemies": .fields("hp", "damage", "speed", "elite", "weights"),
+        "look": .object(["shade": .fields("color", "alpha", "light"), "fog": .any, "fogAlpha": .any,
+                         "particles": Biome.Ambience.Particles.shape]),
+    ])
+
+    /// `file` — в каком файле пакета условие записано
+    func validate(file: String = "world", enemy: (String) -> Bool, map: (String) -> Bool) throws {
+        func bad(_ why: String) -> ContentError { .badFile(file, "\(id): \(why)") }
         // Максимум здоровья прыгал бы с каждой сменой погоды, и герой терял бы здоровье на ровном месте
         if let hero, hero.maxHpMult != 1 { throw bad("maxHpMult здесь нельзя") }
         for (name, mult) in statuses ?? [:] {
-            if StatusKind(rawValue: name) == nil { throw ContentError.unknownID("world.\(id).statuses", name) }
+            if StatusKind(rawValue: name) == nil { throw ContentError.unknownID("\(file).\(id).statuses", name) }
             if mult < 0 { throw bad("statuses.\(name) — не меньше 0") }
         }
-        for name in (enemies?.weights ?? [:]).keys where !enemy(name) { throw ContentError.unknownID("world.\(id).enemies.weights", name) }
-        for name in maps ?? [] where !map(name) { throw ContentError.unknownID("world.\(id).maps", name) }
+        for name in (enemies?.weights ?? [:]).keys where !enemy(name) { throw ContentError.unknownID("\(file).\(id).enemies.weights", name) }
+        for name in maps ?? [] where !map(name) { throw ContentError.unknownID("\(file).\(id).maps", name) }
         for (name, mult) in [("hp", enemies?.hp), ("damage", enemies?.damage), ("speed", enemies?.speed)] {
             if let mult, mult <= 0 { throw bad("enemies.\(name) — больше 0") }
         }

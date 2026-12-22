@@ -35,6 +35,8 @@ extension GameScene {
     }
 
     func addDrop(_ drop: DropEntity) {
+        if isElsewhere(drop.position) { drop.position = player.position }
+        if let dungeon { drop.position = dungeon.hold(drop.position, inset: 30) }
         worldNode.addChild(drop)
         drops.append(drop)
     }

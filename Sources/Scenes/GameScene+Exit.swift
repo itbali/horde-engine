@@ -21,11 +21,12 @@ extension GameScene {
     func finishRunStats(died: Bool, record: Bool = true) {
         flushMeta()
         run.close(segment, died: died, daily: daily != nil, dailyWon: dailyWon, record: record)
-        // Неподобранные вещи с земли — в рюкзак, пока есть место (иначе пропали бы с забегом)
-        for drop in drops {
+        // Неподобранные вещи с земли — в рюкзак, пока есть место (иначе пропали бы с забегом); из мини-карты — и те, что ждут наверху
+        for drop in drops + (dungeon?.surface.drops ?? []) {
             if case .item(let item) = drop.kind { InventoryStore.add(item) }
         }
         drops.removeAll()
+        dungeon?.surface.drops = []
         kills = 0
         ProgressionStore.saveNow()
     }

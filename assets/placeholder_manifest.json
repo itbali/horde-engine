@@ -79,6 +79,12 @@
 "opaque": false,
 "w": 512
 },
+"assets/backgrounds/bg_burrow.webp": {
+"h": 512,
+"opaque": true,
+"pack": true,
+"w": 512
+},
 "assets/backgrounds/bg_courtyard.webp": {
 "h": 512,
 "opaque": true,
@@ -7242,7 +7248,19 @@
 "opaque": false,
 "w": 322
 },
+"assets/encounters/burrow_hole.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
 "assets/encounters/honey_cart.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/ladder_down.webp": {
 "h": 256,
 "opaque": false,
 "pack": true,
@@ -7255,6 +7273,18 @@
 "w": 256
 },
 "assets/encounters/old_wall.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/root_wall.webp": {
+"h": 256,
+"opaque": false,
+"pack": true,
+"w": 256
+},
+"assets/encounters/rope_up.webp": {
 "h": 256,
 "opaque": false,
 "pack": true,
@@ -8635,6 +8665,12 @@
 "assets/ui_icons/target.webp": {
 "h": 96,
 "opaque": false,
+"w": 96
+},
+"assets/ui_icons/task_burrow.webp": {
+"h": 96,
+"opaque": false,
+"pack": true,
 "w": 96
 },
 "assets/ui_icons/task_cart.webp": {

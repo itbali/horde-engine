@@ -5,6 +5,12 @@ extension GameScene {
     // MARK: Враги и боссы
 
     func register(_ enemy: EnemyEntity) {
+        // Вылупился там, откуда герой ушёл (мини-карта): здесь он держал бы волну вечно
+        guard !isElsewhere(enemy.position) else { return }
+        if let dungeon {
+            enemy.isExtra = true
+            enemy.position = dungeon.hold(enemy.position, inset: 40)
+        }
         enemy.onDamaged = { [weak self, weak enemy] amount, isCrit, point in
             self?.damageNumbers.show(amount, isCrit: isCrit, at: point)
             // Сильный крит (треть здоровья и больше) — короткая заморозка

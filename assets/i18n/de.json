@@ -818,5 +818,18 @@
  "A random rare item": "Ein zufälliger seltener Gegenstand",
  "Walled-up Cache": "Zugemauertes Versteck",
  "Someone hid this well, and left guards": "Jemand hat das gut versteckt und Wachen gelassen",
- "A cold draught comes from behind old stones nearby": "Hinter alten Steinen in der Nähe zieht es kalt"
+ "A cold draught comes from behind old stones nearby": "Hinter alten Steinen in der Nähe zieht es kalt",
+ "Floor %d": "Ebene %d",
+ "FLOOR CLEARED!": "EBENE GERÄUMT!",
+ "LEAVE": "RAUS",
+ "DEEPER": "TIEFER",
+ "Go deeper or leave with the loot": "Steig tiefer hinab oder geh mit der Beute",
+ "This is the bottom: leave with the loot": "Das ist der Grund: Geh mit der Beute",
+ "The Deep Burrow": "Der tiefe Bau",
+ "Stand by the hole to climb down. The wave will wait": "Stell dich ans Loch, um hinabzusteigen. Die Welle wartet",
+ "Forgotten Cellar": "Vergessener Keller",
+ "Someone's stash, and not an empty one": "Ein Versteck, und es ist nicht leer",
+ "The stones here sound hollow": "Die Steine hier klingen hohl",
+ "Darkness": "Dunkelheit",
+ "You see only what is near": "Du siehst nur, was nah ist"
 }

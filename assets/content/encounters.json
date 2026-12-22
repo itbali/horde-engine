@@ -1,5 +1,5 @@
 {
-  "_comment": "Встречи волны (content/README.md): задачи (defend, escort, nests), сундук с испытанием (trial), гость (merchant) и тайник (hidden). Не больше одной на волну, не на волнах боссов",
+  "_comment": "Встречи волны (content/README.md): задачи (defend, escort, nests), сундук с испытанием (trial), гость (merchant), ход в мини-карту (portal → dungeons) и тайник (hidden). Не больше одной на волну, не на волнах боссов",
   "first": 3,
   "chance": 0.5,
   "kinds": [
@@ -38,6 +38,33 @@
       "hidden": {"sprite": "old_wall", "height": 110, "hp": 60, "hint": "A cold draught comes from behind old stones nearby"},
       "seconds": 55, "count": 5, "elites": 2,
       "reward": {"item": "legendary"}
+    },
+    {
+      "id": "burrow_hole", "kind": "portal", "title": "The Deep Burrow", "details": "Stand by the hole to climb down. The wave will wait", "icon": "task_burrow", "sprite": "burrow_hole", "height": 110, "weight": 2, "minWave": 5,
+      "dungeon": "burrow"
+    },
+    {
+      "id": "old_cellar", "kind": "portal", "title": "Forgotten Cellar", "details": "Someone's stash, and not an empty one", "icon": "task_burrow", "sprite": "burrow_hole", "height": 110, "weight": 1, "minWave": 5,
+      "hidden": {"sprite": "old_wall", "height": 110, "hp": 60, "hint": "The stones here sound hollow"},
+      "dungeon": "cellar"
+    }
+  ],
+  "dungeons": [
+    {
+      "id": "burrow", "map": "burrow", "size": [1700, 1200], "wall": "root_wall", "down": "ladder_down", "exit": "rope_up",
+      "field": {"id": "burrow_dark", "title": "Darkness", "details": "You see only what is near", "icon": "time_night", "look": {"shade": {"color": [0.02, 0.02, 0.03], "alpha": 0.8, "light": 460}}},
+      "floors": [
+        {"enemies": 12, "maxAlive": 7, "every": 0.9, "levels": 1, "reward": {"coins": 120}},
+        {"enemies": 14, "elites": 2, "maxAlive": 8, "every": 0.9, "levels": 2, "obstacles": 5, "reward": {"perk": "common"}},
+        {"enemies": 8, "elites": 1, "maxAlive": 6, "every": 1.2, "levels": 3, "boss": "den_mother", "obstacles": 3, "crates": 2, "reward": {"item": "legendary"}}
+      ],
+      "deeper": {"levels": 3, "enemies": 2}
+    },
+    {
+      "id": "cellar", "map": "burrow", "size": [1200, 950], "wall": "root_wall", "exit": "rope_up",
+      "floors": [
+        {"enemies": 7, "elites": 2, "maxAlive": 7, "every": 0.4, "levels": 1, "obstacles": 2, "props": 4, "crates": 4, "reward": {"item": "rare", "coins": 150}}
+      ]
     }
   ]
 }

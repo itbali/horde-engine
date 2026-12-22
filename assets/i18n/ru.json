@@ -818,5 +818,18 @@
  "A random rare item": "Случайная редкая вещь",
  "Walled-up Cache": "Замурованный тайник",
  "Someone hid this well, and left guards": "Кто-то хорошо это спрятал и оставил охрану",
- "A cold draught comes from behind old stones nearby": "Где-то рядом из-за старых камней тянет холодом"
+ "A cold draught comes from behind old stones nearby": "Где-то рядом из-за старых камней тянет холодом",
+ "Floor %d": "Этаж %d",
+ "FLOOR CLEARED!": "ЭТАЖ ЗАЧИЩЕН!",
+ "LEAVE": "НАВЕРХ",
+ "DEEPER": "ГЛУБЖЕ",
+ "Go deeper or leave with the loot": "Спускайся глубже или уходи с добычей",
+ "This is the bottom: leave with the loot": "Это дно: уходи с добычей",
+ "The Deep Burrow": "Глубокая нора",
+ "Stand by the hole to climb down. The wave will wait": "Встань у норы, чтобы спуститься. Волна подождёт",
+ "Forgotten Cellar": "Забытый погреб",
+ "Someone's stash, and not an empty one": "Чей-то запас, и в нём кто-то есть",
+ "The stones here sound hollow": "Камни здесь отзываются пустотой",
+ "Darkness": "Темнота",
+ "You see only what is near": "Видно только то, что рядом"
 }

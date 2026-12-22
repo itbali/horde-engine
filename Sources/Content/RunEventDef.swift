@@ -57,6 +57,8 @@ struct RunEventDef: Decodable {
         let buff: String?
         let ability: Ability?
 
+        static let shape = PackShape.object(["coins": .any, "heal": .any, "perk": .any, "item": .any, "buff": .any, "ability": .fields("id", "count")])
+
         var isEmpty: Bool { coins == nil && heal == nil && perk == nil && item == nil && buff == nil && ability == nil }
 
         struct Ability: Decodable { let id: String; let count: Int }

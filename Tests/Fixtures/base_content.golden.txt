@@ -235,6 +235,7 @@ biome meadow: obstacles=hedge/3.0000/0.4000,oak/2.0000/0.6000,windmill/1.0000/0.
 biome marsh: obstacles=willow/3.0000/0.5000,mossy_rock/3.0000/0.4000,stump/2.0000/0.3000 props=lilypad/4.0000/0.1500,reeds/3.0000/0.4500,firefly_jar/2.0000/0.2000,glowworm/2.0000/0.1200
 biome quarry: obstacles=geode/3.0000/0.4000,forge/2.0000/0.5000,ore_cart/2.0000/0.4000 props=lantern/3.0000/0.2000,pinwheel/2.0000/0.1500,ember_pile/2.0000/0.3000,crate/1.0000/0.1200
 biome courtyard: obstacles=statue/2.0000/0.4500,fountain/1.0000/0.5000,hay_bale/3.0000/0.3000 props=banner/3.0000/0.3000,campfire/2.0000/0.3000,crate/1.0000/0.1200
+biome burrow: obstacles=mossy_rock/3.0000/0.2200,geode/2.0000/0.2400,stump/2.0000/0.2000 props=glowworm/3.0000/0.1200,stone/3.0000/0.1600,firefly_jar/1.0000/0.2000
 biomeByWave=meadow,meadow,meadow,meadow,marsh,marsh,marsh,quarry,quarry,quarry,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard,courtyard
 biomeDaily=courtyard,meadow,marsh,quarry
 classes=knight,tinker,herbalist

@@ -5,6 +5,8 @@ extension GameScene {
     // MARK: Волны
 
     func waveStarted(_ wave: Int) {
+        // Волну сменила отладка, пока герой в мини-карте
+        leaveDungeon(quiet: true)
         // Задание дня на достигнутую волну не влияет
         if daily == nil { ProgressionStore.reachWave(wave) }
         if tracksTelemetry { Telemetry.waveStart(wave: wave, classID: playerClass?.rawValue, daily: daily != nil) }
@@ -44,16 +46,21 @@ extension GameScene {
     /// Другая карта на месте: фон, препятствия (новая раскладка не ставит их на героя), туман и частицы
     @discardableResult
     func switchBiome(to newBiome: Biome) -> Bool {
-        guard newBiome.name != biome.name else { return false }
+        guard dungeon == nil, newBiome.name != biome.name else { return false }
         biome = newBiome
         waves.enemyWeights = newBiome.enemies ?? [:]
         background.setBiome(newBiome.name)
         props.removeAll()
         props = PropsManager(biome: newBiome, worldNode: worldNode, clearPoint: player.position)
-        props.onCrateBroken = { [weak self] point in self?.crateLoot(at: point) }
-        props.onTreeFell = { [weak self] from, to, half, damage in self?.treeFell(from: from, to: to, halfWidth: half, damage: damage) }
+        wire(props)
         ambience.apply(biome: newBiome.name)
         return true
+    }
+
+    /// Разбитый ящик даёт добычу, упавшее дерево давит врагов
+    func wire(_ props: PropsManager) {
+        props.onCrateBroken = { [weak self] point in self?.crateLoot(at: point) }
+        props.onTreeFell = { [weak self] from, to, half, damage in self?.treeFell(from: from, to: to, halfWidth: half, damage: damage) }
     }
 
     // MARK: События волны

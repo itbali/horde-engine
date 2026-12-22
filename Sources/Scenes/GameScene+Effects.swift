@@ -40,7 +40,7 @@ extension GameScene {
 
     /// Последний враг волны убит — волна закроется
     func slowOnLastEnemy() {
-        guard waves.phase == .spawning, waves.spawned >= waves.total, bosses.isEmpty, !waves.isBossWave,
+        guard dungeon == nil, waves.phase == .spawning, waves.spawned >= waves.total, bosses.isEmpty, !waves.isBossWave,
               !enemies.contains(where: { !$0.isBonus && !$0.isDead }) else { return }
         slow(.lastEnemy)
     }

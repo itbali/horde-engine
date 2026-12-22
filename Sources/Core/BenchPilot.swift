@@ -33,6 +33,11 @@ final class BenchPilot {
 
         // Задача волны: к точке, повозке, сундуку и преграде — вплотную, к гнезду — на выстрел
         let goal: (at: CGPoint, reach: CGFloat)? = scene.encounter.flatMap { e in
+            // Мини-карта: этаж зачищен — глубже, на последнем из описанных — наверх (бесконечная не кончилась бы)
+            if let d = scene.dungeon {
+                let exit = d.exits.first { $0.deeper == (d.floor < d.def.floors.count) } ?? d.exits.first
+                return (exit?.node.position).map { ($0, 20) }
+            }
             if let node = e.node { return e.stage == .running && e.def.kind == .trial ? nil : (node.position, 60) }
             if let cover = e.cover { return (cover.position, 60) }
             return e.nests.map(\.position).min { hypot($0.x - me.x, $0.y - me.y) < hypot($1.x - me.x, $1.y - me.y) }.map { ($0, want * 0.8) }

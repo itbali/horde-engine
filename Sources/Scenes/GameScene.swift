@@ -93,6 +93,8 @@ final class GameScene: SKScene {
 
     /// Задача, гость или тайник этой волны (`GameScene+Encounters`)
     var encounter: Encounter?
+    /// Мини-карта, в которой сейчас герой (`GameScene+Dungeon`): волна на это время замерла
+    var dungeon: Dungeon?
 
     // MARK: Оружие, навыки, рывок
 
@@ -257,8 +259,7 @@ final class GameScene: SKScene {
 
         background = BackgroundManager(biome: biome.name, worldNode: worldNode)
         props = PropsManager(biome: biome, worldNode: worldNode)
-        props.onCrateBroken = { [weak self] point in self?.crateLoot(at: point) }
-        props.onTreeFell = { [weak self] from, to, half, damage in self?.treeFell(from: from, to: to, halfWidth: half, damage: damage) }
+        wire(props)
         // Иконки лута (монеты, аптечка, патроны, сундук, ящик) — при входе в забег, а не при первом
         // выпадении посреди боя (-demoHitchLog: кадр 41 мс на support/credit_crate и ammo_box)
         for name in ["credit_crate", "ammo_box", "medkit"] { _ = AssetStore.texture(.support, name) }
@@ -679,7 +680,7 @@ final class GameScene: SKScene {
 
         // Мини-босс и идущая задача — среди живых волны: она не закроется, пока они есть
         let minis = bosses.filter(\.type.isMini).count
-        let fresh = waves.update(deltaTime: dt, aliveEnemies: enemies.reduce(0) { $0 + ($1.isBonus ? 0 : 1) } + minis + (encounter?.holdsWave == true ? 1 : 0),
+        let fresh = dungeon != nil ? [] : waves.update(deltaTime: dt, aliveEnemies: enemies.reduce(0) { $0 + ($1.isBonus ? 0 : 1) } + minis + (encounter?.holdsWave == true ? 1 : 0),
                                  bossAlive: bosses.count > minis, visibleRect: cameraVisibleRect(), target: player)
         for enemy in fresh { register(enemy) }
 
@@ -716,6 +717,17 @@ final class GameScene: SKScene {
         updateEnemyShots(dt)
     }
 
+    /// Снаряды героя и врагов — долой (переход в мини-карту и обратно)
+    func clearShots() {
+        for projectile in projectiles {
+            projectile.removeFromParent()
+            projectilePool.append(projectile)
+        }
+        projectiles.removeAll()
+        enemyShots.forEach { $0.node.removeFromParent() }
+        enemyShots.removeAll()
+    }
+
     private func updateDrops(_ dt: TimeInterval) {
         var collected: [DropEntity] = []
         drops.removeAll { drop in
@@ -741,7 +753,8 @@ final class GameScene: SKScene {
 
     /// Саппорт-ящик рядом с игроком раз в `drops.supportCrate.everySeconds` (зомби-игра: ~30 с, `support/` в 2.0.1)
     private func updateEvents(_ dt: TimeInterval) {
-        supportTimer -= dt
+        // На зачищенном этаже мини-карты ящиков нет: иначе там можно было бы просто стоять и собирать монеты
+        if dungeon?.isCleared != true { supportTimer -= dt }
         if supportTimer <= 0 {
             let crate = GameRules.current.drops.supportCrate
             supportTimer = crate.everySeconds
@@ -779,6 +792,7 @@ final class GameScene: SKScene {
     override func didSimulatePhysics() {
         PerfLog.simulateStart = CACurrentMediaTime()
         guard state == .playing || state == .dying else { return }
+        holdDungeon()
         let lerp = 1 - pow(0.85, CGFloat(frameDt * 60))
         cameraNode.position = CGPoint(
             x: cameraNode.position.x + (player.position.x - cameraNode.position.x) * lerp,

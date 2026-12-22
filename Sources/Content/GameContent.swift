@@ -217,9 +217,10 @@ final class GameContent {
         if let data = load("encounters") {
             try EncountersFile.shape.check(data, file: "encounters")
             let file = try file("encounters", EncountersFile.self)
+            let minis = Set(bossesFile.miniRotation)
             let skillIDs = Set(skills.map(\.id)), eventIDs = Set(events?.events.map(\.id) ?? [])
             try file.validate(perk: { perkIndex[$0] != nil }, enemy: { enemyIndex[$0] != nil }, skill: { skillIDs.contains($0) },
-                              map: { biomeNames.contains($0) })
+                              map: { biomeNames.contains($0) }, miniBoss: { minis.contains($0) })
             // Проклятие в записи забега помнит только id окна
             if let same = file.kinds.first(where: { $0.event != nil && eventIDs.contains($0.id) }) { throw ContentError.duplicateID("events и encounters", same.id) }
             encounters = file

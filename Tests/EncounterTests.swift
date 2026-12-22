@@ -246,7 +246,7 @@ class EncounterTests: XCTestCase {
 
     func testNestsAreTargetsAndKeepTheWaveOpen() throws {
         let scene = try start(quiet: false)
-        scene.startEncounter(try def("nests", #""seconds": 30, "hp": 3, "count": 2, "raiders": {"every": 1, "cap": 4}, "reward": {"coins": 10}"#))
+        scene.startEncounter(try def("nests", #""seconds": 30, "hp": 9000, "count": 2, "raiders": {"every": 1, "cap": 4}, "reward": {"coins": 10}"#))
         let e = try XCTUnwrap(scene.encounter)
         XCTAssertEqual(e.stage, .running)
         XCTAssertEqual(e.nests.count, 2)
@@ -281,7 +281,8 @@ class EncounterTests: XCTestCase {
         scene.player.position = CGPoint(x: chest.position.x + 60, y: chest.position.y)
         play(scene, 0.3)
         XCTAssertEqual(e.stage, .waiting, "мимо пробежал — не считается")
-        play(scene, 0.8)
+        // До первого же кадра испытания: дальше герой сам начнёт убивать стражу
+        play(scene, 0.8, until: { e.stage == .running })
         XCTAssertEqual(e.stage, .running)
         XCTAssertEqual(e.foes.count, 4)
         XCTAssertEqual(e.foes.filter(\.isElite).count, 1)
@@ -348,10 +349,10 @@ class EncounterTests: XCTestCase {
     /// Подошёл вплотную — герой разбирает стену сам; сундук за ней не начинается в ту же секунду
     func testHeroDigsTheWallByHand() throws {
         let scene = try start()
-        scene.startEncounter(try def("trial", #""seconds": 30, "count": 1, "reward": {"coins": 1}, "hidden": {"sprite": "\#(try sprite())", "hp": 700}"#))
+        scene.startEncounter(try def("trial", #""seconds": 30, "count": 1, "reward": {"coins": 1}, "hidden": {"sprite": "\#(try sprite())", "hp": 7000}"#))
         let e = try XCTUnwrap(scene.encounter), wall = try XCTUnwrap(e.cover)
         play(scene, 1)
-        XCTAssertGreaterThan(wall.hp, wall.maxHP - 100, "издали герой её не разбирает (шальная пуля не в счёт)")
+        XCTAssertGreaterThan(wall.hp, wall.maxHP - 900, "издали герой её не разбирает (шальная пуля не в счёт)")
         let beside = CGPoint(x: wall.position.x, y: wall.position.y - wall.sprite.size.height * 0.35 - 40)
         play(scene, 4, until: { e.stage != .hidden }, each: { scene.player.position = beside })
         XCTAssertEqual(e.stage, .waiting)
@@ -377,7 +378,13 @@ class EncounterTests: XCTestCase {
         XCTAssertEqual(back.encounterWave, wave)
         XCTAssertEqual(back.seed, run.seed)
         run.encounterWave = nil
-        XCTAssertFalse(scene.maybeStartEncounter(WaveSystem.rules.bossEvery), "на волне босса — только босс")
+        // Любое зерно: на волне босса встреча не выпадает никогда, а не «в этот раз повезло»
+        let boss = WaveSystem.rules.bossEvery
+        scene.waves.debugSetWave(boss)
+        for seed in UInt64(0)..<20 {
+            run.seed = seed
+            XCTAssertFalse(scene.maybeStartEncounter(boss), "на волне босса — только босс")
+        }
     }
 
     func testWaitingEncounterLeavesWithTheMap() throws {
