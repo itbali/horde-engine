@@ -12,6 +12,8 @@ enum Bench {
     static var waveStart: (time: TimeInterval, dealt: Int, taken: Int) = (0, 0, 0)
     /// Полученный урон прошлых сцен забега (убийства — в `RunState.kills`)
     static var taken = 0
+    /// Кто ведёт героя вместо джойстика (массовый прогон `BalanceSweep`, `-demoPilot`)
+    static var pilot: BenchPilot? = ProcessInfo.processInfo.arguments.contains("-demoPilot") ? BenchPilot() : nil
 
     static var bot: BenchBot? = {
         let args = ProcessInfo.processInfo.arguments
@@ -72,19 +74,6 @@ final class BenchDriver: NSObject {
             time += 1.0 / 60
             autoreleasepool { renderer.update(atTime: time) }
         }
-    }
-}
-
-/// Повторяемая случайность бота (SplitMix64)
-struct SeededGenerator: RandomNumberGenerator {
-    private var state: UInt64
-    init(seed: UInt64) { state = seed }
-    mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return z ^ (z >> 31)
     }
 }
 

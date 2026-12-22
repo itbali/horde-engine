@@ -173,9 +173,9 @@ extension GameScene {
 
     /// Рывок 2.0.1: 100 px (×1.32) в сторону движения, КД по Endurance и экипировке,
     /// короткая неуязвимость («Dash makes you invulnerable for a short time»)
-    func dash() {
+    func dash(towards aim: CGVector? = nil) {
         guard state == .playing, dashCooldownRemaining <= 0, player.statuses.canAct else { return }
-        var direction = joystick.velocity
+        var direction = aim ?? joystick.velocity
         if direction == .zero { direction = CGVector(dx: player.sprite.xScale < 0 ? -1 : 1, dy: 0) }
         let length = max(0.001, hypot(direction.dx, direction.dy))
         let distance = player.stats.dashDistance

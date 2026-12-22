@@ -39,6 +39,7 @@ enum StoryStore {
         guard let scene = StoryContent.current?.scene(id), !seen.contains(id) else { return nil }
         #if DEBUG
         // Замеры и проверки других экранов комиксами не прерываются
+        if BalanceSweep.isRunning { return nil }
         let args = ProcessInfo.processInfo.arguments
         if ["-demoBench", "-demoZoo", "-demoNoStory", "-demoShots"].contains(where: args.contains) { return nil }
         #endif

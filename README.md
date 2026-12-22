@@ -89,6 +89,7 @@ python3 scripts/kit/new_game.py --dir ~/Projects/ninja-cat --id ninjacat --name 
 | тексты на 5 языках | `skins/<id>/i18n/<язык>.json` |
 | аналитика | `skin.json` → `analytics`, Firebase в `project.yml` — `skins/README.md` → «Аналитика» |
 | генерация арта и музыки | `scripts/kit/` (Gemini в браузере через Claude in Chrome; очередь, проверка результата) |
+| массовый замер баланса | `python3 scripts/balance/sweep.py --device <UDID>`: сотни забегов бота за пару минут, отчёт «что слишком сильно, что бесполезно» |
 
 ## Устройство
 
@@ -97,6 +98,8 @@ python3 scripts/kit/new_game.py --dir ~/Projects/ninja-cat --id ninjacat --name 
 (волны, карты, препятствия), `Scenes`, `UI`, `Skin` (слой оформления: каждый файл — через `AssetStore`).
 Модуль называется `HordeEngine` (до 20.12.2026 — `ZombieMobile`, `docs/RENAMES.md`); игры задают его
 своей цели (`PRODUCT_MODULE_NAME: HordeEngine`), тесты движка импортируют его под этим именем.
+`GameScene` разложена по файлам `Scenes/GameScene+….swift` (волны, враги, боссы, навыки, добыча, окна, выход…): сам
+класс — состояние и игровой цикл.
 Комментарии местами ссылаются на `DECISIONS.md` и `scripts/balance` — это журнал решений и замеры первой
 игры, они остались в её (закрытом) репозитории. Из её конвейера арта в движке — `scripts/sprites/slice_sheet.py`
 (нарезка листа на кадры по силуэтам) и `scripts/sprites/backgrounds.py` (бесшовный пиксельный фон карты).

@@ -142,6 +142,7 @@ extension GameScene {
     /// Демо-прогон (`-demoRun`): цикл 5 с — бег вправо, стойка, бег влево, стойка;
     /// `-demoStraight` — бег вправо без остановки (покадровая проверка бега со стрельбой)
     func demoInput() -> CGVector? {
+        if let pilot = Bench.pilot { return pilot.steer(self) }
         guard ProcessInfo.processInfo.arguments.contains("-demoRun"), joystick.trackedTouch == nil else { return nil }
         if ProcessInfo.processInfo.arguments.contains("-demoStraight") { return CGVector(dx: 1, dy: 0) }
         // `-demoCircle` — бег по большому кругу (~0,6 рад/с): грубое подобие живого игрока, который уводит орду
