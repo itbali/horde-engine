@@ -377,13 +377,12 @@ extension GameScene {
         let taken = Bench.taken + benchTaken, start = Bench.waveStart
         Self.benchLog("BENCHWAVE t=\(Int(Bench.time)) wave=\(wave) sec=\(String(format: "%.1f", Bench.time - start.time)) "
             + "hp=\(player.hp)/\(player.maxHP) dealt=\(Bench.dealt - start.dealt) taken=\(taken - start.taken) "
-            + "kills=\(Bench.kills + kills) src=\(benchSources) \(benchBuild)")
+            + "kills=\(run.kills + kills) src=\(benchSources) \(benchBuild)")
         Bench.waveStart = (Bench.time, Bench.dealt, taken)
     }
 
     /// Выбор класса открывает новую сцену: счётчики этой — в общие
     func closeBenchScene() {
-        Bench.kills += kills
         Bench.taken += benchTaken
     }
 

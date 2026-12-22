@@ -186,7 +186,8 @@ final class RunLayerTests: XCTestCase {
     }
 
     func testProjectileExtras() throws {
-        XCTAssertNil(try spec(nil).extras, "без усилений попадание не меняется")
+        let plain = try spec(nil)  // отдельно: `XCTSkip` внутри `XCTAssertNil` — провал, а не пропуск
+        XCTAssertNil(plain.extras, "без усилений попадание не меняется")
         let x = try extras(#"{"versusStatus": {"burn": 1.5}, "bossDamageMult": 2, "onHit": [{"kind": "poison", "chance": 1, "duration": 2}]}"#)
         let burning = Dummy(statuses: [.burn]), clean = Dummy(), boss = Dummy()
         boss.isBossTarget = true

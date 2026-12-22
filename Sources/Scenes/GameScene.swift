@@ -509,7 +509,7 @@ final class GameScene: SKScene {
             }
             let near = enemies.filter { hypot($0.position.x - player.position.x, $0.position.y - player.position.y) < 400 }.count
             let s = player.stats
-            Self.benchLog("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(Bench.kills + kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
+            Self.benchLog("BENCH weapon=\(player.weapon.type.rawValue) wave=\(waves.wave) seconds=\(Int(bench)) kills=\(run.kills + kills) alive=\(enemies.count) near=\(near) dmg=\(String(format: "%.2f", player.effectiveDamageMult)) rate=\(String(format: "%.2f", player.effectiveFireRateMult)) crit=\(String(format: "%.2f", s.critChance)) hp=\(s.maxHP) armor=\(Int(s.armor)) dodge=\(String(format: "%.2f", s.dodgeChance)) hits=\(player.benchHits) dodges=\(player.benchDodges) raw=\(player.benchRawDamage) taken=\(player.benchTakenDamage) reload=\(String(format: "%.1f", benchReloadSeconds)) ammoBoxes=\(benchAmmoBoxes) coins=\(runCoins) drops=\(drops.count) pickup=\(Int(s.pickupRadius)) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
         }
         if Self.benchSeconds != nil, Bench.time < Self.benchSeconds!, player.weapon.isReloading { benchReloadSeconds += dt }
         #endif
@@ -2995,7 +2995,7 @@ final class GameScene: SKScene {
         guard state != .gameOver, state != .dying, !dailyWon else { return }
         #if DEBUG
         if Self.benchSeconds != nil {
-            Self.benchLog("BENCHDEATH t=\(Int(Bench.time)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(Bench.kills + kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
+            Self.benchLog("BENCHDEATH t=\(Int(Bench.time)) wave=\(waves.wave) killed=\(waves.hostilesKilled)/\(waves.total) kills=\(run.kills + kills) screams=\(benchScreams) src=\(benchSources) wall=\(BarricadeEffect.benchAbsorbed)/\(BarricadeEffect.benchBroken) dealt=\(Bench.dealt) \(benchBuild)")
         }
         #endif
         // Сначала герой падает (кадры смерти), потом — экран поражения

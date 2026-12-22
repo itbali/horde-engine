@@ -10,8 +10,7 @@ enum Bench {
     static var time: TimeInterval = 0
     /// Начало текущей волны: время, нанесённый и полученный урон — для строки волны
     static var waveStart: (time: TimeInterval, dealt: Int, taken: Int) = (0, 0, 0)
-    /// Убийства и полученный урон прошлых сцен забега
-    static var kills = 0
+    /// Полученный урон прошлых сцен забега (убийства — в `RunState.kills`)
     static var taken = 0
 
     static var bot: BenchBot? = {
