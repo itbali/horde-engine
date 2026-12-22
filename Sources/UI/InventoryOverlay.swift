@@ -8,7 +8,7 @@ import SpriteKit
 /// тап по слоту — снять. SELL ALL — «Sell items by rarity».
 /// Справа — три вкладки (22.12.2026, просьба владельца): рюкзак, «Герой и баффы» (`HeroTabNode`: что действует и
 /// сколько осталось — в бою прочитать не успеть) и «Сеты» (`SetsTabNode`)
-final class InventoryOverlay: SKNode {
+final class InventoryOverlay: SKNode, FocusLayer, FocusHost {
     enum Tab: CaseIterable { case backpack, hero, sets }
 
     var onClose: (() -> Void)?
@@ -177,6 +177,7 @@ final class InventoryOverlay: SKNode {
 
         let close = GameButton(title: "X", size: CGSize(width: 53, height: 40), fontSize: 16)
         close.position = p(Layout.close.x, Layout.close.y)
+        close.role = .back
         close.onTap = { [weak self] in
             // Всё, что лежит в рюкзаке сейчас, — уже увиденное (метка «НОВОЕ» гаснет)
             InventoryStore.markAllSeen()
@@ -298,6 +299,7 @@ final class InventoryOverlay: SKNode {
                 let picture = icon(item, size: inner * 0.92)
                 picture.zPosition = 2
                 slot.addChild(picture)
+                ColorMark.add(ColorMark(item.rarity), to: slot, at: CGPoint(x: -size / 2 + 11, y: size / 2 - 11), size: 13)
                 if let fit = setFit(item) {
                     let marker = setFitMarker(fit, portrait: 0)
                     marker.position = CGPoint(x: size / 2 - 9, y: -size / 2 + 10)
@@ -463,6 +465,8 @@ final class InventoryOverlay: SKNode {
                 fresh.run(.repeatForever(.sequence([.fadeAlpha(to: 0.45, duration: 0.6), .fadeAlpha(to: 1, duration: 0.6)])))
             }
 
+            ColorMark.add(ColorMark(item.rarity), to: card, at: CGPoint(x: 27, y: h / 2 - 12), size: 13)
+
             // Лучше или хуже надетого в том же слоте (с учётом сет-бонусов)
             let delta = upgradeDelta(item)
             if abs(delta) >= 0.5 {
@@ -478,7 +482,7 @@ final class InventoryOverlay: SKNode {
                 card.addChild(marker)
             }
 
-            let name = label(item.displayName, size: 9.5)
+            let name = label(item.displayName, size: 9.5 * MetaStore.textScale)
             name.zPosition = 1
             // У вещи сета строкой ниже — какой это сет и сколько его надето
             name.position = CGPoint(x: 0, y: item.set == nil ? -12 : -5)
@@ -486,7 +490,7 @@ final class InventoryOverlay: SKNode {
             card.addChild(name)
 
             let keyStats = item.stats.byContribution.prefix(2).map { ItemStats.shortText($0.key, $0.value) }
-            let stats = label(keyStats.joined(separator: "  "), size: 8, bold: false, color: Skin.ink(0.88, alpha: 1))
+            let stats = label(keyStats.joined(separator: "  "), size: 8 * MetaStore.textScale, bold: false, color: Skin.ink(0.88, alpha: 1))
             stats.zPosition = 1
             stats.position = CGPoint(x: 0, y: item.set == nil ? -27 : -17)
             if stats.frame.width > w - 8 { stats.setScale((w - 8) / stats.frame.width) }
@@ -806,7 +810,7 @@ final class InventoryOverlay: SKNode {
         let panel = SKNode()
         panel.zPosition = 1
         // Слишком длинная карточка (много характеристик и сет) ужимается целиком, низ остаётся на месте
-        let k = min(1, maxHeight / height)
+        let k = min(MetaStore.textScale, maxHeight / height)
         panel.setScale(k)
         panel.position = CGPoint(x: 0, y: Card.bottomEdge + height * k / 2)
         node.addChild(panel)
@@ -926,6 +930,7 @@ final class InventoryOverlay: SKNode {
             let equip = GameButton(title: L("EQUIP"), size: CGSize(width: 80, height: 32),
                                    tint: DialogOverlay.green, fontSize: 11)
             equip.position = CGPoint(x: -86, y: bottom)
+            equip.role = .main
             equip.zPosition = 2
             equip.onTap = { [weak self] in
                 InventoryStore.equip(item.id)
@@ -947,6 +952,7 @@ final class InventoryOverlay: SKNode {
         }
         let close = GameButton(title: L("CLOSE"), size: CGSize(width: 80, height: 32), fontSize: 11)
         close.position = CGPoint(x: equipped ? 62 : 86, y: bottom)
+        close.role = .back
         close.zPosition = 2
         close.onTap = { [weak self] in self?.closePopup(rebuild: false) }
         panel.addChild(close)
@@ -991,7 +997,7 @@ final class InventoryOverlay: SKNode {
             self?.closePopup(rebuild: true)
         }
         sellEverything?.isEnabled = !everything.isEmpty
-        node.addButton(L("CANCEL"), at: CGPoint(x: 120, y: -45), size: CGSize(width: 160, height: 44)) { [weak self] in
+        node.addButton(L("CANCEL"), at: CGPoint(x: 120, y: -45), size: CGSize(width: 160, height: 44), role: .back) { [weak self] in
             self?.closePopup(rebuild: false)
         }
         addChild(node)
@@ -1002,6 +1008,30 @@ final class InventoryOverlay: SKNode {
         popup?.removeFromParent()
         popup = nil
         if shouldRebuild { rebuild() }
+    }
+
+    // MARK: Выбор без пальца
+
+    var focusScroll: (node: SKNode, viewport: CGRect)? { (grid, gridViewport) }
+
+    func focusScroll(by delta: CGFloat) {
+        scrollOffset = max(0, min(maxScroll, scrollOffset + delta))
+        grid.position.y = scrollOffset
+    }
+
+    var focusAreas: [FocusArea] {
+        guard popup == nil else { return [] }
+        let worn = slots.compactMap { slot in
+            InventoryStore.data.equipment[slot.type].map { item in
+                FocusArea(rect: slot.frame, space: content) { [weak self] in self?.showDetail(item, equipped: true) }
+            }
+        }
+        return worn + regions.map { FocusArea(rect: $0.frame, space: grid, action: $0.action) } + cards.map { card in
+            FocusArea(rect: card.frame, space: grid) { [weak self] in
+                guard let item = InventoryStore.data.backpack.first(where: { $0.id == card.id }) else { return }
+                self?.showDetail(item, equipped: false)
+            }
+        }
     }
 
     // MARK: Касания (прокрутка и тапы)

@@ -22,6 +22,7 @@ final class GameViewController: UIViewController {
         if ProcessInfo.processInfo.arguments.contains("-demoSync") { skView.isAsynchronous = false }
         #endif
         Self.applyFPS(to: skView)
+        GameInput.shared.start(in: skView)
     }
 
     /// Счётчик кадров: в отладочной сборке всегда, в релизной — по настройке SHOW FPS

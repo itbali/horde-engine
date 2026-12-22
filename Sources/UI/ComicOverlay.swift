@@ -68,7 +68,7 @@ enum StoryStore {
 /// Страница комикса: панели одна за другой влетают на бумагу косо срезанными кусками (как в старых комиксах
 /// и на загрузочных экранах GTA), у каждой — жёлтая плашка подписи. Тап — следующая панель, после последней —
 /// закрыть; «ПРОПУСТИТЬ» — сразу закрыть.
-final class ComicOverlay: SKNode {
+final class ComicOverlay: SKNode, FocusLayer, FocusHost {
     var onFinish: (() -> Void)?
 
     private let sceneSize: CGSize
@@ -118,6 +118,7 @@ final class ComicOverlay: SKNode {
         skip.position = CGPoint(x: sceneSize.width / 2 - insets.right - 70,
                                 y: sceneSize.height / 2 - 26)
         skip.zPosition = 40
+        skip.role = .back
         skip.onTap = { [weak self] in self?.finish() }
         addChild(skip)
 
@@ -129,8 +130,15 @@ final class ComicOverlay: SKNode {
 
     // MARK: Касания
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { advance() }
+
+    private func advance() {
         if shown < panelNodes.count { showNext() } else { finish() }
+    }
+
+    /// Выбор без пальца: «дальше» — на подписи внизу
+    var focusAreas: [FocusArea] {
+        [FocusArea(rect: hint.frame.insetBy(dx: -12, dy: -5), space: self) { [weak self] in self?.advance() }]
     }
 
     private func showNext() {

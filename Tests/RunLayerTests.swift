@@ -5,7 +5,7 @@ import XCTest
 /// Слой забега: выбор усилений между волнами, редкости и условия, сочетания, эволюция оружия, события (`perks.json`,
 /// `rules.json` → `perkChoice`/`perkCaps`, `weapons.json` → `evolvesInto`, `events.json`). Тесты — на своих данных: пакет
 /// игры может ничего из этого не включать. Проверка самого пакета — `testCurrentPack…`
-final class RunLayerTests: XCTestCase {
+class RunLayerTests: XCTestCase {
     // MARK: Помощники
 
     private func perk(_ id: String, _ extra: String = "", effect: String = "{}", stacks: Int = 3) throws -> RunPerk {

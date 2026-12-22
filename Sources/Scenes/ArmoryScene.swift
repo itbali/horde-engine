@@ -4,7 +4,7 @@ import SpriteKit
 /// шапка — «◄», плашка «ARMORY» с монетами, вкладки WEAPONS / UPGRADES / SKILLS,
 /// выбор волны «< Wave N >» и GO; ниже — прокручиваемый список карточек
 /// main_menu/weapon_card в две колонки. Зелёная рамка — в лоадауте / MAXED.
-final class ArmoryScene: SKScene {
+final class ArmoryScene: SKScene, FocusHost {
 
     /// CLASS (18.12.2026) — прокачка навыка класса и развилки специализации (`ClassProgress.swift`)
     private enum Tab: Int { case weapons, upgrades, skills, classTab }
@@ -117,7 +117,8 @@ final class ArmoryScene: SKScene {
                        align: SKLabelHorizontalAlignmentMode = .left) -> SKLabelNode {
         let label = SKLabelNode(fontNamed: Skin.font(bold: bold))
         label.text = text
-        label.fontSize = size
+        // Крупный текст: растут мелкие строки карточек — самые мелкие надписи игры
+        label.fontSize = size <= 10.5 ? size * MetaStore.textScale : size
         label.fontColor = color
         label.horizontalAlignmentMode = align
         label.verticalAlignmentMode = .center
@@ -129,6 +130,7 @@ final class ArmoryScene: SKScene {
     private func buildHeader() {
         let back = GameButton(title: "◀", size: CGSize(width: 34, height: 36), fontSize: 13)
         back.position = p(87.6, 30)
+        back.role = .back
         back.onTap = { [weak self] in self?.goToMenu() }
         header.addChild(back)
 
@@ -344,7 +346,7 @@ final class ArmoryScene: SKScene {
         let affordable = ProgressionStore.data.coins >= value
         // Хватает монет — золото (как счётчик монет в шапке); красный только когда не хватает.
         // В 2.0.1 доступная цена была оранжево-красной и читалась как «не хватает»
-        let text = label("\(value)", size: 13, color: affordable ? DialogOverlay.gold : Self.red, align: .right)
+        let text = label(ColorMark.price("\(value)", affordable: affordable), size: 13, color: affordable ? DialogOverlay.gold : Self.red, align: .right)
         text.position = CGPoint(x: right, y: y)
         text.zPosition = 2
         node.addChild(text)
@@ -462,7 +464,9 @@ final class ArmoryScene: SKScene {
             icon(.skills, upgrade.icon, maxSize: CGSize(width: 42, height: 40), at: CGPoint(x: left + 26, y: 0), in: node)
             let name = label(L(upgrade.name), size: 11.5)
             name.fit(width: 250)
-            name.position = CGPoint(x: left + 54, y: 10.5)
+            // Крупнее строки — шире и шаг между ними
+            let spread: CGFloat = MetaStore.textScale > 1 ? 1.5 : 1
+            name.position = CGPoint(x: left + 54, y: 10.5 * spread)
             name.zPosition = 2
             node.addChild(name)
             let desc = label(L(upgrade.description), size: 8.5, bold: false, color: Self.grey)
@@ -471,7 +475,7 @@ final class ArmoryScene: SKScene {
             desc.zPosition = 2
             node.addChild(desc)
             let lvl = label(L("Level %d / %d", level, upgrade.maxLevel), size: 9.5, bold: false, color: maxed ? Self.green : Self.grey)
-            lvl.position = CGPoint(x: left + 54, y: -9.4)
+            lvl.position = CGPoint(x: left + 54, y: -9.4 * spread)
             lvl.zPosition = 2
             node.addChild(lvl)
             if maxed {
@@ -539,7 +543,8 @@ final class ArmoryScene: SKScene {
             node.addChild(owned)
 
             let full = count >= skill.maxCount
-            let buy = GameButton(title: full ? L("MAX") : (skill.cost == 0 ? L("FREE") : "\(skill.cost)"),
+            let price = ColorMark.price("\(skill.cost)", affordable: ProgressionStore.data.coins >= skill.cost)
+            let buy = GameButton(title: full ? L("MAX") : (skill.cost == 0 ? L("FREE") : price),
                                  size: CGSize(width: 81, height: 27),
                                  tint: SKColor(red: 0.8, green: 0.68, blue: 0.4, alpha: 1), fontSize: 12)
             buy.position = CGPoint(x: right - 44.5, y: 20)
@@ -629,7 +634,7 @@ final class ArmoryScene: SKScene {
         func text(_ string: String, size: CGFloat, bold: Bool = false, color: SKColor = Skin.ink(1),
                   at point: CGPoint, width: CGFloat, in node: SKNode) {
             let l = label(string, size: size, bold: bold, color: color)
-            l.fit(width: width, minScale: 0.85)
+            l.fit(width: width, minScale: 0.85 * size / l.fontSize)
             l.position = point
             l.zPosition = 2
             node.addChild(l)
@@ -718,7 +723,7 @@ final class ArmoryScene: SKScene {
                     node.addChild(on)
                 } else {
                     let cost = current == nil ? 0 : ClassSpecs.respecCost(tier: tier)
-                    let title = cost == 0 ? L("CHOOSE") : L("SWITCH %d", cost)
+                    let title = cost == 0 ? L("CHOOSE") : ColorMark.price(L("SWITCH %d", cost), affordable: data.coins >= cost)
                     let button = GameButton(title: title, size: CGSize(width: 96, height: 28),
                                             tint: cost == 0 ? DialogOverlay.green : SKColor(red: 0.8, green: 0.68, blue: 0.4, alpha: 1),
                                             fontSize: 11)
@@ -827,6 +832,23 @@ final class ArmoryScene: SKScene {
         addChild(message)
         message.run(.sequence([.wait(forDuration: 1.2), .fadeOut(withDuration: 0.3), .removeFromParent()]))
         Haptics.light()
+    }
+
+    // MARK: Выбор без пальца
+
+    var focusScroll: (node: SKNode, viewport: CGRect)? { (list, listViewport) }
+
+    func focusScroll(by delta: CGFloat) {
+        velocity = 0
+        scrollOffset = max(0, min(maxScroll, scrollOffset + delta))
+        list.position.y = scrollOffset
+        updateFades()
+        refreshHitability()
+    }
+
+    /// Карточки-кнопки; у навыков нажимаются кнопки внутри карточки, а не она сама
+    var focusAreas: [FocusArea] {
+        tab == .skills ? [] : hitAreas.map { FocusArea(rect: $0.frame, space: list, action: $0.action) }
     }
 
     // MARK: Касания: прокрутка с инерцией и тапы по карточкам

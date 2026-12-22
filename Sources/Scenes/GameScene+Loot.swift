@@ -18,16 +18,16 @@ extension GameScene {
 
     /// Добыча для стрелок у края экрана: экипировка (цвет редкости), сундуки с баффом и аптечки.
     /// Монеты и патроны не показываются — их на поздних волнах слишком много
-    func lootMarkers() -> [(position: CGPoint, color: SKColor)] {
+    func lootMarkers() -> [(position: CGPoint, color: SKColor, mark: ColorMark)] {
         drops.compactMap { drop in
             switch drop.kind {
             case .item(let item):
                 let c = item.rarity.color
-                return (drop.position, SKColor(red: c.r, green: c.g, blue: c.b, alpha: 1))
+                return (drop.position, SKColor(red: c.r, green: c.g, blue: c.b, alpha: 1), ColorMark(item.rarity))
             case .buffChest:
-                return (drop.position, DialogOverlay.gold)
+                return (drop.position, DialogOverlay.gold, .chest)
             case .medkit:
-                return (drop.position, SKColor(red: 0.45, green: 1, blue: 0.5, alpha: 1))
+                return (drop.position, SKColor(red: 0.45, green: 1, blue: 0.5, alpha: 1), .heal)
             case .coin, .ammoBox:
                 return nil
             }

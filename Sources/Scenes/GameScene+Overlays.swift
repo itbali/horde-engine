@@ -24,6 +24,7 @@ extension GameScene {
     func presentOverlay(_ node: SKNode) {
         state = .overlay
         setWorldFrozen(true)
+        MusicManager.shared.calm()
         joystick.cancel()
         overlay?.removeFromParent()
         node.zPosition = GameConfig.Z.hud + 20
@@ -35,6 +36,7 @@ extension GameScene {
         overlay?.removeFromParent()
         overlay = nil
         guard state == .overlay else { return }
+        reloadHUD()
         state = .playing
         setWorldFrozen(false)
     }

@@ -10,7 +10,7 @@ final class MessageOverlay: DialogOverlay {
         for (i, line) in lines.enumerated() {
             addLabel(line, y: 30 - CGFloat(i) * 26, size: 15, color: Skin.ink(0.9, alpha: 1))
         }
-        addButton(L("OK"), at: CGPoint(x: 0, y: -90)) { [weak self] in self?.onClose?() }
+        addButton(L("OK"), at: CGPoint(x: 0, y: -90), role: .back) { [weak self] in self?.onClose?() }
     }
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -47,7 +47,7 @@ final class AdsShopOverlay: DialogOverlay {
             }
             y -= 55
         }
-        addButton(L("BACK"), at: CGPoint(x: 0, y: y), size: CGSize(width: 180, height: 44)) { [weak self] in self?.onClose?() }
+        addButton(L("BACK"), at: CGPoint(x: 0, y: y), size: CGSize(width: 180, height: 44), role: .back) { [weak self] in self?.onClose?() }
     }
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) has not been implemented") }

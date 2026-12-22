@@ -111,7 +111,7 @@ final class BestiaryBarricadeTests: XCTestCase {
 }
 
 /// Настройки на трёх вкладках (GENERAL, SCREEN, AIM): на малом iPhone (667×375) и на iPad строки не заходят на BACK и вкладки
-final class SettingsLayoutTests: XCTestCase {
+class SettingsLayoutTests: XCTestCase {
     /// Кнопка языка целиком на экране, в том числе на iPad стоя
     func testLanguageButtonStaysOnScreen() {
         defer { Localization.choice = nil }
@@ -161,7 +161,7 @@ final class SettingsLayoutTests: XCTestCase {
 
 /// Бестиарий на экранах разных размеров и языках: описание каждого вида влезает в карточку;
 /// пауза из четырёх кнопок не уходит за край низкого iPhone; престиж до обновления — все знакомы
-final class BestiaryLayoutTests: XCTestCase {
+class BestiaryLayoutTests: XCTestCase {
     private var savedChoice: Language?
 
     override func setUp() {

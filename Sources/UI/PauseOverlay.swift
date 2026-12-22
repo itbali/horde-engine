@@ -8,7 +8,7 @@ import SpriteKit
 /// С 17.12.2026 (как пауза веб-версии) четвёртая кнопка RESTART WAVE — волна заново: кнопки 276×50
 /// с шагом 56 (168.5 / 224.5 / 280.5 / 336.5) — низ последней на прежних 361.5 pt, иначе на iPhone
 /// высотой 375 pt она уходила бы за край.
-final class PauseOverlay: SKNode {
+final class PauseOverlay: SKNode, FocusLayer {
     var onResume: (() -> Void)?
     var onSettings: (() -> Void)?
     var onRestart: (() -> Void)?
@@ -50,6 +50,8 @@ final class PauseOverlay: SKNode {
             button.zPosition = 1
             button.onTap = action
             addChild(button)
+            // «Продолжить» — и главная кнопка, и «назад»: рамка встаёт на верхнюю сама
+            if y == items[0].1 { button.role = .back }
         }
 
         #if DEBUG

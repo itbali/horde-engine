@@ -3,7 +3,7 @@ import XCTest
 @testable import HordeEngine
 
 /// Развитие класса (18.12.2026): прокачка навыка класса и развилки специализации после 30-й и 100-й волны
-final class ClassProgressTests: XCTestCase {
+class ClassProgressTests: XCTestCase {
     private var savedProgress = ProgressionData()
     private var savedLanguage: Language?
 

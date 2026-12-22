@@ -260,7 +260,11 @@ def synth(name, seconds):
 
 
 def music(name, seconds):
-    """Петля: арпеджио по четырём аккордам"""
+    """Петля: арпеджио по четырём аккордам. <трек>_tense и <трек>_peak — слои по накалу боя в том же ладу и темпе:
+    бас-пульс и дробь, играют вместе с самим треком"""
+    track, _, layer = name.rpartition("_")
+    if layer in ("tense", "peak"):
+        return music_layer(track, layer, seconds)
     base = 110 * (1 + seed(name) % 3 / 4)
     chords = [(0, 4, 7), (5, 9, 12), (7, 11, 14), (3, 7, 10)]
     n = int(SR * seconds)
@@ -274,6 +278,24 @@ def music(name, seconds):
         local = (t % step) / step
         v = 0.25 * math.sin(math.tau * f * t) * (1 - local) + 0.15 * math.sin(math.tau * base * 2 ** (chords[bar][0] / 12) * t)
         s.append(v)
+    return s
+
+
+def music_layer(track, layer, seconds):
+    base = 110 * (1 + seed(track) % 3 / 4)
+    roots = [0, 5, 7, 3]
+    rnd = random.Random(seed(track + layer))
+    step = 0.18
+    s = []
+    for k in range(int(SR * seconds)):
+        t = k / SR
+        root = base * 2 ** (roots[int(t / (step * 12)) % 4] / 12)
+        if layer == "tense":
+            local = (t % (step * 2)) / (step * 2)
+            s.append(0.35 * math.sin(math.tau * root / 2 * t) * math.exp(-5 * local))
+        else:
+            local = (t % step) / step
+            s.append(0.22 * rnd.uniform(-1, 1) * math.exp(-14 * local) + 0.12 * math.sin(math.tau * root * 4 * t) * (1 - local))
     return s
 
 

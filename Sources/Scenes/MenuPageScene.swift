@@ -56,6 +56,7 @@ class MenuPageScene: SKScene {
         let back = GameButton(title: L("BACK"), size: CGSize(width: 180, height: 42), fontSize: 14)
         back.position = CGPoint(x: 0, y: -top + 32)
         back.zPosition = 3
+        back.role = .back
         back.onTap = { [weak self] in self?.goBack() }
         content.addChild(back)
         build()

@@ -16,7 +16,7 @@
 | любая картинка | тот же путь, что в `assets/`: `enemies/slime.webp`, `main_menu/background.webp`, `hud/health_bar.webp` | размеры лучше сохранить: вёрстка меню и HUD замерена по картинкам 2.0.1 |
 | анимации персонажей, эффектов, декора | `characters/<набор>/`, `effects/<набор>/` — кадры + `meta.json` | кладите набор целиком: недостающий кадр возьмётся из базы и смешается с новыми |
 | звук | `sfx/<имя>.wav` или `.mp3` (имена — `SFXManager.Sound`) | формат можно сменить: `shot.mp3` → `shot.wav` |
-| музыка | `music/menu_theme.mp3`, `main_game_theme.mp3`, `boss_theme.mp3` | |
+| музыка | `music/menu_theme.mp3`, `main_game_theme.mp3`, `boss_theme.mp3` | рядом с треком можно положить слои `<трек>_tense.mp3` и `<трек>_peak.mp3` — раздел «Музыка по накалу боя» |
 | комиксы | `story/story.json` + `story/<картинка>.webp` | раздел «Комиксы» ниже |
 | заставка | `cover.webp` (или другое имя в `skin.json` → `loading.cover`) | |
 | название и надписи | `i18n/<язык>.json` — только меняемые строки | ключ — английский текст из кода; `en.json` меняет английские строки |
@@ -149,7 +149,28 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
    поля `skin.json`, entitlements в `project.yml` и записи в App Store Connect.
 12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class`, `-demoCollection`,
    `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
-   `-demoDaily`, `-demoLang <язык>`.
+   `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoComfort colorMarks,bigText,leftHand` —
+   крупный текст, знаки у цвета, левая рука; `-demoKeys 3:81,3.4:40` — нажатия клавиш по секундам (коды HID).
+
+## Музыка по накалу боя
+
+Рядом с треком лежат `<трек>_tense.mp3` и `<трек>_peak.mp3` — они играют вместе с ним, а слышны, когда бой накаляется: `tense` —
+врагов рядом прибавилось или вышла элита, `peak` — толпа, босс, герой на грани. Слои нарастают за секунду-две и стихают за
+несколько секунд; в окнах и в передышке остаётся сам трек. Слоёв нет — трек играет как обычно.
+
+- Длина, темп и начало у всех трёх файлов совпадают (проверяет `MusicMoodTests`): петли крутятся одновременно.
+- Есть только готовый трек — `python3 engine/scripts/kit/make_layers.py skins/<id>/music/main_game_theme.mp3` разложит его на низ,
+  середину и верх; исходник останется в `art/music/layers_src/`. Настоящие дорожки (ударные, мелодия) звучат лучше.
+- Слои ищутся только в папке самого трека: слои базового пакета поверх музыки скина не лягут.
+- Сколько врагов — «толпа»: `rules.json` → `music` (`{"crowd": 14, "radius": 700}`).
+
+## Геймпад, клавиатура и удобство
+
+Работают в любой игре без настройки: назначения кнопок — вкладка CONTROLS настроек, крупный текст, знаки у цвета, левая рука и
+замедление — COMFORT. Новому окну вести ничего не надо: `FocusNavigator` сам находит `GameButton`; окну, которое накрывает
+экран, — протокол `FocusLayer`, своим зонам вместо кнопок — `FocusHost`, кнопке «назад» — `role = .back`, главной — `.main`.
+Чтобы магазин показывал «Поддерживает игровые контроллеры», в `project.yml` игры в `info.properties` — `GCSupportsControllerUserInteraction: true`
+и `GCSupportedGameControllers: [{ProfileName: ExtendedGamepad}]`.
 
 ## Комиксы
 

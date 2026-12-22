@@ -8,7 +8,7 @@ import SpriteKit
 /// Общая основа: затемнение на весь экран, заголовок и строки по центру.
 /// В портрете iPad окно увеличено (`ScreenLayout.dialogScale`): `sceneSize` — размер
 /// экрана в координатах окна, `top` — верх полосы высотой с экран iPhone по центру.
-class DialogOverlay: SKNode {
+class DialogOverlay: SKNode, FocusLayer {
     let sceneSize: CGSize
     var top: CGFloat { ScreenLayout.frameHeight(sceneSize) / 2 }
 
@@ -29,7 +29,8 @@ class DialogOverlay: SKNode {
                   color: SKColor = Skin.ink(1)) -> SKLabelNode {
         let label = SKLabelNode(fontNamed: Skin.font(bold: bold))
         label.text = text
-        label.fontSize = size
+        // Заголовки и так крупные — растут строки под ними
+        label.fontSize = size < 20 ? size * MetaStore.textScale : size
         label.fontColor = color
         label.verticalAlignmentMode = .center
         label.position = CGPoint(x: 0, y: y)
@@ -39,10 +40,25 @@ class DialogOverlay: SKNode {
         return label
     }
 
+    /// Абзац по словам: крупный текст — только если влезает в те же `maxLines` строк, лишнее не обрезается молча
+    func addParagraph(_ text: String, y: CGFloat, size: CGFloat, step: CGFloat, width: CGFloat, maxLines: Int, color: SKColor) {
+        var size = size * MetaStore.textScale
+        var lines = ChoiceCard.wrap([text], font: Skin.font, size: size, width: width)
+        while lines.count > maxLines, size > 9 {
+            size -= 0.5
+            lines = ChoiceCard.wrap([text], font: Skin.font, size: size, width: width)
+        }
+        let step = max(step, size * 1.25)
+        for (i, line) in lines.prefix(maxLines).enumerated() {
+            addLabel(line, y: y - CGFloat(i) * step, size: size / MetaStore.textScale, color: color)
+        }
+    }
+
     @discardableResult
     func addButton(_ title: String, at point: CGPoint, size: CGSize = CGSize(width: 240, height: 52),
-                   tint: SKColor? = nil, action: @escaping () -> Void) -> GameButton {
+                   tint: SKColor? = nil, role: GameButton.Role = .normal, action: @escaping () -> Void) -> GameButton {
         let button = GameButton(title: title, size: size, tint: tint, fontSize: 14)
+        button.role = role
         button.position = point
         button.zPosition = 2
         button.onTap = action
@@ -85,7 +101,7 @@ final class GameOverOverlay: DialogOverlay {
         if let death { addCause(death) }
         self.retryTitle = retryTitle ?? L("RETRY WAVE %d", wave)
         retryButton = addButton(self.retryTitle, at: CGPoint(x: 0, y: top - 245),
-                                size: CGSize(width: 300, height: 56), tint: DialogOverlay.green) { [weak self] in self?.onRetry?() }
+                                size: CGSize(width: 300, height: 56), tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
         armoryButton = addButton(L("GO TO ARMORY"), at: CGPoint(x: -148, y: top - 320), size: CGSize(width: 276, height: 56),
                                  tint: DialogOverlay.blue) { [weak self] in self?.onArmory?() }
         menuButton = addButton(L("MAIN MENU"), at: CGPoint(x: 148, y: top - 320), size: CGSize(width: 276, height: 56)) { [weak self] in
@@ -117,14 +133,14 @@ final class GameOverOverlay: DialogOverlay {
         if revive {
             retryButton.removeFromParent()
             retryButton = addButton(retryTitle, at: CGPoint(x: -148, y: top - 245), size: CGSize(width: 276, height: 56),
-                                    tint: DialogOverlay.green) { [weak self] in self?.onRetry?() }
+                                    tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
             reviveButton = addButton(L("AD: SECOND CHANCE"), at: CGPoint(x: 148, y: top - 245), size: CGSize(width: 276, height: 56),
                                      tint: DialogOverlay.gold) { [weak self] in self?.onRevive?() }
             Ads.offered(.revive)
         } else {
             retryButton.removeFromParent()
             retryButton = addButton(retryTitle, at: CGPoint(x: 0, y: top - 245), size: CGSize(width: 300, height: 56),
-                                    tint: DialogOverlay.green) { [weak self] in self?.onRetry?() }
+                                    tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
         }
         // Нижний ряд: две широкие кнопки или три узкие
         let rowY = top - 320
@@ -165,7 +181,7 @@ final class BossVictoryOverlay: DialogOverlay {
         addButton(L("ARMORY"), at: CGPoint(x: -150, y: top - 260), tint: DialogOverlay.blue) { [weak self] in
             self?.onArmory?()
         }
-        addButton(L("CONTINUE"), at: CGPoint(x: 150, y: top - 260), tint: DialogOverlay.green) { [weak self] in
+        addButton(L("CONTINUE"), at: CGPoint(x: 150, y: top - 260), tint: DialogOverlay.green, role: .main) { [weak self] in
             self?.onContinue?()
         }
     }
@@ -213,7 +229,7 @@ final class ConfirmOverlay: DialogOverlay {
             badge.zPosition = 1
             sprite.addChild(badge)
         }
-        addButton(L("CANCEL"), at: CGPoint(x: -140, y: -60)) { [weak self] in self?.onCancel?() }
+        addButton(L("CANCEL"), at: CGPoint(x: -140, y: -60), role: .back) { [weak self] in self?.onCancel?() }
         addButton(confirmTitle, at: CGPoint(x: 140, y: -60), tint: DialogOverlay.red) { [weak self] in
             self?.onConfirm?()
         }
@@ -264,6 +280,11 @@ enum ChoiceCard {
         let bottom = -size.height / 2 + size.height * 0.24 + 2
         let top = size.height / 2 - size.height * 0.22 - 2
         return CGRect(x: left, y: bottom, width: -2 * left, height: top - bottom)
+    }
+
+    /// Рамка выбора без пальца — по видимому краю карточки: у картинки рамки прозрачные поля
+    static func focusRect(_ card: SKNode, _ size: CGSize) -> CGRect {
+        CGRect(x: card.position.x - size.width * 0.46, y: card.position.y - size.height * 0.46, width: size.width * 0.92, height: size.height * 0.92)
     }
 
     static func textWidth(_ text: String, font: String, size: CGFloat) -> CGFloat {
@@ -337,7 +358,8 @@ enum ChoiceCard {
         let titleHeight = titles.map { CGFloat($0.lines.count) * titleLineHeight($0.size) }.max() ?? 0
         // Иконке — не меньше трети панели (`iconShare`)
         let maxText = area.height - footerSpace - titleHeight - 2 * gap - area.height * iconShare
-        let text = fitText(contents, base: textSize, width: area.width, maxHeight: maxText)
+        // Крупный текст: кегль растёт, пока описание влезает в карточку
+        let text = fitText(contents, base: textSize * MetaStore.textScale, width: area.width, maxHeight: maxText)
         let lineH = lineHeight(text.size)
         let textTop = area.minY + footerSpace + CGFloat(text.lines.map(\.count).max() ?? 0) * lineH
         let titleMid = textTop + gap + titleHeight / 2
@@ -381,7 +403,7 @@ enum ChoiceCard {
             }
 
             if let footer = content.footer {
-                let note = Self.label(footer, font: textFont, size: footerSize, color: content.accent ?? Skin.ink(0.6, alpha: 1),
+                let note = Self.label(footer, font: textFont, size: footerSize * MetaStore.textScale, color: content.accent ?? Skin.ink(0.6, alpha: 1),
                                       y: area.minY + footerHeight / 2)
                 note.fit(width: area.width)
                 card.addChild(note)
@@ -404,7 +426,7 @@ enum ChoiceCard {
 
 /// Выбор класса после первого босса: «CHOOSE YOUR CLASS» / «This choice is permanent
 /// for this save». Описания — дословно из 2.0.1 (`PlayerClassDef.description`).
-final class ClassChoiceOverlay: DialogOverlay {
+final class ClassChoiceOverlay: DialogOverlay, FocusHost {
     var onSelect: ((PlayerClass) -> Void)?
     private var cards: [(PlayerClass, SKNode, CGSize)] = []
 
@@ -430,20 +452,29 @@ final class ClassChoiceOverlay: DialogOverlay {
         }
     }
 
+    var focusAreas: [FocusArea] {
+        cards.map { choice, card, size in
+            FocusArea(rect: ChoiceCard.focusRect(card, size), space: self) { [weak self] in self?.choose(choice) }
+        }
+    }
+
+    private func choose(_ choice: PlayerClass) {
+        Haptics.success()
+        onSelect?(choice)
+    }
+
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let point = touches.first?.location(in: self) else { return }
-        for (playerClass, card, size) in cards
-        where abs(point.x - card.position.x) < size.width / 2 && abs(point.y - card.position.y) < size.height / 2 {
-            Haptics.success()
-            onSelect?(playerClass)
-            return
+        let hit = cards.first { _, card, size in
+            abs(point.x - card.position.x) < size.width / 2 && abs(point.y - card.position.y) < size.height / 2
         }
+        if let hit { choose(hit.0) }
     }
 }
 
 /// Развилка специализации класса (после боссов 30-й и 100-й волн, `ClassSpecs`): одна из двух.
 /// Сменить можно потом в Арсенале (вкладка CLASS) за монеты
-final class SpecChoiceOverlay: DialogOverlay {
+final class SpecChoiceOverlay: DialogOverlay, FocusHost {
     var onSelect: ((ClassSpec) -> Void)?
     private var cards: [(ClassSpec, SKNode, CGSize)] = []
 
@@ -469,21 +500,30 @@ final class SpecChoiceOverlay: DialogOverlay {
         }
     }
 
+    var focusAreas: [FocusArea] {
+        cards.map { choice, card, size in
+            FocusArea(rect: ChoiceCard.focusRect(card, size), space: self) { [weak self] in self?.choose(choice) }
+        }
+    }
+
+    private func choose(_ choice: ClassSpec) {
+        Haptics.success()
+        onSelect?(choice)
+    }
+
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let point = touches.first?.location(in: self) else { return }
-        for (spec, card, size) in cards
-        where abs(point.x - card.position.x) < size.width / 2 && abs(point.y - card.position.y) < size.height / 2 {
-            Haptics.success()
-            onSelect?(spec)
-            return
+        let hit = cards.first { _, card, size in
+            abs(point.x - card.position.x) < size.width / 2 && abs(point.y - card.position.y) < size.height / 2
         }
+        if let hit { choose(hit.0) }
     }
 }
 
 /// Настройки 2.0.1: слайдеры Music и SFX (main_menu/settings_scroll_bar + _button)
 /// со значением в процентах и чекбокс Haptics (checkbox_container). Общая панель
 /// для SettingsScene и оверлея в игре (`settings_overlay`, `ig_music`, `ig_sfx`).
-final class SettingsPanel: SKNode {
+final class SettingsPanel: SKNode, FocusHost {
     var onBack: (() -> Void)?
     /// Сменили язык (кнопка есть только в настройках из главного меню): сцена пересоздаёт экран
     var onLanguageChange: (() -> Void)?
@@ -511,7 +551,9 @@ final class SettingsPanel: SKNode {
     /// Вкладки (17.12.2026): GENERAL — звук, вибрация, FPS, стоп-кадр, слабый телефон;
     /// SCREEN — что показывать в бою (`MetaStore.Display`, как в настройках веб-версии);
     /// AIM (18.12.2026, просьба владельца) — автоприцел: кого выбирать целью, держать ли её, метка
-    private let pages = [SKNode(), SKNode(), SKNode()]
+    /// CONTROLS — геймпад и клавиатура, COMFORT — знаки у цвета, крупный текст, левая рука, замедление (22.12.2026)
+    private var pages = [SKNode(), SKNode(), SKNode()]
+    private(set) var controls: ControlsPage!
     /// Строки вкладки AIM — для теста раскладки
     private(set) var aimLabels: [SKLabelNode] = []
     private var aimHint: [SKLabelNode] = []
@@ -559,9 +601,11 @@ final class SettingsPanel: SKNode {
 
         // Вкладки под заголовком
         let tabsY = frameHeight / 2 - 100
-        for (index, name) in [L("GENERAL"), L("SCREEN"), L("AIM")].enumerated() {
-            let tab = GameButton(title: name, size: CGSize(width: 150, height: 30), fontSize: 12)
-            tab.position = CGPoint(x: CGFloat(index - 1) * 160, y: tabsY)
+        let names = [L("GENERAL"), L("SCREEN"), L("AIM"), L("CONTROLS"), L("COMFORT")]
+        let tabStep = min(124, (sceneSize.width / scale - 30) / CGFloat(names.count))
+        for (index, name) in names.enumerated() {
+            let tab = GameButton(title: name, size: CGSize(width: tabStep - 8, height: 30), fontSize: 12)
+            tab.position = CGPoint(x: (CGFloat(index) - CGFloat(names.count - 1) / 2) * tabStep, y: tabsY)
             tab.onTap = { [weak self] in
                 Haptics.light()
                 self?.show(page: index)
@@ -569,10 +613,9 @@ final class SettingsPanel: SKNode {
             addChild(tab)
             tabs.append(tab)
         }
-        pages.forEach(addChild)
-
         let back = GameButton(title: L("BACK"), size: CGSize(width: 200, height: 48), fontSize: 14)
         back.position = CGPoint(x: 0, y: -frameHeight / 2 + 60)
+        back.role = .back
         back.onTap = { [weak self] in self?.onBack?() }
         addChild(back)
 
@@ -581,6 +624,10 @@ final class SettingsPanel: SKNode {
         let contentBottom = back.position.y + 24
         rowStep = min(52, (contentTop - contentBottom) / 4)
         func row(_ index: Int) -> CGFloat { contentTop - rowStep * (CGFloat(index) + 0.5) }
+        controls = ControlsPage(top: contentTop, bottom: max(contentBottom, contentTop - 5 * 40))
+        let comfort = ComfortPage()
+        pages += [controls, comfort]
+        pages.forEach(addChild)
 
         // GENERAL
         music = makeSlider(title: L("MUSIC"), y: row(0), value: MetaStore.musicVolume, in: pages[0])
@@ -657,9 +704,30 @@ final class SettingsPanel: SKNode {
             return MetaStore.aimMarker
         }
 
+        // COMFORT: два ряда флажков с пояснениями; замедление — только если оно есть в игре
+        var comforts: [(title: String, hint: String, on: Bool, flip: () -> Bool)] = MetaStore.Comfort.allCases.map { option in
+            (option.title, option.hint, MetaStore.isOn(option), {
+                MetaStore.set(option, !MetaStore.isOn(option))
+                return MetaStore.isOn(option)
+            })
+        }
+        if GameRules.current.slowMotion != nil {
+            comforts.append((L("SLOW MOTION"), L("The world slows down at key moments"), MetaStore.slowMotion, {
+                MetaStore.slowMotion.toggle()
+                return MetaStore.slowMotion
+            }))
+        }
+        for (index, item) in comforts.enumerated() {
+            let y = row(index / 2 * 2)
+            addToggle(item.title, column: index % 2, y: y, page: 4, on: item.on, flip: item.flip)
+            comfort.addHint(item.hint, x: index % 2 == 0 ? -230 : 30, y: y - rowStep * 0.62, width: 205)
+        }
+
         show(page: 0)
         #if DEBUG
-        // `-demoSettingsScreen` / `-demoSettingsAim` — сразу вкладка SCREEN / AIM (снимки)
+        // `-demoSettingsScreen` / `-demoSettingsAim` / `-demoSettingsPage N` — сразу эта вкладка (снимки)
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-demoSettingsPage"), i + 1 < args.count, let n = Int(args[i + 1]), pages.indices.contains(n) { show(page: n) }
         if ProcessInfo.processInfo.arguments.contains("-demoSettingsScreen") { show(page: 1) }
         if ProcessInfo.processInfo.arguments.contains("-demoSettingsAim") { show(page: 2) }
         #endif
@@ -701,6 +769,7 @@ final class SettingsPanel: SKNode {
     func show(page index: Int) {
         page = index
         dragging = nil
+        controls.stopWaiting()
         for (i, node) in pages.enumerated() { node.isHidden = i != index }
         for (i, tab) in tabs.enumerated() {
             tab.setTint(i == index ? SKColor(red: 0.45, green: 0.85, blue: 0.55, alpha: 1) : Skin.ink(0.35, alpha: 1),
@@ -792,6 +861,24 @@ final class SettingsPanel: SKNode {
         Float(max(0, min(1, (x - slider.fill.position.x) / slider.width)))
     }
 
+    // MARK: Выбор без пальца
+
+    var focusAreas: [FocusArea] {
+        let boxes = toggles.filter { $0.page == page }.map { toggle in
+            FocusArea(rect: toggle.box.frame.insetBy(dx: -3, dy: -1), space: self) {
+                toggle.mark.isHidden = !toggle.flip()
+                Haptics.light()
+            }
+        }
+        guard page == 0 else { return boxes }
+        // Ползунок: влево и вправо — по 10%
+        return boxes + [music!, sfx!].enumerated().map { index, slider in
+            FocusArea(rect: slider.track.frame.insetBy(dx: 0, dy: slider.track.frame.height * 0.16), space: self, action: {}, adjust: { [weak self] in
+                self?.update(index, x: slider.knob.position.x + $0 * slider.width * 0.1)
+            })
+        }
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let point = touches.first?.location(in: self) else { return }
         if page == 0 {
@@ -872,10 +959,10 @@ final class DailyOverlay: DialogOverlay {
                          color: SKColor(red: 1, green: 0.7, blue: 0.3, alpha: 1))
             }
         }
-        addButton(L("START"), at: CGPoint(x: -140, y: top - 290), tint: DialogOverlay.green) { [weak self] in
+        addButton(L("START"), at: CGPoint(x: -140, y: top - 290), tint: DialogOverlay.green, role: .main) { [weak self] in
             self?.onStart?()
         }
-        addButton(L("CLOSE"), at: CGPoint(x: 140, y: top - 290)) { [weak self] in self?.onClose?() }
+        addButton(L("CLOSE"), at: CGPoint(x: 140, y: top - 290), role: .back) { [weak self] in self?.onClose?() }
     }
 }
 
@@ -902,7 +989,7 @@ final class DailyResultOverlay: DialogOverlay {
         if won {
             addButton(L("MAIN MENU"), at: CGPoint(x: 0, y: top - 260), tint: DialogOverlay.green) { [weak self] in self?.onMenu?() }
         } else {
-            addButton(L("TRY AGAIN"), at: CGPoint(x: -140, y: top - 260), tint: DialogOverlay.green) { [weak self] in self?.onRetry?() }
+            addButton(L("TRY AGAIN"), at: CGPoint(x: -140, y: top - 260), tint: DialogOverlay.green, role: .main) { [weak self] in self?.onRetry?() }
             addButton(L("MAIN MENU"), at: CGPoint(x: 140, y: top - 260)) { [weak self] in self?.onMenu?() }
         }
     }
@@ -929,7 +1016,7 @@ extension PerkRarity {
 
 /// Выбор усиления: до трёх карточек (`RunPerk`) — иконка, название, описание; тап — выбор. Готовая эволюция
 /// оружия (`WeaponEvolution`) занимает последнюю карточку
-final class PerkChoiceOverlay: DialogOverlay {
+final class PerkChoiceOverlay: DialogOverlay, FocusHost {
     var onSelect: ((RunPerk) -> Void)?
     var onEvolve: ((WeaponEvolution.Offer) -> Void)?
     /// Инструмент: перемешать — сразу, убрать и отложить — после касания карточки (`perk`)
@@ -1037,6 +1124,12 @@ final class PerkChoiceOverlay: DialogOverlay {
         }
     }
 
+    var focusAreas: [FocusArea] {
+        cards.enumerated().map { index, card in
+            FocusArea(rect: ChoiceCard.focusRect(card.node, card.size), space: self) { [weak self] in self?.choose(index) }
+        }
+    }
+
     /// Карточка нажата: взять её или применить к ней выбранный инструмент (к эволюции — нельзя)
     func choose(_ index: Int) {
         guard cards.indices.contains(index) else { return }
@@ -1087,12 +1180,12 @@ final class ResumeOverlay: DialogOverlay {
             sprite.addChild(badge)
         }
         if choosing { addLabel(L("A new run will end this one"), y: -14, size: 12, color: Skin.ink(0.7, alpha: 1)) }
-        addButton(L("CONTINUE"), at: CGPoint(x: 140, y: -64), tint: DialogOverlay.green) { [weak self] in self?.onContinue?() }
-        addButton(choosing ? L("NEW RUN") : L("LATER"), at: CGPoint(x: -140, y: -64)) { [weak self] in
+        addButton(L("CONTINUE"), at: CGPoint(x: 140, y: -64), tint: DialogOverlay.green, role: .main) { [weak self] in self?.onContinue?() }
+        addButton(choosing ? L("NEW RUN") : L("LATER"), at: CGPoint(x: -140, y: -64), role: choosing ? .normal : .back) { [weak self] in
             if choosing { self?.onNewRun?() } else { self?.onClose?() }
         }
         if choosing {
-            addButton(L("BACK"), at: CGPoint(x: 0, y: -122), size: CGSize(width: 180, height: 40)) { [weak self] in self?.onClose?() }
+            addButton(L("BACK"), at: CGPoint(x: 0, y: -122), size: CGSize(width: 180, height: 40), role: .back) { [weak self] in self?.onClose?() }
         }
     }
 }

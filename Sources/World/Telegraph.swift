@@ -13,6 +13,13 @@ enum Telegraph {
 
     /// `tint` — перекрасить рисованную метку (лужа ведьмы — в зелёный)
     static func make(style: String?, radius: CGFloat, duration: TimeInterval, color: SKColor, tint: SKColor? = nil) -> SKNode {
+        let node = mark(style: style, radius: radius, duration: duration, color: color, tint: tint)
+        // Свой авиаудар герою не вредит — остальное знаком «!» отличается от безобидных пятен и без цвета
+        if style != "airstrike" { ColorMark.add(.danger, to: node, at: .zero, size: min(60, max(24, radius * 0.6))) }
+        return node
+    }
+
+    private static func mark(style: String?, radius: CGFloat, duration: TimeInterval, color: SKColor, tint: SKColor?) -> SKNode {
         guard let style, let frames = VFX.frames("telegraph_" + style), let texture = frames.textures("play").first else {
             return fallback(radius: radius, duration: duration, color: color)
         }

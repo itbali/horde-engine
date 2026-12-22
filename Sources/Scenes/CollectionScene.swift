@@ -4,7 +4,7 @@ import SpriteKit
 /// справа — сеты (4 вещи) с наградой за собранный. Тап по вещи — её название.
 /// Вторая вкладка — бестиарий (`Bestiary`, 17.12.2026): виды врагов и боссы пакета, тап — карточка
 /// с описанием, волной появления и счётом убийств; незнакомые — силуэтом
-final class CollectionScene: MenuPageScene {
+final class CollectionScene: MenuPageScene, FocusHost {
     override var pageTitle: String { L("COLLECTION") }
     override var pageIcon: String? { "book" }
 
@@ -96,6 +96,9 @@ final class CollectionScene: MenuPageScene {
                     icon.alpha = 0.55
                 }
                 box.addChild(icon)
+            }
+            if found.contains(template.id) {
+                ColorMark.add(ColorMark(template.rarity), to: box, at: CGPoint(x: cell * 0.3, y: cell * 0.3), size: max(8, cell * 0.28))
             }
             cells.append((template, CGRect(x: x - cell / 2, y: y - cell / 2, width: cell, height: cell)))
         }
@@ -280,9 +283,18 @@ final class CollectionScene: MenuPageScene {
             Haptics.light()
             return
         }
-        guard let hit = cells.first(where: { $0.1.contains(point) }) else { return }
-        let found = ProgressionStore.data.foundItems.contains(hit.0.id)
-        nameLabel?.text = found ? "\(L(hit.0.name)) · \(hit.0.rarity.title)" : "???"
+        if let hit = cells.first(where: { $0.1.contains(point) }) { showName(hit.0) }
+    }
+
+    private func showName(_ item: ItemTemplate) {
+        let found = ProgressionStore.data.foundItems.contains(item.id)
+        nameLabel?.text = found ? "\(L(item.name)) · \(item.rarity.title)" : "???"
         Haptics.light()
+    }
+
+    var focusAreas: [FocusArea] {
+        tab == .bestiary
+            ? beasts.map { beast in FocusArea(rect: beast.rect, space: content) { [weak self] in self?.select(beast.entry) } }
+            : cells.map { cell in FocusArea(rect: cell.1, space: content) { [weak self] in self?.showName(cell.0) } }
     }
 }

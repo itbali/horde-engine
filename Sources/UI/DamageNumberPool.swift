@@ -21,7 +21,7 @@ final class DamageNumberPool {
 
         let label = pool.popLast() ?? Self.makeLabel()
         label.text = "\(amount)"
-        label.fontSize = isCrit ? 17 : 12
+        label.fontSize = (isCrit ? 17 : 12) * MetaStore.textScale
         label.fontColor = isCrit
             ? SKColor(red: 1, green: 0.85, blue: 0.2, alpha: 1)
             : Skin.ink(1, alpha: 0.95)

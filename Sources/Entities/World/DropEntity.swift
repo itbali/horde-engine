@@ -71,6 +71,7 @@ final class DropEntity: SKNode {
                 sprite.zPosition = 1
                 addChild(sprite)
             }
+            ColorMark.add(ColorMark(item.rarity), to: self, at: CGPoint(x: 19, y: 19), size: 20)
         }
         // Выпадение: выскакивает из точки с отскоком
         setScale(0.2)

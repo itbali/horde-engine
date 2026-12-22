@@ -248,6 +248,7 @@ final class HUDNode: SKNode {
         label.name = "banner"
         label.text = text
         label.fontColor = color
+        label.fit(width: sceneSize.width - 90)
         label.position = CGPoint(x: 0, y: sceneSize.height * 0.16)
         label.zPosition = 12
         TextPlate.attach(to: label, padding: CGSize(width: 48, height: 20))
@@ -294,7 +295,7 @@ final class HUDNode: SKNode {
     }
 
     /// Шевроны к ближайшей добыче за кадром (не больше четырёх), цвет — у каждой свой
-    func updateLootArrows(_ targets: [(offset: CGPoint, color: SKColor)]) {
+    func updateLootArrows(_ targets: [(offset: CGPoint, color: SKColor, mark: ColorMark)]) {
         let maxArrows = 4
         let inset: CGFloat = 30
         // Сверху — ниже ряда HUD (плашка волны, цель, кнопки рюкзака и паузы), иначе стрелка ложится на них
@@ -319,15 +320,34 @@ final class HUDNode: SKNode {
             lootArrows.append(arrow)
         }
         for (index, arrow) in lootArrows.enumerated() {
-            guard index < offscreen.count else { arrow.isHidden = true; continue }
+            guard index < offscreen.count else { arrow.isHidden = true; markArrow(index, nil, at: .zero); continue }
             let target = offscreen[offscreen.startIndex + index]
             let p = target.offset
             let scale = min(halfW / max(abs(p.x), 0.001), (p.y > 0 ? topH : bottomH) / max(abs(p.y), 0.001))
             arrow.isHidden = false
             arrow.fillColor = target.color
+            markArrow(index, target.mark, at: CGPoint(x: p.x * scale - p.x / max(1, hypot(p.x, p.y)) * 20, y: p.y * scale - p.y / max(1, hypot(p.x, p.y)) * 20))
             arrow.position = CGPoint(x: p.x * scale, y: p.y * scale)
             arrow.zRotation = atan2(p.y, p.x)
         }
+    }
+
+    /// Знаки у шевронов добычи (`ColorMark`): что там — без цвета
+    private var arrowMarks: [(mark: ColorMark, node: SKNode)?] = []
+
+    private func markArrow(_ index: Int, _ mark: ColorMark?, at point: CGPoint) {
+        guard ColorMark.isOn || !arrowMarks.isEmpty else { return }
+        while arrowMarks.count <= index { arrowMarks.append(nil) }
+        if arrowMarks[index]?.mark != mark || !ColorMark.isOn {
+            arrowMarks[index]?.node.removeFromParent()
+            arrowMarks[index] = nil
+            guard ColorMark.isOn, let mark else { return }
+            let node = mark.node(size: 14)
+            node.zPosition = 4
+            addChild(node)
+            arrowMarks[index] = (mark, node)
+        }
+        arrowMarks[index]?.node.position = point
     }
 
     @available(*, unavailable)
@@ -337,9 +357,11 @@ final class HUDNode: SKNode {
     private func top(_ y: CGFloat) -> CGFloat { sceneSize.height / 2 - y }
 
     private var dashCenter: CGPoint {
-        CGPoint(x: sceneSize.width / 2 - Layout.dashCenterFromRight,
-                y: -sceneSize.height / 2 + Layout.dashCenterFromBottom)
+        let x = sceneSize.width / 2 - Layout.dashCenterFromRight
+        return CGPoint(x: leftHand ? -x : x, y: -sceneSize.height / 2 + Layout.dashCenterFromBottom)
     }
+    /// Настройка LEFT HAND: рывок и навыки — слева
+    private let leftHand = MetaStore.isOn(.leftHand)
 
     // MARK: Стволы лоадаута
 
@@ -395,7 +417,7 @@ final class HUDNode: SKNode {
         for (index, slot) in slots.enumerated() {
             // 180° (слева) … 90° (сверху); один навык — по диагонали
             let degrees = n == 1 ? 135 : 180 - 90 * CGFloat(index) / CGFloat(n - 1)
-            let angle = degrees * .pi / 180
+            let angle = (leftHand ? 180 - degrees : degrees) * .pi / 180
             let button = AbilityButton(slot: slot, size: Layout.skillSize)
             button.position = CGPoint(x: center.x + cos(angle) * Layout.skillArcRadius,
                                       y: center.y + sin(angle) * Layout.skillArcRadius)
@@ -477,8 +499,16 @@ final class HUDNode: SKNode {
 
     /// «Wave N» и «Hostiles: убито/всего»
     func setWave(_ number: Int, killed: Int, total: Int) {
-        waveLabel.setText(L("Wave %d", number))
-        hostilesLabel.setText(L("Hostiles: %d/%d", killed, total))
+        let wave = L("Wave %d", number), hostiles = L("Hostiles: %d/%d", killed, total)
+        guard waveLabel.text != wave || hostilesLabel.text != hostiles else { return }
+        waveLabel.setText(wave)
+        hostilesLabel.setText(hostiles)
+        // Крупный текст шире плашки — ужать до неё
+        guard MetaStore.textScale > 1 else { return }
+        for (label, size) in [(waveLabel, 15), (hostilesLabel, 11.5)] as [(SKLabelNode, CGFloat)] {
+            label.fontSize = size * MetaStore.textScale
+            label.fit(width: Layout.waveSize.width - 14)
+        }
     }
 
     /// В 2.0.1 полосы опыта нет — уровень показывает только экран выбора скилла
@@ -492,7 +522,7 @@ final class HUDNode: SKNode {
     /// `endless` — оружие ближнего боя (топор не перезаряжают): «∞»
     func updateAmmo(_ ammo: Int, magazine: Int, reloading: Bool, progress: CGFloat = 0, endless: Bool = false) {
         if endless {
-            if ammoLabel.fontSize != 12.5 { ammoLabel.fontSize = 12.5 }
+            setAmmoSize()
             ammoLabel.setText("∞")
             ammoLabel.setColor(Skin.ink(1))
             reloadFill.isHidden = true
@@ -502,18 +532,24 @@ final class HUDNode: SKNode {
             if ammoLabel.text != L("Reloading...") {
                 // Перевод длиннее английского — ужимается по заливке; патроны — снова родным кеглем
                 ammoLabel.text = L("Reloading...")
-                ammoLabel.fontSize = 12.5
+                setAmmoSize()
                 ammoLabel.fit(width: Layout.reloadWidth + 4)
             }
             ammoLabel.setColor(Skin.ink(1))
             reloadFill.isHidden = false
             reloadFill.size.width = Layout.reloadWidth * max(0, min(1, progress))
         } else {
-            if ammoLabel.fontSize != 12.5 { ammoLabel.fontSize = 12.5 }
+            setAmmoSize()
             ammoLabel.setText("\(ammo)/\(magazine)")
             ammoLabel.setColor(ammo == 0 ? .red : Skin.ink(1))
             reloadFill.isHidden = true
         }
+    }
+
+    /// Кегль патронов без сжатия, которое оставила надпись перезарядки
+    private func setAmmoSize() {
+        let size = 12.5 * MetaStore.textScale
+        if ammoLabel.fontSize != size { ammoLabel.fontSize = size }
     }
 
     /// Палец на значках баффов (с запасом: значки 20 pt)
@@ -595,7 +631,7 @@ final class HUDNode: SKNode {
         toast.zPosition = 10
 
         let label = SKLabelNode(fontNamed: Skin.boldFont)
-        label.fontSize = 12
+        label.fontSize = 12 * MetaStore.textScale
         label.fontColor = Skin.ink(1)
         label.verticalAlignmentMode = .center
         label.horizontalAlignmentMode = .left
@@ -632,10 +668,30 @@ final class HUDNode: SKNode {
 
     private static func makeLabel(size: CGFloat, bold: Bool = true) -> SKLabelNode {
         let label = SKLabelNode(fontNamed: Skin.font(bold: bold))
-        label.fontSize = size
+        label.fontSize = size * MetaStore.textScale
         label.fontColor = Skin.ink(1)
         label.verticalAlignmentMode = .center
         return label
+    }
+}
+
+/// Подпись кнопки геймпада или клавиши: светлая плашка с тёмными буквами, как колпачок клавиши
+enum KeyHint {
+    static func make(_ text: String, at point: CGPoint, size: CGFloat = 10) -> SKNode {
+        let label = SKLabelNode(fontNamed: Skin.boldFont)
+        label.text = text
+        label.fontSize = size
+        label.fontColor = SKColor(white: 0.08, alpha: 1)
+        label.verticalAlignmentMode = .center
+        label.zPosition = 1
+        let cap = SKShapeNode(rectOf: CGSize(width: max(size + 8, label.frame.width + 9), height: size + 7), cornerRadius: 4)
+        cap.fillColor = SKColor(white: 0.93, alpha: 0.95)
+        cap.strokeColor = SKColor(white: 0.08, alpha: 0.8)
+        cap.lineWidth = 1
+        cap.position = point
+        cap.zPosition = 8
+        cap.addChild(label)
+        return cap
     }
 }
 
@@ -671,7 +727,7 @@ final class AbilityButton: SKNode {
         overlay.zPosition = 2
         addChild(overlay)
 
-        countdown.fontSize = 16
+        countdown.fontSize = 16 * MetaStore.textScale
         countdown.fontColor = Skin.ink(1)
         countdown.verticalAlignmentMode = .center
         countdown.isHidden = true
@@ -679,7 +735,7 @@ final class AbilityButton: SKNode {
         addChild(countdown)
 
         // «x3» — смещение снято со скриншота: (+21.3, −20.5) pt от центра
-        countLabel.fontSize = 12
+        countLabel.fontSize = 12 * MetaStore.textScale
         countLabel.fontColor = SKColor(red: 1, green: 0.86, blue: 0, alpha: 1)
         countLabel.verticalAlignmentMode = .center
         countLabel.position = CGPoint(x: size * 0.406, y: -size * 0.39)
@@ -690,6 +746,14 @@ final class AbilityButton: SKNode {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    private var keyHint: SKNode?
+    /// Кнопка геймпада или клавиша — слева сверху; nil — играют пальцем
+    func setHint(_ text: String?) {
+        keyHint?.removeFromParent()
+        keyHint = text.map { KeyHint.make($0, at: CGPoint(x: -buttonRadius * 0.78, y: buttonRadius * 0.78)) }
+        keyHint.map(addChild)
+    }
 
     /// Счётчик «xN» расходного навыка; nil — скрыть
     func setCount(_ count: Int?) {
@@ -808,7 +872,7 @@ final class DashButton: SKNode {
 
         let caption = SKLabelNode(fontNamed: Skin.boldFont)
         caption.text = L("DASH")
-        caption.fontSize = 9
+        caption.fontSize = 9 * MetaStore.textScale
         caption.fontColor = Self.cyan
         caption.verticalAlignmentMode = .center
         caption.position = CGPoint(x: 0, y: -radius * 0.58)
@@ -838,6 +902,14 @@ final class DashButton: SKNode {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    private var keyHint: SKNode?
+    /// Кнопка геймпада или клавиша — слева сверху; nil — играют пальцем
+    func setHint(_ text: String?) {
+        keyHint?.removeFromParent()
+        keyHint = text.map { KeyHint.make($0, at: CGPoint(x: -radius * 0.78, y: radius * 0.78)) }
+        keyHint.map(addChild)
+    }
 
     func setCooldown(remaining: TimeInterval, total: TimeInterval) {
         let on = remaining > 0

@@ -2,6 +2,27 @@ import SpriteKit
 
 /// Удары по площади, упавшие деревья, тряска экрана
 extension GameScene {
+    /// Накал боя → слои музыки
+    func updateMusic(_ dt: TimeInterval) {
+        guard MusicManager.shared.hasLayers else { return }
+        MusicManager.shared.update(target: battleIntensity, deltaTime: dt)
+    }
+
+    var battleIntensity: Double {
+        let rules = GameRules.current.music
+        let radius = CGFloat(rules?.radius ?? 700)
+        let hero = player.position
+        var near = 0, elite = bosses.contains { $0.type.isMini }
+        for enemy in enemies where !enemy.isDead {
+            let dx = enemy.position.x - hero.x, dy = enemy.position.y - hero.y
+            guard dx * dx + dy * dy < radius * radius else { continue }
+            near += 1
+            if enemy.isElite { elite = true }
+        }
+        return MusicMood.intensity(near: near, crowd: rules?.crowd ?? 14, elite: elite, boss: bosses.contains { !$0.type.isMini },
+                                   health: Double(player.hp) / Double(max(1, player.maxHP)), resting: waves.phase == .breakTime)
+    }
+
     // MARK: Замедление (`rules.json` → `slowMotion`)
 
     /// Замедлить время мира. Выключено в настройках, при «Уменьшении движения» и в замерах

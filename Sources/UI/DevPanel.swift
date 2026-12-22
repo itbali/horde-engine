@@ -99,7 +99,7 @@ final class DevPanelOverlay: DialogOverlay {
         }
         addChild(grid)
         closeButton = addButton("CLOSE", at: CGPoint(x: 0, y: bottomY), size: CGSize(width: 150, height: 30),
-                                tint: DialogOverlay.green) { [weak self] in self?.onClose?() }
+                                tint: DialogOverlay.green, role: .back) { [weak self] in self?.onClose?() }
         closeButton.setTitle("CLOSE", fontSize: 12)
         hudToggle = addButton("", at: CGPoint(x: usableWidth / 2 - 75, y: bottomY), size: CGSize(width: 150, height: 30)) {
             [weak self] in

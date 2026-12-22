@@ -9,6 +9,10 @@ import SpriteKit
 /// - рамка `hud/button_bg`, растянутая по 9 частям, с надписью (пауза,
 ///   диалоги) — `init(title:size:tint:)`.
 final class GameButton: SKNode {
+    /// Для управления без пальца: на `.main` рамка встаёт сразу, `.back` нажимает «назад» (`FocusNavigator`)
+    enum Role { case normal, main, back }
+    var role = Role.normal
+
     var onTap: (() -> Void)?
     /// Выключенная кнопка полупрозрачна и не нажимается
     var isEnabled = true {
@@ -94,12 +98,20 @@ final class GameButton: SKNode {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         run(.scale(to: 1, duration: 0.08), withKey: "press")
         guard isEnabled, let touch = touches.first else { return }
-        let point = touch.location(in: self)
-        let hit = CGRect(x: -hitSize.width / 2, y: -hitSize.height / 2, width: hitSize.width, height: hitSize.height)
-        if hit.contains(point) {
+        if hitRect.contains(touch.location(in: self)) {
             Haptics.light()
             onTap?()
         }
+    }
+
+    var hitRect: CGRect { CGRect(x: -hitSize.width / 2, y: -hitSize.height / 2, width: hitSize.width, height: hitSize.height) }
+
+    /// Нажатие с геймпада или клавиатуры
+    func press() {
+        guard isEnabled else { return }
+        run(.sequence([.scale(to: 0.94, duration: 0.05), .scale(to: 1, duration: 0.08)]), withKey: "press")
+        Haptics.light()
+        onTap?()
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {

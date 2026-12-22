@@ -239,15 +239,8 @@ final class GameScene: SKScene {
         // Мир отдалён, как в 2.0.1; HUD и джойстик — дети камеры, масштаб на них не действует
         cameraNode.setScale(cameraZoom)
         cameraNode.addChild(joystick)
-        // Джойстик в покое: центр ~67 pt от левого края и ~77 pt от низа (IMG_0313)
-        joystick.restPosition = CGPoint(x: -size.width / 2 + view.safeAreaInsets.left + 67,
-                                        y: -size.height / 2 + 77)
         viewInsets = view.safeAreaInsets
-        hud = HUDNode(sceneSize: size, insets: view.safeAreaInsets)
-        hud.onPause = { [weak self] in self?.presentPause() }
-        hud.onBackpack = { [weak self] in self?.presentInventory() }
-        hud.dashButton.onDash = { [weak self] in self?.dash() }
-        cameraNode.addChild(hud)
+        installHUD()
         ambience = WorldAmbience(camera: cameraNode, world: worldNode, sceneSize: size, biome: biome.name,
                                  z: GameConfig.Z.hud - 20)
 
@@ -538,6 +531,7 @@ final class GameScene: SKScene {
         updateEvents(dt)
         PerfLog.lap("drops+events")
         updateCameraAndHUD(dt)
+        updateMusic(dt)
         PerfLog.lap("hud")
         updateTutorial()
     }
@@ -587,7 +581,7 @@ final class GameScene: SKScene {
         player.tick(deltaTime: dt)
         dashCooldownRemaining = max(0, dashCooldownRemaining - dt)
 
-        var input = joystick.velocity
+        var input = moveInput
         #if DEBUG
         if let demo = demoInput() {
             input = demo
@@ -814,6 +808,10 @@ final class GameScene: SKScene {
     var viewInsets: UIEdgeInsets = .zero
     /// Время последней смены ствола: защита от двойного тапа (в TS-версии 0.5 с)
     var lastWeaponSwitch: TimeInterval = -1
+    /// Какие подписи кнопок геймпада и клавиатуры уже в HUD (`refreshInputHints`)
+    var hintsVersion = -1
+    /// С какими настройками «Удобства» собран HUD (`reloadHUD`)
+    var comfortVersion = 0
 
     /// Защита от двойного выхода (два пальца на кнопках, тап во время перехода)
     var isExiting = false

@@ -160,6 +160,7 @@ final class MenuScene: SKScene {
         let height = element.height * backgroundRect.height
         let button = GameButton(texture: texture, height: height)
         button.position = position
+        button.role = element.action == .quickPlay ? .main : .normal
         button.onTap = { [weak self] in self?.handle(element.action) }
         addChild(button)
         guard let caption = element.caption else { return }

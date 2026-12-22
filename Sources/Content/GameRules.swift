@@ -30,6 +30,8 @@ struct GameRules: Decodable {
     let perkTools: PerkTools?
     /// Замедление в ключевые моменты; нет — время идёт ровно
     let slowMotion: SlowMotionRules?
+    /// Накал боя для слоёв музыки (`MusicMood`); nil — обычные числа
+    let music: MusicRules?
 
     /// Другие карточки (`reroll`), убрать карточку до конца забега (`ban`), отложить на следующий выбор (`hold`).
     /// Нет инструмента — нет его кнопки
@@ -398,6 +400,7 @@ struct GameRules: Decodable {
             }
         }
         try slowMotion?.validate()
+        if (music?.crowd ?? 1) < 1 || (music?.radius ?? 1) <= 0 { throw bad("music: crowd ≥ 1, radius > 0") }
         let p = progression
         if p.specTiers.isEmpty || p.specTiers != p.specTiers.sorted() { throw bad("progression.specTiers — по возрастанию, не пусто") }
         if p.respecCosts.count != p.specTiers.count { throw bad("progression.respecCosts — по цене на ярус specTiers") }

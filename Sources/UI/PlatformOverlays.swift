@@ -24,18 +24,15 @@ final class CloudConflictOverlay: DialogOverlay {
     init(sceneSize: CGSize, device: CloudSave.Save, cloud: CloudSave.Snapshot) {
         super.init(sceneSize: sceneSize, dim: 0.9)
         addLabel(L("TWO SAVES FOUND"), y: top - 42, size: 28, bold: true, color: DialogOverlay.gold)
-        let note = ChoiceCard.wrap([L("Choose the progress to keep. The other one stays on this device as a backup.")],
-                                   font: Skin.font, size: 12, width: min(560, self.sceneSize.width - 60))
-        for (i, line) in note.prefix(2).enumerated() {
-            addLabel(line, y: top - 72 - CGFloat(i) * 16, size: 12, color: Skin.ink(0.8, alpha: 1))
-        }
+        addParagraph(L("Choose the progress to keep. The other one stays on this device as a backup."), y: top - 72, size: 12, step: 16,
+                     width: min(560, self.sceneSize.width - 60), maxLines: 2, color: Skin.ink(0.8, alpha: 1))
         let width = min(290, (self.sceneSize.width - 50) / 2)
         let x = width / 2 + 8
         addCard(L("THIS DEVICE"), subtitle: nil, wave: device.wave, coins: device.coins, prestige: device.prestige,
                 playedAt: device.playedAt, x: -x, width: width, tint: DialogOverlay.green, choice: .device)
         addCard("iCloud", subtitle: cloud.device, wave: cloud.wave, coins: cloud.coins, prestige: cloud.prestige,
                 playedAt: cloud.playedAt ?? cloud.savedAt, x: x, width: width, tint: DialogOverlay.blue, choice: .cloud)
-        addButton(L("DECIDE LATER"), at: CGPoint(x: 0, y: top - 335), size: CGSize(width: 220, height: 40)) { [weak self] in
+        addButton(L("DECIDE LATER"), at: CGPoint(x: 0, y: top - 335), size: CGSize(width: 220, height: 40), role: .back) { [weak self] in
             self?.onChoice?(.later)
         }
     }
@@ -79,12 +76,9 @@ final class ReminderOverlay: DialogOverlay {
         super.init(sceneSize: sceneSize, dim: 0.85)
         addLabel(L("DAILY REMINDER"), y: 90, size: 28, bold: true, color: DialogOverlay.gold)
         addLabel(L("Remind you about the daily challenge?"), y: 45, size: 15, bold: true)
-        let note = ChoiceCard.wrap([L("One notification a day, only if it is not done yet. You can turn it off in the settings.")],
-                                   font: Skin.font, size: 13, width: min(520, self.sceneSize.width - 60))
-        for (i, line) in note.prefix(3).enumerated() {
-            addLabel(line, y: 15 - CGFloat(i) * 18, size: 13, color: Skin.ink(0.8, alpha: 1))
-        }
-        addButton(L("NOT NOW"), at: CGPoint(x: -140, y: -80)) { [weak self] in self?.onAnswer?(false) }
+        addParagraph(L("One notification a day, only if it is not done yet. You can turn it off in the settings."), y: 15, size: 13, step: 18,
+                     width: min(520, self.sceneSize.width - 60), maxLines: 3, color: Skin.ink(0.8, alpha: 1))
+        addButton(L("NOT NOW"), at: CGPoint(x: -140, y: -80), role: .back) { [weak self] in self?.onAnswer?(false) }
         addButton(L("REMIND ME"), at: CGPoint(x: 140, y: -80), tint: DialogOverlay.green) { [weak self] in self?.onAnswer?(true) }
     }
 }

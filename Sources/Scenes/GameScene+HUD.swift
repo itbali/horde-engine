@@ -2,6 +2,37 @@ import SpriteKit
 
 /// Экран забега: HUD, метка цели, подсказки первого забега, всплывающие тексты
 extension GameScene {
+    /// HUD и место джойстика — по настройкам «Удобства»
+    func installHUD() {
+        comfortVersion = MetaStore.comfortVersion
+        hintsVersion = -1
+        // Джойстик в покое: центр ~67 pt от края и ~77 pt от низа (IMG_0313); для левши — у правого края
+        let left = MetaStore.isOn(.leftHand)
+        let x = size.width / 2 - (left ? viewInsets.right : viewInsets.left) - 67
+        joystick.restPosition = CGPoint(x: left ? x : -x, y: -size.height / 2 + 77)
+        hud?.removeFromParent()
+        hud = HUDNode(sceneSize: size, insets: viewInsets)
+        hud.onPause = { [weak self] in self?.presentPause() }
+        hud.onBackpack = { [weak self] in self?.presentInventory() }
+        hud.dashButton.onDash = { [weak self] in self?.dash() }
+        cameraNode.addChild(hud)
+    }
+
+    /// «Удобство» поменяли в паузе — HUD собирается заново, с тем же боем
+    func reloadHUD() {
+        guard comfortVersion != MetaStore.comfortVersion else { return }
+        installHUD()
+        hud.installAbilities(abilitySlots)
+        refreshSkillCounts()
+        hud.installWeaponSlots(weaponLoadout)
+        hud.setCurrentWeaponSlot(weaponIndex)
+        if let boss = bosses.first(where: { !$0.type.isMini }) { hud.showBoss(name: boss.type.title) }
+        #if DEBUG
+        devHUDButton = nil
+        refreshDevHUDButton()
+        #endif
+    }
+
     func updateAimMarker() {
         guard MetaStore.aimMarker, state == .playing, let target = player.weapon.currentTarget, !target.isDeadTarget else {
             aimMarker?.isHidden = true
@@ -47,6 +78,7 @@ extension GameScene {
                        reloading: player.weapon.isReloading, progress: player.weapon.reloadProgress,
                        endless: player.weapon.type.def.melee != nil)
         hud.dashButton.setCooldown(remaining: dashCooldownRemaining, total: player.stats.dashCooldown)
+        refreshInputHints()
         // Миникарта и стрелки — по вкладке SCREEN настроек
         hud.minimap.isHidden = !MetaStore.isOn(.minimap)
         if !hud.minimap.isHidden {
@@ -62,7 +94,7 @@ extension GameScene {
         } else {
             hud.updateArrows(offsets: [])
         }
-        hud.updateLootArrows(MetaStore.isOn(.lootArrows) ? lootMarkers().map { (offset($0.position), $0.color) } : [])
+        hud.updateLootArrows(MetaStore.isOn(.lootArrows) ? lootMarkers().map { (offset($0.position), $0.color, $0.mark) } : [])
 
         let statusKinds = player.statuses.active.keys.sorted { $0.rawValue < $1.rawValue }
         var buffs: [String] = []
@@ -105,7 +137,7 @@ extension GameScene {
     }
 
     func updateTutorial() {
-        guard tutorialStage == 1, joystick.velocity != .zero else { return }
+        guard tutorialStage == 1, moveInput != .zero else { return }
         tutorialStage = 2
         showTutorialText(L("Shooting is automatic · skills on the right"))
         run(.sequence([.wait(forDuration: 5), .run { [weak self] in
@@ -120,8 +152,9 @@ extension GameScene {
         tutorialLabel?.removeFromParent()
         let label = SKLabelNode(fontNamed: Skin.boldFont)
         label.text = text
-        label.fontSize = 15
+        label.fontSize = 15 * MetaStore.textScale
         label.fontColor = .white
+        label.fit(width: size.width - 80)
         TextPlate.attach(to: label)
         label.position = CGPoint(x: 0, y: -size.height / 4)
         label.zPosition = GameConfig.Z.hud + 5
@@ -135,12 +168,12 @@ extension GameScene {
     func floatText(_ text: String, at point: CGPoint, color: SKColor) {
         let label = SKLabelNode(fontNamed: Skin.boldFont)
         label.text = text
-        label.fontSize = 22
+        label.fontSize = 22 * MetaStore.textScale
         label.fontColor = color
         // Предупреждения («INVENTORY FULL!», «No Grenade!») — на плашке, мелочь — с тенью.
         // «DODGE!» частый (прокачанный уворот — на каждом ударе), плашки громоздились бы над героем
         if text.hasSuffix("!"), text != L("DODGE!") {
-            label.fontSize = 18
+            label.fontSize = 18 * MetaStore.textScale
             TextPlate.attach(to: label, padding: CGSize(width: 28, height: 14))
         } else {
             TextPlate.addShadow(to: label)

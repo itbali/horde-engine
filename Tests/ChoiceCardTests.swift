@@ -4,7 +4,7 @@ import XCTest
 
 /// Карточки выбора класса и усиления: текст и иконка не вылезают за внутреннюю панель рамки
 /// (`ChoiceCard.contentRect`) ни на одном языке и размере экрана
-final class ChoiceCardTests: XCTestCase {
+class ChoiceCardTests: XCTestCase {
     /// iPhone 17 Pro Max и iPhone SE в ландшафте, iPad mini и iPad Pro 11 в портрете
     /// (в портрете iPad окно увеличено — карточки считаются от виртуального размера)
     private let screens = [CGSize(width: 956, height: 440), CGSize(width: 667, height: 375),

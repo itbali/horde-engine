@@ -3,7 +3,7 @@ import XCTest
 @testable import HordeEngine
 
 /// «Что меня убило» (`DamageLog`) и замедление в ключевые моменты (`SlowMotion`)
-final class DeathAndSlowMotionTests: XCTestCase {
+class DeathAndSlowMotionTests: XCTestCase {
     private var language: Language?
 
     override func setUp() { super.setUp(); language = Localization.choice }

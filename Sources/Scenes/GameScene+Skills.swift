@@ -175,7 +175,7 @@ extension GameScene {
     /// короткая неуязвимость («Dash makes you invulnerable for a short time»)
     func dash(towards aim: CGVector? = nil) {
         guard state == .playing, dashCooldownRemaining <= 0, player.statuses.canAct else { return }
-        var direction = aim ?? joystick.velocity
+        var direction = aim ?? moveInput
         if direction == .zero { direction = CGVector(dx: player.sprite.xScale < 0 ? -1 : 1, dy: 0) }
         let length = max(0.001, hypot(direction.dx, direction.dy))
         let distance = player.stats.dashDistance
@@ -241,8 +241,8 @@ extension GameScene {
         if let target = nearestTargetPosition(within: 420 * k),
            hypot(target.x - player.position.x, target.y - player.position.y) > 1 {
             angle = atan2(target.y - player.position.y, target.x - player.position.x)
-        } else if hypot(joystick.velocity.dx, joystick.velocity.dy) > 0.1 {
-            angle = atan2(joystick.velocity.dy, joystick.velocity.dx)
+        } else if hypot(moveInput.dx, moveInput.dy) > 0.1 {
+            angle = atan2(moveInput.dy, moveInput.dx)
         }
         for turn: CGFloat in [0, 0.35, -0.35, 0.7, -0.7] {
             let a = angle + turn

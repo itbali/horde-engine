@@ -3,7 +3,7 @@ import XCTest
 @testable import HordeEngine
 
 /// Службы платформы (`Sources/Platform`): что включает `skin.json`, оценка, карточка, Game Center, напоминание
-final class PlatformTests: XCTestCase {
+class PlatformTests: XCTestCase {
     private var defaults: UserDefaults!
 
     override func setUp() {

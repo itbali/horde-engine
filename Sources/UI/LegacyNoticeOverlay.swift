@@ -28,6 +28,6 @@ final class LegacyNoticeOverlay: DialogOverlay {
         addButton(L("RESET PROGRESS"), at: CGPoint(x: -140, y: -80), size: CGSize(width: 260, height: 52),
                   tint: DialogOverlay.red) { [weak self] in self?.onChoice?(true) }
         addButton(L("KEEP PLAYING"), at: CGPoint(x: 140, y: -80), size: CGSize(width: 260, height: 52),
-                  tint: DialogOverlay.green) { [weak self] in self?.onChoice?(false) }
+                  tint: DialogOverlay.green, role: .main) { [weak self] in self?.onChoice?(false) }
     }
 }

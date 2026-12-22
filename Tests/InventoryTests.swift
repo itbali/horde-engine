@@ -3,7 +3,7 @@ import XCTest
 @testable import HordeEngine
 
 /// Рюкзак: замки и «новое» в сохранении, продажа не трогает закреплённое
-final class InventoryTests: XCTestCase {
+class InventoryTests: XCTestCase {
     private var saved = InventoryData()
 
     override func setUp() {

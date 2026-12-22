@@ -125,6 +125,14 @@ enum AssetStore {
         return url
     }
 
+    /// Слой музыки по накалу боя (`MusicManager`) — только из той же папки, что и сам трек: слои чужого трека
+    /// поверх трека скина звучали бы кашей
+    static func optionalMusicURL(_ name: String) -> URL? {
+        guard let track = name.range(of: "_", options: .backwards).map({ String(name[..<$0.lowerBound]) }) else { return nil }
+        let url = musicURL(track).deletingLastPathComponent().appendingPathComponent(name + ".mp3")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
     /// URL звукового эффекта из assets/sfx (процедурные WAV, scripts/generate_sfx.py).
     /// nil — звука нет (необязательные: свои смерти боссов, пока не выбраны)
     static func sfxURL(_ name: String) -> URL? {

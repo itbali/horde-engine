@@ -31,12 +31,20 @@ final class EventOverlay: DialogOverlay {
         }
         page.zPosition = 1
         addChild(page)
-        let story = ChoiceCard.wrap([L(event.details)], size: 12, width: rowWidth)
+        // Крупный текст — пока история и варианты помещаются по высоте
+        let rowsHeight = CGFloat(event.choices.filter { !$0.isDecline }.count) * Self.rowStep + 40
+        var size = 12 * MetaStore.textScale
+        var story = ChoiceCard.wrap([L(event.details)], size: size, width: rowWidth)
+        if CGFloat(story.count) * size * 4 / 3 + 72 + rowsHeight > 2 * top {
+            size = 12
+            story = ChoiceCard.wrap([L(event.details)], size: size, width: rowWidth)
+        }
+        let step = size * 4 / 3
         for (i, line) in story.enumerated() {
-            page.addChild(text(line, size: 12, color: Skin.ink(0.85, alpha: 1), at: CGPoint(x: 0, y: top - 72 - CGFloat(i) * 16)))
+            page.addChild(text(line, size: size, color: Skin.ink(0.85, alpha: 1), at: CGPoint(x: 0, y: top - 72 - CGFloat(i) * step)))
         }
 
-        var y = top - 72 - CGFloat(max(1, story.count) - 1) * 16 - 16 - Self.rowHeight / 2
+        var y = top - 72 - CGFloat(max(1, story.count) - 1) * step - 16 - Self.rowHeight / 2
         for (index, choice) in event.choices.enumerated() where !choice.isDecline {
             let row = makeRow(choice, maxHP: maxHP, affordable: canPay(choice.cost))
             row.onTap = { [weak self] in self?.onChoose?(index) }
@@ -80,6 +88,7 @@ final class EventOverlay: DialogOverlay {
         button.position = CGPoint(x: 0, y: y - 34)
         button.zPosition = 1
         button.onTap = done
+        button.role = .main
         page.addChild(button)
         declineButton = button
     }
@@ -106,12 +115,12 @@ final class EventOverlay: DialogOverlay {
         let hp = RunEvents.hpCost(choice.cost, maxHP: maxHP)
         if hp > 0 { price("-\(hp)", icon: "stat_hp") }
         if let coins = choice.cost?.coins, coins > 0 { price("\(coins)", icon: "coins") }
-        let title = text(L(choice.title), size: 14, bold: true, color: Skin.ink(1),
+        let title = text(L(choice.title), size: 14 * MetaStore.textScale, bold: true, color: Skin.ink(1),
                          at: CGPoint(x: left, y: choice.details == nil ? 0 : 9), align: .left)
         title.fit(width: right - left)
         row.addChild(title)
         if let details = choice.details {
-            let note = text(L(details), size: 11, color: Skin.ink(0.8, alpha: 1), at: CGPoint(x: left, y: -10), align: .left)
+            let note = text(L(details), size: 11 * MetaStore.textScale, color: Skin.ink(0.8, alpha: 1), at: CGPoint(x: left, y: -10), align: .left)
             note.fit(width: right - left)
             row.addChild(note)
         }

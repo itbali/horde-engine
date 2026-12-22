@@ -49,6 +49,9 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ru, es, de, pt]
         UILaunchScreen: {}
+        # Геймпад (Sources/Input): в App Store — отметка «Поддерживает игровые контроллеры»
+        GCSupportsControllerUserInteraction: true
+        GCSupportedGameControllers: [{ProfileName: ExtendedGamepad}]
         # Одна сцена, окно создаёт SceneDelegate (iOS 27 требует жизненный цикл UIScene)
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

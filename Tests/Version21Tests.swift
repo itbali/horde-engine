@@ -4,7 +4,7 @@ import XCTest
 
 /// Блоки версии 2.1 (19.12.2026): мини-боссы со щитом и с огоньками, делящийся враг, подъём тел, ледяной след;
 /// окно для старых игроков
-final class Version21Tests: XCTestCase {
+class Version21Tests: XCTestCase {
     private func player(at point: CGPoint = .zero) -> PlayerEntity {
         let hero = PlayerEntity(playerClass: nil, weapon: .starting)
         hero.position = point

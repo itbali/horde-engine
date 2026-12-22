@@ -76,9 +76,9 @@ extension PlayerEntity {
 /// нажималась бы), а нажимаемые места лежат в `regions`
 class InventoryListNode: SKNode {
     static let width: CGFloat = 504
-    static let titleFont: CGFloat = 11
-    static let detailFont: CGFloat = 9.5
-    static let lineStep: CGFloat = 12.5
+    static var titleFont: CGFloat { 11 * MetaStore.textScale }
+    static var detailFont: CGFloat { 9.5 * MetaStore.textScale }
+    static var lineStep: CGFloat { 12.5 * MetaStore.textScale }
 
     fileprivate(set) var height: CGFloat = 0
     fileprivate(set) var regions: [(frame: CGRect, action: () -> Void)] = []

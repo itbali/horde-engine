@@ -3,7 +3,7 @@ import XCTest
 @testable import HordeEngine
 
 /// Вкладки инвентаря «Герой и баффы» и «Сеты»: что добирает сет, что видно и читается ли на пяти языках
-final class InventoryTabsTests: XCTestCase {
+class InventoryTabsTests: XCTestCase {
     private var inventory = InventoryData()
     private var progress = ProgressionData()
 

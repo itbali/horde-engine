@@ -80,6 +80,66 @@ enum MetaStore {
         defaults.set(on, forKey: option.key)
     }
 
+    // MARK: Удобство — вкладка COMFORT настроек
+
+    /// По умолчанию всё выключено: экран как был. Значения в памяти — их читают метки, надписи и HUD
+    enum Comfort: String, CaseIterable {
+        /// Знаки рядом с цветом: редкость, добыча, метки ударов, «не хватает монет»
+        case colorMarks
+        /// Надписи боя, HUD, карточек и окон крупнее (`textScale`)
+        case bigText
+        /// Кнопки слева, джойстик справа
+        case leftHand
+
+        var title: String {
+            switch self {
+            case .colorMarks: return L("COLOR MARKS")
+            case .bigText: return L("BIG TEXT")
+            case .leftHand: return L("LEFT HAND")
+            }
+        }
+
+        var hint: String {
+            switch self {
+            case .colorMarks: return L("Signs next to colors: rarity, loot, danger")
+            case .bigText: return L("Larger numbers, cards and hints")
+            case .leftHand: return L("Buttons on the left, joystick on the right")
+            }
+        }
+
+        fileprivate var key: String { "settings_comfort_" + rawValue }
+    }
+
+    private static var comfortCache: [Comfort: Bool] = {
+        #if DEBUG
+        // `-demoComfort colorMarks,bigText,leftHand` — снимки; сохранённые настройки не трогаем
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-demoComfort"), i + 1 < args.count {
+            return Dictionary(uniqueKeysWithValues: args[i + 1].split(separator: ",").compactMap { Comfort(rawValue: String($0)) }.map { ($0, true) })
+        }
+        #endif
+        return [:]
+    }()
+    /// Растёт при каждой смене: HUD открытого боя собирается заново (`GameScene.dismissOverlay`)
+    private(set) static var comfortVersion = 0
+
+    static func isOn(_ option: Comfort) -> Bool {
+        if let cached = comfortCache[option] { return cached }
+        let value = defaults.bool(forKey: option.key)
+        comfortCache[option] = value
+        return value
+    }
+
+    static func set(_ option: Comfort, _ on: Bool) {
+        guard isOn(option) != on else { return }
+        comfortCache[option] = on
+        comfortVersion += 1
+        defaults.set(on, forKey: option.key)
+    }
+
+    /// Во сколько раз крупнее надписи, у которых есть место расти
+    static var textScale: CGFloat { isOn(.bigText) ? 1.2 : 1 }
+
     // MARK: Автоприцел — вкладка AIM настроек (просьба владельца 18.12.2026: «автоприцел вынести в отдельный блок»)
 
     /// Кого оружие выбирает целью. По умолчанию — мини-боссы: для прицела они вдвое ближе, чем на деле
