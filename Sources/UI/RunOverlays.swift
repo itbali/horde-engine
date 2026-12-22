@@ -1178,7 +1178,8 @@ final class ResumeOverlay: DialogOverlay {
 
     /// `choosing` — игрок начинает новый забег: прежний на этом закончится
     init(sceneSize: CGSize, save: RunSave, choosing: Bool) {
-        super.init(sceneSize: sceneSize, dim: 0.8)
+        // Окно — поверх меню: сквозь обычное затемнение логотип спорит с заголовком
+        super.init(sceneSize: sceneSize, dim: 0.92)
         addLabel(L("UNFINISHED RUN"), y: 110, size: 30, bold: true, color: DialogOverlay.gold)
         addLabel(L("Wave %d", save.wave) + "  ·  " + L("Health %d/%d", save.hp, save.maxHP), y: 72, size: 16)
         var icons: [(texture: SKTexture?, count: Int)] = save.weapons.compactMap(WeaponType.init(rawValue:))

@@ -9,7 +9,7 @@ final class WeeklyOverlay: DialogOverlay {
     var onLeaderboards: (() -> Void)?
 
     init(sceneSize: CGSize, weekly: WeeklyRun, state: WeeklyRunState, unlocked: Bool, daysLeft: Int, hasBoard: Bool) {
-        super.init(sceneSize: sceneSize, dim: 0.85)
+        super.init(sceneSize: sceneSize, dim: 0.92)
         let grey = Skin.ink(0.75, alpha: 1)
         addLabel(L("WEEKLY RUN"), y: top - 42, size: 28, bold: true, color: DialogOverlay.gold)
         addLabel(L("Changes in %d days", daysLeft), y: top - 68, size: 11, color: grey)
