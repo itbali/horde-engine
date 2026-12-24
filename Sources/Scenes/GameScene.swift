@@ -118,6 +118,8 @@ final class GameScene: SKScene {
     private var supportTimer: TimeInterval = GameRules.current.drops.supportCrate.everySeconds
     /// Разброс монет с земли (`coins.drop` пакета)
     var coinDrop = GameRules.current.coins.drop
+    /// Усиления за пропущенные волны (`perkChoice.catchUp` пакета)
+    var catchUpRule = GameRules.current.perkChoice?.catchUp
     /// Случайные фоновые рыки (`enemies.json` → `roars`, `ambientRoarCooldown`)
     private var ambientRoarTimer: TimeInterval = 6
 
@@ -408,6 +410,7 @@ final class GameScene: SKScene {
         let newRun = run.firstWave == nil
         if newRun {
             run.firstWave = startWave
+            run.catchUp = catchUpForNewRun()
             // Прежний незаконченный забег на этом кончается
             if savesRun { RunSaveStore.abandon() }
         }
@@ -427,11 +430,7 @@ final class GameScene: SKScene {
         // Комикс-вступление перед первым забегом (если пакет его задал), затем — название карты
         run(.sequence([.wait(forDuration: 0.35), .run { [weak self] in self?.presentStory(StoryStore.startScene) }]))
         // Название карты в начале забега (если пакет его задал) — чуть погодя, когда сцена уже на экране
-        if let title = biome.title {
-            run(.sequence([.wait(forDuration: 0.6), .run { [weak self] in
-                self?.hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
-            }]))
-        }
+        run(.sequence([.wait(forDuration: 0.6), .run { [weak self] in self?.announceMap() }]))
         run(.sequence([.wait(forDuration: 1.2), .run { [weak self] in self?.announceField() }]))
         #if DEBUG
         applySandboxOnStart()
@@ -449,6 +448,8 @@ final class GameScene: SKScene {
         #endif
 
         finishPendingChoices()
+        // Карточки первого выбора — в запись: закрыть игру под окном их не перемешает
+        if run.catchUp != nil { saveRun() }
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(appWillResignActive),

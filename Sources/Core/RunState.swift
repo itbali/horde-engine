@@ -148,6 +148,8 @@ final class RunState {
     var pending: PendingOffer?
     /// Босс этой волны побеждён, а выбор после него не закончен (`RunSave.afterBoss`)
     var afterBoss: Int?
+    /// Забег начат с дальней волны и ещё добирает усиления (`perkChoice.catchUp`); nil — нечего
+    var catchUp: CatchUp?
     /// Перевыбор усилений: сколько раз пользовались, что убрано и что отложено (`perkTools`)
     var tools = PerkToolState()
     /// Забег продолжен из записи: здоровье и оружие — оттуда (читает первая сцена, `GameScene+Resume`)

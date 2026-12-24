@@ -48,6 +48,8 @@ struct RunSave: Codable, Equatable {
     var seed: UInt64?
     /// На какой волне встреча (`encounters.json`) уже сыграна: волна начнётся заново, а награда второй раз — нет
     var encounterWave: Int?
+    /// Забег начат с дальней волны, усиления за неё выбраны не все. Нет — все или запись старой версии
+    var catchUp: CatchUp?
 
     /// Проклятие события — ссылкой на пакет: эффект и тексты берутся оттуда
     struct Curse: Codable, Equatable {
@@ -66,8 +68,14 @@ struct CurseSource: Codable, Equatable {
 /// Предложенные карточки усилений
 struct PendingOffer: Codable, Equatable {
     var perks: [String]
-    /// Откуда выбор: wave, boss (аналитика)
+    /// Откуда выбор: wave, boss, catch_up (аналитика)
     var source: String
+}
+
+/// Выборы усилений за пропущенные волны: сколько уже сделано и сколько всего (`perkChoice.catchUp`)
+struct CatchUp: Codable, Equatable {
+    var taken = 0
+    let total: Int
 }
 
 /// Отрезок забега — одна сцена: что записать в историю и счётчики в её конце
@@ -132,6 +140,7 @@ extension RunState {
         tools = save.tools
         if let seed = save.seed { self.seed = seed }
         encounterWave = save.encounterWave
+        catchUp = save.catchUp
         resumed = Resumed(hp: save.hp, weapons: save.weapons, weaponIndex: save.weaponIndex)
     }
 }
@@ -170,7 +179,8 @@ enum RunSaveStore {
         guard var save = current() else { return nil }
         let run = RunState(save: save)
         if let segment = save.segment {
-            run.close(segment, died: false)
+            // Закрыли, не убив никого (выбирали усиления), — в истории такому забегу делать нечего, как при выходе из паузы
+            run.close(segment, died: false, record: segment.kills > 0)
             save.segment = nil
         }
         clear()

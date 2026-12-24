@@ -171,7 +171,10 @@ final class RunSaveTests: XCTestCase {
     func testBossChainContinues() throws {
         try skipIfOff()
         let boss = GameRules.current.waves.bossEvery
-        let scene = start(wave: boss)
+        // Забег начат раньше: на волне босса он не новый, усиления за пропущенные волны (`catchUp`) ни при чём
+        let run = RunState()
+        run.firstWave = 1
+        let scene = start(wave: boss, run: run)
         scene.waves.debugHold = true
         scene.run.afterBoss = boss
         scene.gainPerk(RunPerk.allCases[0], source: "boss")

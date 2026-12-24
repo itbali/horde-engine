@@ -93,7 +93,7 @@
     "specTiers": [30, 100],
     "respecCosts": [1500, 5000]
   },
-  "perkChoice": {"first": 2, "every": 3, "afterBoss": true, "evolutionBoost": 2},
+  "perkChoice": {"first": 2, "every": 3, "afterBoss": true, "evolutionBoost": 2, "catchUp": {"everyWaves": 6, "max": 6}},
   "perkCaps": {"damageMult": 4, "fireRateMult": 2.2, "critChance": 0.75, "dodge": 0.45, "moveSpeedMult": 1.35, "onKillBlastChance": 0.4, "reloadMult": 0.4, "abilityCooldownMult": 0.5},
   "resumeRun": true,
   "slowMotion": {

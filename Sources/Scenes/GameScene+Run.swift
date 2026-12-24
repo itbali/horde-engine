@@ -66,7 +66,9 @@ extension GameScene {
         #if DEBUG
         if Bench.bot != nil { return }
         #endif
-        var rng = run.dice("perks", wave: waves.wave)
+        // У усилений за пропущенные волны свой ряд на каждый выбор: продолженный забег не покажет карточки первого окна ещё раз
+        let stream = source == Self.catchUpSource ? "perks.catchUp.\(run.catchUp?.taken ?? 0)" : "perks"
+        var rng = run.dice(stream, wave: waves.wave)
         let offer = RunPerk.roll(taken: run.perks, loadout: weaponLoadout, tools: run.tools, using: &rng)
         run.pending = PendingOffer(perks: offer.map(\.rawValue), source: source)
         // Отложенное показано — дальше как все; в этом же окне можно отложить снова
@@ -94,7 +96,8 @@ extension GameScene {
         let offer = (run.pending?.perks ?? []).compactMap(RunPerk.init(rawValue:))
         guard !offer.isEmpty || evolution != nil else { run.pending = nil; next(); return }
         let choice = PerkChoiceOverlay(sceneSize: size, perks: offer, taken: run.perks, loadout: weaponLoadout, evolution: evolution, tools: perkToolItems,
-                                       held: run.tools.held, coins: purse)
+                                       held: run.tools.held, coins: purse,
+                                       step: source == Self.catchUpSource ? run.catchUp.map { ($0.taken + 1, $0.total) } : nil)
         let finish: () -> Void = { [weak self, weak choice] in
             self?.run.pending = nil
             choice?.removeFromParent()
@@ -116,6 +119,41 @@ extension GameScene {
             self.showPerkChoice(source: source, then: next)
         }
         presentOverlay(choice)
+    }
+
+    // MARK: Усиления за пропущенные волны (`rules.json` → `perkChoice.catchUp`)
+
+    static let catchUpSource = "catch_up"
+
+    /// Сколько выборов положено этому забегу; nil — нисколько. Только для нового обычного забега (не день и не неделя): в продолжении и в новой
+    /// сцене того же забега усиления уже есть, а «Волна заново» после гибели их теряет — это новый забег
+    func catchUpForNewRun() -> CatchUp? {
+        guard isOwnRun, let count = catchUpRule?.count(startWave: startWave), count > 0 else { return nil }
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if Sandbox.isActive || ["-demoZoo", "-demoNavTest", "-demoStand", "-demoScreen", "-demoBoss"].contains(where: args.contains) { return nil }
+        #endif
+        return CatchUp(total: count)
+    }
+
+    /// Окна выбора подряд; волна стоит. Сделанный выбор и карточки следующего пишутся вместе: закрыть игру — ни повтора, ни потери
+    func showCatchUp() {
+        showPerkChoice(source: Self.catchUpSource) { [weak self] in
+            guard let self, var progress = self.run.catchUp else { return }
+            progress.taken += 1
+            self.run.catchUp = progress.taken < progress.total ? progress : nil
+            guard self.run.catchUp == nil else { self.showCatchUp(); return }
+            self.dismissOverlay()
+            // Под окнами этого было не увидеть
+            self.announceMap()
+            self.announceField()
+        }
+    }
+
+    /// Название карты в начале забега (если пакет его задал)
+    func announceMap() {
+        guard state == .playing, let title = biome.title else { return }
+        hud.showBanner(L(title), color: DialogOverlay.gold, duration: 2)
     }
 
     // MARK: Перевыбор усилений (`rules.json` → `perkTools`)

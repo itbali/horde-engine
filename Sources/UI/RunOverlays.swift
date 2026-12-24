@@ -1054,6 +1054,9 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
     /// Какой инструмент ждёт карточку
     private(set) var armed: PerkTool?
     private var hint: SKLabelNode!
+    private let restHint: String
+    private let tapsFrom: TimeInterval
+    private static let secondLook: TimeInterval = 0.35
 
     /// Кнопка инструмента: сколько раз осталось и сколько стоит
     struct Tool {
@@ -1063,11 +1066,16 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
         let enabled: Bool
     }
 
+    /// `step` — который это выбор из скольких подряд
     init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], loadout: [WeaponType] = [], evolution: WeaponEvolution.Offer? = nil, tools: [Tool] = [],
-         held: String? = nil, coins: Int = 0) {
+         held: String? = nil, coins: Int = 0, step: (number: Int, total: Int)? = nil) {
+        let lasts = L("Lasts until the end of the run")
+        // Окна подряд: второе касание быстрого двойного не должно выбрать карточку, которую ещё не видели
+        tapsFrom = (step?.number ?? 1) > 1 ? CACurrentMediaTime() + Self.secondLook : 0
+        restHint = step.map { $0.total > 1 ? L("Boost %d of %d", $0.number, $0.total) + "  ·  " + lasts : lasts } ?? lasts
         super.init(sceneSize: sceneSize, dim: 0.8)
         addLabel(L("CHOOSE A BOOST"), y: top - 45, size: 28, bold: true, color: DialogOverlay.gold)
-        hint = addLabel(Self.baseHint, y: top - 75, size: 12, color: Skin.ink(0.7, alpha: 1))
+        hint = addLabel(restHint, y: top - 75, size: 12, color: Skin.ink(0.7, alpha: 1))
         // С кнопками под карточками карточки ниже и стоят выше
         var cardSize = ChoiceCard.size(self.sceneSize), centerY = -cardSize.height * 0.12
         if !tools.isEmpty {
@@ -1100,8 +1108,6 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
         }
         addTools(tools, coins: coins)
     }
-
-    private static var baseHint: String { L("Lasts until the end of the run") }
 
     /// Ряд под карточками: «ПЕРЕМЕШАТЬ ×2 · 50», справа сверху — сколько монет
     private func addTools(_ tools: [Tool], coins: Int) {
@@ -1138,13 +1144,13 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
         switch armed {
         case .ban: hint.text = L("Tap a card to remove it from this run")
         case .hold: hint.text = L("Tap a card to see it again next time")
-        default: hint.text = Self.baseHint
+        default: hint.text = restHint
         }
         hint.fontColor = armed == nil ? Skin.ink(0.7, alpha: 1) : DialogOverlay.gold
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let point = touches.first?.location(in: self) else { return }
+        guard CACurrentMediaTime() >= tapsFrom, let point = touches.first?.location(in: self) else { return }
         for (index, card) in cards.enumerated()
         where abs(point.x - card.node.position.x) < card.size.width / 2 && abs(point.y - card.node.position.y) < card.size.height / 2 {
             choose(index)

@@ -12,8 +12,9 @@ extension GameScene {
         return true
     }
 
-    /// Есть что продолжать: пройдена хотя бы волна или взято усиление. Иначе новый забег ничем не хуже
-    private var isWorthResuming: Bool { nextWave > (run.firstWave ?? startWave) || !run.perks.isEmpty }
+    /// Есть что продолжать: пройдена хотя бы волна, взято усиление или идёт выбор на старте (закрыть игру — не новые карточки).
+    /// Иначе новый забег ничем не хуже
+    private var isWorthResuming: Bool { nextWave > (run.firstWave ?? startWave) || !run.perks.isEmpty || run.catchUp != nil }
 
     /// Волна, с которой продолжать: пройденная уже позади, начатая — заново
     private var nextWave: Int {
@@ -39,7 +40,7 @@ extension GameScene {
                        goalDone: run.goalDone, firstWave: run.firstWave ?? startWave, countedForWeekly: run.countedForWeekly,
                        revived: run.revived, pending: run.pending, afterBoss: run.afterBoss, tools: run.tools,
                        kills: run.kills, coins: run.coins, bosses: run.bosses, seconds: run.seconds, segment: closed ? nil : segment,
-                       seed: run.seed, encounterWave: run.encounterWave)
+                       seed: run.seed, encounterWave: run.encounterWave, catchUp: run.catchUp)
     }
 
     /// Что эта сцена добавит в историю
@@ -73,7 +74,7 @@ extension GameScene {
         return scene
     }
 
-    /// Недобранный выбор (усиление, класс, ветка) — до первой волны
+    /// Недобранный выбор (усиление, класс, ветка) и усиления за пропущенные волны — до первой волны
     func finishPendingChoices() {
         if let boss = run.afterBoss {
             showBossChoices(wave: boss, resumed: true) { [weak self] in
@@ -81,6 +82,8 @@ extension GameScene {
                 self?.dismissOverlay()
                 self?.saveRun()
             }
+        } else if run.catchUp != nil {
+            showCatchUp()
         } else if let pending = run.pending {
             showPerkChoice(source: pending.source) { [weak self] in self?.dismissOverlay() }
         }

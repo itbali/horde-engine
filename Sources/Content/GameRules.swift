@@ -59,6 +59,16 @@ struct GameRules: Decodable {
         let afterBoss: Bool?
         /// Во сколько раз чаще выпадают усиления, которых не хватает для эволюции оружия в руках (нет — не чаще)
         var evolutionBoost: Double? = nil
+        /// Усиления за пропущенные волны: новый забег сразу с дальней волны начинается с нескольких выборов подряд
+        var catchUp: CatchUp? = nil
+
+        /// Один выбор за каждые `everyWaves` пропущенных волн, но не больше `max`
+        struct CatchUp: Decodable {
+            let everyWaves: Int
+            let max: Int
+
+            func count(startWave: Int) -> Int { min(max, Swift.max(0, startWave - 1) / everyWaves) }
+        }
 
         /// Есть ли выбор после волны; на волне босса — один, а не два подряд
         func isDue(after wave: Int, boss: Bool) -> Bool {
@@ -411,6 +421,7 @@ struct GameRules: Decodable {
         if drops.items.boss.min < 1 || drops.items.boss.max < drops.items.boss.min { throw bad("drops.items.boss: 1 ≤ min ≤ max") }
         if weaponMastery.thresholds.isEmpty || classMastery.thresholds.isEmpty { throw bad("пороги мастерства пусты") }
         if let c = perkChoice, c.first < 1 || c.every < 1 { throw bad("perkChoice: first и every — не меньше 1") }
+        if let c = perkChoice?.catchUp, c.everyWaves < 1 || c.max < 1 { throw bad("perkChoice.catchUp: everyWaves и max — не меньше 1") }
         for tool in PerkTool.allCases {
             guard let rule = perkTools?.rule(tool) else { continue }
             if rule.perRun < 1 || (rule.free ?? 0) < 0 || (rule.growth ?? 1) < 1 {
