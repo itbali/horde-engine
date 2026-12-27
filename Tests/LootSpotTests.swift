@@ -185,7 +185,7 @@ final class LootSpotTests: XCTestCase {
                     if !NavField.isFree(p, radius: hero, world: scene.physicsWorld) { stuck += 1 }
                     let drop = DropEntity(kind: .coin(1), position: p)
                     scene.addDrop(drop)
-                    XCTAssertTrue(NavField.isFree(drop.position, radius: hero, world: scene.physicsWorld, points: 24), "\(item.name) \(share)")
+                    XCTAssertTrue(NavField.isFree(drop.position, radius: hero - 1, world: scene.physicsWorld, points: 48), "\(item.name) \(share) → \(drop.position), препятствие \(node.position), герой \(scene.player.position)")
                     XCTAssertLessThan(distance(drop.position, p), max(size.width, size.height) / 2 + 60, "\(item.name) \(share): далеко")
                     XCTAssertNotEqual(NavField.shared.isReached(drop.position), nil, item.name)
                 }

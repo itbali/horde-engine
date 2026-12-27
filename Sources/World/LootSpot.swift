@@ -3,7 +3,7 @@ import SpriteKit
 /// Где лежать добыче. Враг мог погибнуть внутри препятствия, а ящик поддержки — появиться в стене: такую добычу не подобрать
 /// (вещи не притягиваются, монеты — только рядом). Точка сдвигается на ближайшую, где герой может встать и куда есть дорога
 enum LootSpot {
-    /// Радиус тела героя и запас: в щель, куда он протиснулся бы вплотную, добычу не кладём
+    /// Радиус тела героя и запас (с ним 16 точек по кругу не пропустят угол, который задел бы тело): в щель, куда он протиснулся бы вплотную, добычу не кладём
     static let radius = GameConfig.playerHeight * GameConfig.playerBodyAspect * 0.4 + 4
     /// Шаг поиска: меньше тела героя, поэтому тонкую стену между соседними точками не пропустить
     static let step: CGFloat = 18
@@ -35,7 +35,7 @@ enum LootSpot {
             if let free = known[c] { return free }
             let at = point(c)
             let inside = c == Cell(x: 0, y: 0) || area?.contains(at) ?? true
-            let free = inside && NavField.isFree(at, radius: radius, world: world)
+            let free = inside && NavField.isFree(at, radius: radius, world: world, points: 16)
             known[c] = free
             return free
         }
