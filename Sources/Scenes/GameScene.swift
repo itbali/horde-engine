@@ -96,7 +96,7 @@ final class GameScene: SKScene {
     /// Задача, гость или тайник этой волны (`GameScene+Encounters`)
     var encounter: Encounter?
     /// Мини-карта, в которой сейчас герой (`GameScene+Dungeon`): волна на это время замерла
-    var dungeon: Dungeon?
+    var dungeon: Dungeon? { didSet { player?.barsOverWalls = dungeon != nil } }
 
     // MARK: Оружие, навыки, рывок
 

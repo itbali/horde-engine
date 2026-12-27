@@ -681,19 +681,19 @@ final class HUDNode: SKNode {
         // Длинный тост (навык класса по-немецки) — не шире экрана
         label.fit(width: sceneSize.width - 90)
 
-        let icon = SKSpriteNode(texture: texture)
-        icon.isHidden = texture == nil
-        icon.size = CGSize(width: 24, height: 24)
-
-        let width = label.frame.width + 46
+        // Без значка места под него нет: текст по центру
+        let width = label.frame.width + (texture == nil ? 28 : 46)
         let back = SKShapeNode(rectOf: CGSize(width: width, height: 32), cornerRadius: 6)
         back.fillColor = Skin.ink(0.08, alpha: 0.8)
         back.strokeColor = Skin.ink(1, alpha: 0.2)
         toast.addChild(back)
 
-        icon.position = CGPoint(x: -width / 2 + 20, y: 0)
-        toast.addChild(icon)
-        label.position = CGPoint(x: -width / 2 + 38, y: 0)
+        if let texture {
+            let icon = SKSpriteNode(texture: texture, size: CGSize(width: 24, height: 24))
+            icon.position = CGPoint(x: -width / 2 + 20, y: 0)
+            toast.addChild(icon)
+        }
+        label.position = CGPoint(x: -width / 2 + (texture == nil ? 14 : 38), y: 0)
         toast.addChild(label)
 
         // Несколько тостов сразу (лут босса — 2–4 вещи) встают столбиком, а не друг на друга

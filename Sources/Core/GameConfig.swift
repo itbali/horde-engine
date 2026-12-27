@@ -39,6 +39,10 @@ enum GameConfig {
         static let player: CGFloat = 20
         static let projectiles: CGFloat = 30
         static let effects: CGFloat = 40
+        /// Стены мини-карт: поверх бойцов и вспышек; тьма снаружи — слоем ниже
+        static let walls: CGFloat = 61
+        /// Дальняя (верхняя) стена — позади бойцов
+        static let backWall: CGFloat = obstacles - 1
         static let hud: CGFloat = 1000
     }
 

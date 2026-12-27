@@ -272,6 +272,53 @@ final class DungeonTests: XCTestCase {
         }
     }
 
+    /// Верхняя стена и тьма за ней — позади бойцов, остальные — поверх; полоски героя выше любой стены
+    func testFarWallStandsBehindFighters() throws {
+        let arena = CGRect(x: -850, y: -600, width: 1700, height: 1200)
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { $0.fill(CGRect(x: 0, y: 0, width: 40, height: 40)) }
+        let texture = SKTexture(image: image)
+        let sprites = GameScene.walls(around: arena, texture: texture).children.compactMap { $0 as? SKSpriteNode }
+        func layers(_ x: CGFloat, _ y: CGFloat) -> (wall: CGFloat, shade: CGFloat)? {
+            let here = sprites.filter { $0.frame.contains(CGPoint(x: x, y: y)) }
+            guard let wall = here.filter({ $0.texture === texture }).map(\.zPosition).max(), let shade = here.filter({ $0.texture !== texture }).map(\.zPosition).max() else { return nil }
+            return (wall, shade)
+        }
+        let top = try XCTUnwrap(layers(0, arena.maxY + 20))
+        XCTAssertLessThan(top.shade, top.wall)
+        XCTAssertLessThan(top.wall, GameConfig.Z.obstacles, "ниже препятствий, добычи и бойцов")
+        XCTAssertGreaterThan(top.shade, GameConfig.Z.props, "но закрывает землю")
+        for (x, y) in [(CGFloat(0), arena.minY - 20), (arena.minX - 20, 0), (arena.maxX + 20, 0)] {
+            let side = try XCTUnwrap(layers(x, y))
+            XCTAssertLessThan(side.shade, side.wall)
+            XCTAssertGreaterThan(side.shade, GameConfig.Z.effects)
+        }
+
+        let (scene, def) = try start()
+        XCTAssertFalse(scene.player.barsOverWalls)
+        let d = try enter(scene, def)
+        let bars = try XCTUnwrap(scene.player.childNode(withName: "bars"))
+        XCTAssertGreaterThan(scene.player.zPosition + bars.zPosition, GameConfig.Z.walls)
+        clear(scene, d)
+        scene.leaveDungeon()
+        XCTAssertEqual(bars.zPosition, 0, "наверху — как было")
+    }
+
+    /// Подсказка без значка: текст по центру плашки, со значком — справа от него
+    func testToastWithoutIconIsCentered() throws {
+        let (scene, _) = try start()
+        func toast(_ texture: SKTexture?) throws -> SKNode {
+            let before = Set(scene.hud.children.map(ObjectIdentifier.init))
+            scene.hud.showToast(texture: texture, text: "Go deeper or leave with the loot")
+            return try XCTUnwrap(scene.hud.children.first { !before.contains(ObjectIdentifier($0)) })
+        }
+        func label(_ node: SKNode) throws -> CGRect { try XCTUnwrap(node.children.compactMap { $0 as? SKLabelNode }.first).frame }
+        let plain = try toast(nil), icon = try toast(MenuAmbience.dotTexture)
+        XCTAssertEqual(try label(plain).midX, 0, accuracy: 1)
+        XCTAssertTrue(plain.children.compactMap { $0 as? SKSpriteNode }.isEmpty)
+        let sprite = try XCTUnwrap(icon.children.compactMap { $0 as? SKSpriteNode }.first)
+        XCTAssertGreaterThan(try label(icon).minX, sprite.frame.maxX)
+    }
+
     /// На зачищенном этаже нет ни волны, ни ящиков поддержки: стоять там и копить монеты нельзя
     func testClearedFloorIsNotAFarm() throws {
         let (scene, def) = try start()

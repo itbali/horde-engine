@@ -166,18 +166,20 @@ extension GameScene {
         Haptics.medium()
     }
 
-    /// Стены по краю: толстые тела, чтобы их не проскочили, тьма снаружи и картинка пакета вдоль края
+    /// Стены по краю: толстые тела, чтобы их не проскочили, тьма снаружи и картинка пакета вдоль края. Верхняя стена — дальняя:
+    /// она позади бойцов, иначе герой у края уходил бы под неё по грудь; остальные — поверх
     static func walls(around arena: CGRect, texture: SKTexture?) -> SKNode {
         let root = SKNode(), thick: CGFloat = 200, dark: CGFloat = 3000
-        let sides: [(rect: CGRect, shade: CGRect)] = [
+        let front = GameConfig.Z.walls, back = GameConfig.Z.backWall
+        let sides: [(rect: CGRect, shade: CGRect, z: CGFloat)] = [
             (CGRect(x: arena.minX - thick, y: arena.maxY, width: arena.width + 2 * thick, height: thick),
-             CGRect(x: arena.minX - dark, y: arena.maxY, width: arena.width + 2 * dark, height: dark)),
+             CGRect(x: arena.minX - dark, y: arena.maxY, width: arena.width + 2 * dark, height: dark), back),
             (CGRect(x: arena.minX - thick, y: arena.minY - thick, width: arena.width + 2 * thick, height: thick),
-             CGRect(x: arena.minX - dark, y: arena.minY - dark, width: arena.width + 2 * dark, height: dark)),
+             CGRect(x: arena.minX - dark, y: arena.minY - dark, width: arena.width + 2 * dark, height: dark), front),
             (CGRect(x: arena.minX - thick, y: arena.minY, width: thick, height: arena.height),
-             CGRect(x: arena.minX - dark, y: arena.minY, width: dark, height: arena.height)),
+             CGRect(x: arena.minX - dark, y: arena.minY, width: dark, height: arena.height), front),
             (CGRect(x: arena.maxX, y: arena.minY, width: thick, height: arena.height),
-             CGRect(x: arena.maxX, y: arena.minY, width: dark, height: arena.height)),
+             CGRect(x: arena.maxX, y: arena.minY, width: dark, height: arena.height), front),
         ]
         for side in sides {
             let wall = SKNode()
@@ -189,25 +191,25 @@ extension GameScene {
             root.addChild(wall)
             let shade = SKSpriteNode(color: SKColor(red: 0.03, green: 0.025, blue: 0.03, alpha: 1), size: side.shade.size)
             shade.position = CGPoint(x: side.shade.midX, y: side.shade.midY)
-            shade.zPosition = GameConfig.Z.effects + 20
+            shade.zPosition = side.z - 1
             root.addChild(shade)
         }
         guard let texture else { return root }
         let height: CGFloat = 130, width = height * texture.size().width / max(1, texture.size().height)
         /// `along` — размер картинки вдоль края: в ряду это ширина, в столбике высота, иначе широкая картинка оставит щели
-        func row(from a: CGPoint, to b: CGPoint, along: CGFloat) {
+        func row(from a: CGPoint, to b: CGPoint, along: CGFloat, z: CGFloat = front) {
             let count = max(2, Int((hypot(b.x - a.x, b.y - a.y) / (along * 0.8)).rounded(.up)))
             for i in 0...count {
                 let t = CGFloat(i) / CGFloat(count)
                 let node = SKSpriteNode(texture: texture, size: CGSize(width: width, height: height))
                 node.position = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
                 node.xScale = i % 2 == 0 ? 1 : -1
-                node.zPosition = GameConfig.Z.effects + 21
+                node.zPosition = z
                 root.addChild(node)
             }
         }
         let edge = arena.insetBy(dx: -width * 0.3, dy: -height * 0.3)
-        row(from: CGPoint(x: edge.minX, y: edge.maxY), to: CGPoint(x: edge.maxX, y: edge.maxY), along: width)
+        row(from: CGPoint(x: edge.minX, y: edge.maxY), to: CGPoint(x: edge.maxX, y: edge.maxY), along: width, z: back)
         row(from: CGPoint(x: edge.minX, y: edge.minY), to: CGPoint(x: edge.minX, y: edge.maxY), along: height)
         row(from: CGPoint(x: edge.maxX, y: edge.minY), to: CGPoint(x: edge.maxX, y: edge.maxY), along: height)
         row(from: CGPoint(x: edge.minX, y: edge.minY), to: CGPoint(x: edge.maxX, y: edge.minY), along: width)

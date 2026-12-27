@@ -146,11 +146,19 @@ extension GameScene {
     }
 
     /// Демо-прогон (`-demoRun`): цикл 5 с — бег вправо, стойка, бег влево, стойка;
-    /// `-demoStraight` — бег вправо без остановки (покадровая проверка бега со стрельбой)
+    /// `-demoStraight` — бег вправо без остановки (покадровая проверка бега со стрельбой); `-demoStraight up` — вверх (`down`, `left`)
     func demoInput() -> CGVector? {
         if let pilot = Bench.pilot { return pilot.steer(self) }
         guard ProcessInfo.processInfo.arguments.contains("-demoRun"), joystick.trackedTouch == nil else { return nil }
-        if ProcessInfo.processInfo.arguments.contains("-demoStraight") { return CGVector(dx: 1, dy: 0) }
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-demoStraight") {
+            switch i + 1 < args.count ? args[i + 1] : "" {
+            case "up": return CGVector(dx: 0, dy: 1)
+            case "down": return CGVector(dx: 0, dy: -1)
+            case "left": return CGVector(dx: -1, dy: 0)
+            default: return CGVector(dx: 1, dy: 0)
+            }
+        }
         // `-demoCircle` — бег по большому кругу (~0,6 рад/с): грубое подобие живого игрока, который уводит орду
         // за собой (замер ведьмы на поздних волнах, 2.1)
         if ProcessInfo.processInfo.arguments.contains("-demoCircle") {

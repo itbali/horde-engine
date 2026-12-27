@@ -48,6 +48,12 @@ final class PlayerEntity: Entity {
     /// Папки замахов в крови: их кадры готовит фон (`Prewarm`), вход в забег не ждёт
     let woundedFolders: [String]
     /// Полоска HP над головой (как в 2.0.1): серая подложка + зелёная заливка
+    /// Полоски здоровья и перезарядки
+    private let bars = SKNode()
+    /// Полоски поверх стен: в мини-карте герой у боковой стены уходил под неё вместе со здоровьем
+    var barsOverWalls = false {
+        didSet { bars.zPosition = barsOverWalls ? GameConfig.Z.walls + 5 - GameConfig.Z.player : 0 }
+    }
     private let hpBarFill: SKSpriteNode
     private let reloadBack = SKSpriteNode(color: SKColor(white: 0.12, alpha: 0.9), size: .zero)
     private let reloadFill = SKSpriteNode(color: SKColor(red: 1, green: 0.72, blue: 0.2, alpha: 1), size: .zero)
@@ -263,11 +269,13 @@ final class PlayerEntity: Entity {
         let hpBarBack = SKSpriteNode(color: SKColor(white: 0.18, alpha: 1), size: hpBarFill.size)
         hpBarBack.position = CGPoint(x: 0, y: hpBarY)
         hpBarBack.zPosition = 5
-        addChild(hpBarBack)
+        bars.name = "bars"
+        addChild(bars)
+        bars.addChild(hpBarBack)
         hpBarFill.anchorPoint = CGPoint(x: 0, y: 0.5)
         hpBarFill.position = CGPoint(x: -hpBarWidth / 2, y: hpBarY)
         hpBarFill.zPosition = 6
-        addChild(hpBarFill)
+        bars.addChild(hpBarFill)
 
         // Перезарядка — полоска под полоской здоровья: смотреть в угол экрана посреди боя некогда
         reloadBack.size = CGSize(width: hpBarWidth, height: GameConfig.playerHeight * 0.08)
@@ -279,7 +287,7 @@ final class PlayerEntity: Entity {
         reloadFill.position = CGPoint(x: -hpBarWidth / 2, y: 0)
         reloadFill.zPosition = 1
         reloadBack.addChild(reloadFill)
-        addChild(reloadBack)
+        bars.addChild(reloadBack)
 
         // Физика: тяжёлый круг у ног — толпа не сдвигает игрока
         let physics = SKPhysicsBody(circleOfRadius: body.width * 0.4)
