@@ -397,14 +397,14 @@ final class ArmoryScene: SKScene, FocusHost {
             let textColor = owned ? Skin.ink(0.92, alpha: 1) : Self.grey
             let reload = String(format: "%.1fs", (s.reload * 10).rounded(.toNearestOrEven) / 10)
             let damage = L("DMG") + ": \(s.damage)", magazine = L("MAG") + ": \(s.magazine)"
-            // Вторая колонка обеих строк — с одной позиции, даже если подпись магазина в языке пакета длиннее
-            let column = max(10, (weapon.def.melee == nil ? max(damage.count, magazine.count) : damage.count) + 2)
+            // Вторая строка: у ближнего боя магазина нет (бьёт без счёта) — дуга и дальность удара, как в `weapons.json`
+            let second = weapon.def.melee.map { (L("ARC") + ": \(Int($0.arc))°", L("RANGE") + ": \(weapon.packRange)") }
+                ?? (magazine, L("RLD") + ": \(reload)")
+            // Вторая колонка обеих строк — с одной позиции, даже если подпись первой в языке пакета длиннее
+            let column = max(10, max(damage.count, second.0.count) + 2)
             func pad(_ text: String) -> String { text.padding(toLength: column, withPad: " ", startingAt: 0) }
-            // Ближний бой: магазина нет (бьёт без счёта) — только дуга удара
-            let second = weapon.def.melee.map { L("ARC") + ": \(Int($0.arc))°" }
-                ?? pad(magazine) + L("RLD") + ": \(reload)"
             for (line, y) in [(pad(damage) + L("RPM") + ": \(weapon.rpm)", CGFloat(3.6)),
-                              (second, CGFloat(-9.8))] {
+                              (pad(second.0) + second.1, CGFloat(-9.8))] {
                 let text = label(line, size: 9.5, bold: false, color: textColor)
                 text.position = CGPoint(x: left + 74, y: y)
                 text.zPosition = 2

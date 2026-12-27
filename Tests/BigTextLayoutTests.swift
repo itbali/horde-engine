@@ -52,3 +52,8 @@ final class BigTextClassTests: ClassProgressTests {
     override func setUp() { super.setUp(); Comfort.set(true) }
     override func tearDown() { Comfort.set(false); super.tearDown() }
 }
+
+final class BigTextWeaponCardTests: WeaponCardTests {
+    override func setUp() { super.setUp(); Comfort.set(true) }
+    override func tearDown() { Comfort.set(false); super.tearDown() }
+}

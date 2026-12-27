@@ -861,5 +861,7 @@
  "Reach wave %d in a normal run to unlock": "Se abre al llegar a la oleada %d en una partida normal",
  "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Este héroe es igual para todos. Tu equipo y tus mejoras te esperan fuera.",
  "+%d%% damage": "+%d%% de daño",
- "+%d%% attack speed": "+%d%% de velocidad de ataque"
+ "+%d%% attack speed": "+%d%% de velocidad de ataque",
+ "RANGE": "ALCANCE",
+ "Range %d → %d": "Alcance %d → %d"
 }

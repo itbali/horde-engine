@@ -861,5 +861,7 @@
  "Reach wave %d in a normal run to unlock": "Откроется, когда дойдёте до волны %d в обычном забеге",
  "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Этот герой у всех одинаковый. Ваши вещи и прокачка ждут вас снаружи.",
  "+%d%% damage": "+%d%% урона",
- "+%d%% attack speed": "+%d%% к скорости атаки"
+ "+%d%% attack speed": "+%d%% к скорости атаки",
+ "RANGE": "ДАЛЬНОСТЬ",
+ "Range %d → %d": "Дальность %d → %d"
 }

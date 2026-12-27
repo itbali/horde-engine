@@ -1094,8 +1094,12 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
         var picks: [() -> Void] = perks.map { perk in { [weak self] in self?.onSelect?(perk) } }
         if let evolution {
             let was = evolution.from.stats, now = evolution.to.stats
-            let lines = evolution.to.def.about.map { [L($0)] }
-                ?? [L("Damage %d → %d", was.damage * was.pellets, now.damage * now.pellets)]
+            // «100 → 125» не рвётся посередине, когда строка переносится
+            func growth(_ text: String) -> String { text.replacingOccurrences(of: " → ", with: "\u{A0}→\u{A0}") }
+            var lines = evolution.to.def.about.map { [L($0)] } ?? [growth(L("Damage %d → %d", was.damage * was.pellets, now.damage * now.pellets))]
+            if evolution.to.def.about == nil, let range = WeaponEvolution.rangeGain(evolution) {
+                lines.append(growth(L("Range %d → %d", range.was, range.now)))
+            }
             contents.append(ChoiceCard.Content(icon: SKSpriteNode(texture: AssetStore.texture(.weapons, evolution.to.iconName)),
                                                title: evolution.to.title, lines: lines, footer: L("EVOLUTION"),
                                                hint: L("Replaces: %@", evolution.from.title), accent: DialogOverlay.gold))

@@ -45,6 +45,8 @@ struct WeaponType: RawRepresentable, Hashable, CaseIterable, CustomStringConvert
     var price: Int { def.price }
     /// Выстрелов в минуту, как на карточке («RPM: 272»)
     var rpm: Int { Int(60.0 / stats.fireInterval) }
+    /// Дальность, как её записал пакет (`weapons.json` → `range`), без масштаба мира — для карточек
+    var packRange: Int { Int((stats.range / EnemyType.worldScale).rounded()) }
     var title: String { L(def.name) }
     var statusEffect: (kind: StatusKind, chance: Double, duration: TimeInterval)? {
         def.status.map { ($0.kind, $0.chance, $0.duration) }

@@ -278,6 +278,13 @@ enum WeaponEvolution {
         return out
     }
 
+    /// Дальность удара до и после, если выросла заметно (от 5%). Только ближний бой: стрельба и так бьёт за край экрана
+    static func rangeGain(_ offer: Offer) -> (was: Int, now: Int)? {
+        guard offer.from.def.melee != nil, offer.to.def.melee != nil else { return nil }
+        let was = offer.from.packRange, now = offer.to.packRange
+        return Double(now) >= Double(was) * 1.05 ? (was, now) : nil
+    }
+
     /// Готовая эволюция: взяты все усиления и пройдена волна
     static func ready(_ loadout: [WeaponType], taken: [RunPerk], wave: Int) -> Offer? {
         let ids = taken.map(\.rawValue)
