@@ -159,6 +159,44 @@ final class LootSpotTests: XCTestCase {
         }
     }
 
+    /// Настоящие препятствия пакета: тела — по непрозрачной части картинки, а не прямоугольники. Из середины каждого и из любой
+    /// точки вокруг добыча попадает туда, где герой встанет
+    func testEveryObstacleOfThePackLetsLootOut() throws {
+        let (scene, play) = try battle()
+        let start = scene.player.position
+        var seen = Set<String>(), stuck = 0
+        for biome in Biome.all {
+            for item in biome.obstacles where item.hp == nil && seen.insert("\(item.name)@\(item.scale)").inserted {
+                let texture = AssetStore.texture(.obstacles, item.name)
+                let scale = item.scale * EnemyType.worldScale
+                let size = CGSize(width: texture.size().width * scale, height: texture.size().height * scale)
+                guard let body = PropsManager.body(for: item.name, texture: texture, size: size) else { continue }
+                let node = SKNode()
+                node.position = CGPoint(x: start.x + 200 + size.width / 2, y: start.y)
+                node.physicsBody = body
+                scene.worldNode.addChild(node)
+                #if DEBUG
+                scene.props.debugBumpVersion()
+                #endif
+                scene.player.position = start
+                play(0.5) {}
+                for share in [CGPoint.zero, CGPoint(x: 0.3, y: 0.1), CGPoint(x: -0.25, y: -0.3), CGPoint(x: 0.1, y: 0.4)] {
+                    let p = CGPoint(x: node.position.x + share.x * size.width, y: node.position.y + share.y * size.height)
+                    if !NavField.isFree(p, radius: hero, world: scene.physicsWorld) { stuck += 1 }
+                    let drop = DropEntity(kind: .coin(1), position: p)
+                    scene.addDrop(drop)
+                    XCTAssertTrue(NavField.isFree(drop.position, radius: hero, world: scene.physicsWorld, points: 24), "\(item.name) \(share)")
+                    XCTAssertLessThan(distance(drop.position, p), max(size.width, size.height) / 2 + 60, "\(item.name) \(share): далеко")
+                    XCTAssertNotEqual(NavField.shared.isReached(drop.position), nil, item.name)
+                }
+                scene.drops.forEach { $0.removeFromParent() }
+                scene.drops.removeAll()
+                node.removeFromParent()
+            }
+        }
+        if !seen.isEmpty { XCTAssertGreaterThan(stuck, 0, "ни одна точка не попала в препятствие — проверка пустая") }
+    }
+
     /// Добыча из разбитого ящика лежит там, где стоял ящик
     func testCrateLootStaysWhereTheCrateWas() throws {
         let (scene, play) = try battle()
