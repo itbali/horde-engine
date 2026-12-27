@@ -45,6 +45,8 @@ final class PlayerEntity: Entity {
     let statuses = StatusEffectsComponent()
 
     let animator: CharacterAnimatorComponent
+    /// Папки замахов в крови: их кадры готовит фон (`Prewarm`), вход в забег не ждёт
+    let woundedFolders: [String]
     /// Полоска HP над головой (как в 2.0.1): серая подложка + зелёная заливка
     private let hpBarFill: SKSpriteNode
     private let reloadBack = SKSpriteNode(color: SKColor(white: 0.12, alpha: 0.9), size: .zero)
@@ -181,6 +183,7 @@ final class PlayerEntity: Entity {
         guard let frames = CharacterFrameSet.load(skin: skin) else {
             fatalError("Нет кадров персонажа: assets/characters/\(skin)")
         }
+        woundedFolders = CharacterAttack.folders(skin: skin).map { "characters/" + $0 + CharacterAttack.damagedSuffix }
         sprite = SKSpriteNode(texture: nil)
         // Якорь спрайта — на земле, поэтому ставим его туда, где были ноги прежнего
         // спрайта с якорем в центре: кольцо, физика и иконки статусов не сдвигаются
@@ -189,9 +192,7 @@ final class PlayerEntity: Entity {
             sprite: sprite,
             normal: frames,
             damaged: CharacterFrameSet.load(skin: skin + "_damage"),
-            // Общий замах и свои для оружия ближнего боя (`<скин>_attack_<id>`): у колуна — удар сверху, у пилы — тычок
-            attacks: ([skin + "_attack"] + GameContent.current.weapons.filter { $0.melee != nil }.map { skin + "_attack_" + $0.id })
-                .compactMap { CharacterFrameSet.load(skin: $0) },
+            attacks: CharacterAttack.folders(skin: skin).compactMap(CharacterAttack.load),
             characterHeight: GameConfig.playerHeight
         )
         // Ширина тела — по пропорциям персонажа, а не кадра: холст кадра шире из-за рук и ног в беге

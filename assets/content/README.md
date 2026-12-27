@@ -293,7 +293,7 @@
 | поле | по умолчанию | смысл |
 |---|---|---|
 | `title`, `card` | — | название («KNIGHT») и строки карточки выбора — ключи перевода |
-| `skin`, `ring` | `id`, — | кадры героя `characters/<skin>` (и `_attack`, `_damage`, `_death`), цвет класса |
+| `skin`, `ring` | `id`, — | кадры героя `characters/<skin>` (и `_attack`, `_attack_<оружие>`, `_damage`, `_death`), цвет класса. Ранен (удар или ≤ 35% здоровья) — бег и стойка из `<skin>_damage`, замах из `<skin>_attack…_damage`: та же анимация `attack`, столько же кадров, свой `meta.json`; нет папки — замах краснеет |
 | `passive` | — | бонусы: `maxHp`, `armor`, `damage`, `magazine` (прибавки), `speedMult`, `pickupMult`, `minionDurationMult`, `statusDurationMult` (множители), `regen` (HP/с) |
 | `perks` | [] | мастерство класса: `{"level": 3, "title", "details", "effect": {…}}`; `effect` — тот же блок, что у усилений забега (поля — ниже, «Эффект на статы») |
 | `specs` | [] | развилки: `id`, `tier` (один из `rules.json` → `progression.specTiers`; в демо 30 или 100), `parent` (для следующего яруса — ветка предыдущего), `name`, `description`, `stats` (поля `ItemStats`: `damage`, `fireRate`, `armor`, `maxHp`…), `skillNote`, `skill` (поля `SkillMod`: `slamFrenzy`, `mineRearm`, `wallTurret`, `cloudHeal`…); значок — `classes/spec_<id>` |

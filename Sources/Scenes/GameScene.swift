@@ -349,7 +349,7 @@ final class GameScene: SKScene {
         waves.onWaveCompleted = { [weak self] wave, wasBoss in self?.waveCompleted(wave, wasBoss: wasBoss) }
         if isOwnRun { ProgressionStore.reachWave(startWave) }
         PerfLog.startRun()
-        prewarm.schedule(wave: startWave)
+        prewarm.schedule(wave: startWave, hero: player.woundedFolders)
         #if DEBUG
         // `-demoLowHP` — 25% здоровья (окровавленный вид героя)
         if ProcessInfo.processInfo.arguments.contains("-demoLowHP") { player.debugSetHP(player.maxHP / 4) }

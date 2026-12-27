@@ -78,6 +78,31 @@ struct CharacterFrameSet {
     }
 }
 
+/// Нарисованный замах героя и он же в крови: папка `<замах>_damage`, та же анимация `attack` (необязательна)
+final class CharacterAttack {
+    let normal: CharacterFrameSet
+    /// Кадры в крови нужны не сразу: при входе в забег их готовит фон (`Prewarm`), здесь они берутся готовыми
+    private(set) lazy var damaged: CharacterFrameSet? = loadDamaged().flatMap { $0.animations["attack"]?.isEmpty == false ? $0 : nil }
+    private let loadDamaged: () -> CharacterFrameSet?
+
+    init(normal: CharacterFrameSet, damaged: @autoclosure @escaping () -> CharacterFrameSet?) {
+        self.normal = normal
+        loadDamaged = damaged
+    }
+
+    static let damagedSuffix = "_damage"
+
+    /// nil — такого замаха у скина нет
+    static func load(skin: String) -> CharacterAttack? {
+        CharacterFrameSet.load(skin: skin).map { CharacterAttack(normal: $0, damaged: CharacterFrameSet.load(skin: skin + damagedSuffix)) }
+    }
+
+    /// Общий замах скина и свои для оружия ближнего боя (`<скин>_attack_<id>`): у колуна — удар сверху, у пилы — тычок
+    static func folders(skin: String) -> [String] {
+        [skin + "_attack"] + GameContent.current.weapons.filter { $0.melee != nil }.map { skin + "_attack_" + $0.id }
+    }
+}
+
 /// Покадровая анимация персонажа: стойка на месте, бег в движении,
 /// вспышка окровавленным видом при уроне — кадр той же фазы, позы в наборах совпадают.
 /// Крутится в update (а не SKAction), поэтому на паузе стоит вместе с игрой.
@@ -96,8 +121,10 @@ final class CharacterAnimatorComponent: Component {
     private let damaged: CharacterFrameSet?
     /// Нарисованные замахи (`<скин>_attack`, `<скин>_attack_<оружие>`, анимация `attack`) — играют поверх бега
     /// и стойки; набор выбирается по оружию (`weapons` в meta набора)
-    private let attacks: [CharacterFrameSet]
-    private var attack: CharacterFrameSet?
+    private let attacks: [CharacterAttack]
+    private var attack: CharacterAttack?
+    /// Замах сейчас играет окровавленными кадрами
+    private var attackWounded = false
     private var attackIndex: Int?
     /// Во время замаха был ещё удар тем же оружием — по окончании замах сразу начнётся снова
     private var repeatAttack = false
@@ -114,9 +141,10 @@ final class CharacterAnimatorComponent: Component {
     /// Мало здоровья: окровавленный вид держится постоянно, а удар вспыхивает красным
     /// (наше; в 2.0.1/TS окровавленный вид был только вспышкой удара)
     var lowHealth = false
-    private var tinted = false
+    /// Сила красного оттенка на спрайте
+    private var tint: CGFloat = 0
 
-    init(sprite: SKSpriteNode, normal: CharacterFrameSet, damaged: CharacterFrameSet?, attacks: [CharacterFrameSet] = [],
+    init(sprite: SKSpriteNode, normal: CharacterFrameSet, damaged: CharacterFrameSet?, attacks: [CharacterAttack] = [],
          characterHeight: CGFloat) {
         self.sprite = sprite
         self.normal = normal
@@ -135,7 +163,7 @@ final class CharacterAnimatorComponent: Component {
     /// Удар нарисованными кадрами замаха, если они есть для этого оружия; true — играют (оружие в руках
     /// на это время прячется — оно уже нарисовано в кадрах)
     func playAttack(weapon: String, duration: TimeInterval) -> Bool {
-        guard let index = attacks.firstIndex(where: { $0.weapons.contains(weapon) && $0.animations["attack"]?.isEmpty == false })
+        guard let index = attacks.firstIndex(where: { $0.normal.weapons.contains(weapon) && $0.normal.animations["attack"]?.isEmpty == false })
         else { return false }
         // Частое оружие (пила бьёт каждые ~0,1 с, замах длится ≥ 0,24 с): пока тот же замах не доиграл, новый удар
         // его не перезапускает — иначе крутились бы только первые кадры
@@ -146,24 +174,41 @@ final class CharacterAnimatorComponent: Component {
         attackIndex = index
         attack = attacks[index]
         attackClock = (0, max(0.1, duration))
-        applyGeometry(attacks[index])
+        showAttack(attacks[index], wounded: showsBlood && attacks[index].damaged != nil)
         return true
     }
 
     var isAttacking: Bool { attackClock != nil }
 
+    /// Кровь видна: удар только что или мало здоровья
+    private var showsBlood: Bool { damageRemaining > 0 || lowHealth }
+
+    /// Красный оттенок при ударе: без окровавленных кадров — всегда, с ними — когда кровь уже постоянная
+    private func redden(hasBlood: Bool) {
+        let hurt = damageRemaining > 0
+        let value: CGFloat = hasBlood ? (hurt && lowHealth ? 0.4 : 0) : (hurt ? 0.55 : 0)
+        guard value != tint else { return }
+        tint = value
+        sprite.color = .red
+        sprite.colorBlendFactor = value
+    }
+
+    private func showAttack(_ attack: CharacterAttack, wounded: Bool) {
+        attackWounded = wounded
+        applyGeometry(wounded ? attack.damaged ?? attack.normal : attack.normal)
+    }
+
     func update(deltaTime dt: TimeInterval) {
-        if let clock = attackClock, let frames = attack?.animations["attack"] {
+        damageRemaining = max(0, damageRemaining - dt)
+        if let clock = attackClock, let attack {
+            // Обычный набор сменяется окровавленным и обратно посреди замаха: фаза общая, меняются только кадры
+            let hasBlood = showsBlood && attack.damaged != nil
+            if hasBlood != attackWounded { showAttack(attack, wounded: hasBlood) }
+            let frames = (hasBlood ? attack.damaged ?? attack.normal : attack.normal).animations["attack"] ?? []
             let elapsed = clock.elapsed + dt
-            damageRemaining = max(0, damageRemaining - dt)
             if elapsed < clock.duration {
                 attackClock = (elapsed, clock.duration)
-                let hurt = damageRemaining > 0
-                if hurt != tinted {
-                    tinted = hurt
-                    sprite.color = .red
-                    sprite.colorBlendFactor = hurt ? 0.55 : 0
-                }
+                redden(hasBlood: hasBlood)
                 sprite.texture = frames[min(frames.count - 1, Int(elapsed / clock.duration * Double(frames.count)))]
                 return
             }
@@ -186,22 +231,13 @@ final class CharacterAnimatorComponent: Component {
         let rate = (Self.fps[state] ?? 8) * (state == .run ? Double(min(max(speedFactor, 0.6), 1.6)) : 1)
         phase += dt * rate
 
-        damageRemaining = max(0, damageRemaining - dt)
-        let hurt = damageRemaining > 0
-        let bloodied = damaged != nil && lowHealth
-        let showDamaged = damaged != nil && (hurt || bloodied)
+        let showDamaged = damaged != nil && showsBlood
         let set = showDamaged ? (damaged ?? normal) : normal
         if showDamaged != showingDamaged {
             showingDamaged = showDamaged
             applyGeometry(set)
         }
-        // Красный оттенок при ударе: без окровавленных кадров — всегда, с ними — когда кровь уже постоянная
-        let tint = hurt && (damaged == nil || bloodied)
-        if tint != tinted {
-            tinted = tint
-            sprite.color = .red
-            sprite.colorBlendFactor = tint ? (damaged == nil ? 0.55 : 0.4) : 0
-        }
+        redden(hasBlood: showDamaged)
 
         let frames = set.frames(state.rawValue)
         guard !frames.isEmpty else { return }
@@ -220,7 +256,8 @@ final class CharacterAnimatorComponent: Component {
         repeatAttack = false
         damageRemaining = 0
         showingDamaged = false
-        tinted = false
+        attackWounded = false
+        tint = 0
         state = .idle
         phase = 0
         sprite.removeAllActions()

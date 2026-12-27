@@ -49,6 +49,19 @@ final class PackTests: XCTestCase {
         }
     }
 
+    /// Замах в крови (`<замах>_damage`) — тот же замах: анимация `attack`, столько же кадров, иначе набор молча не сыграет
+    func testWoundedAttacksMatch() throws {
+        for skin in Set(["hero"] + GameContent.current.classes.map(\.skin)).sorted() {
+            for folder in CharacterAttack.folders(skin: skin) {
+                let wounded = folder + CharacterAttack.damagedSuffix
+                guard AssetStore.data(subdirectory: "characters/" + wounded, "meta", ext: "json") != nil else { continue }
+                let own = try XCTUnwrap(CharacterFrameSet.load(skin: folder), "\(wounded): нет самого замаха \(folder)")
+                let hurt = try XCTUnwrap(CharacterFrameSet.load(skin: wounded), "\(wounded): битый meta.json или не хватает кадров")
+                XCTAssertEqual(hurt.animations["attack"]?.count, own.animations["attack"]?.count, wounded)
+            }
+        }
+    }
+
     /// Перевод (базы и каждого скина) держит те же спецификаторы формата, что и ключ: лишний или потерянный
     /// `%d`/`%@` в `L(key, args…)` — мусор на экране или падение `String(format:)`. «25% faster» без
     /// аргументов — не спецификатор (пробел как флаг не считаем)

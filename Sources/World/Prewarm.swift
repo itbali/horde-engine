@@ -14,9 +14,9 @@ final class Prewarm {
     /// Наборы, уже поставленные в очередь (папки внутри assets/)
     private var scheduledDirs = Set<String>()
 
-    /// Поставить в очередь всё нужное на волнах до `wave + lookahead`
-    func schedule(wave: Int) {
-        var dirs: [String] = []
+    /// Поставить в очередь всё нужное на волнах до `wave + lookahead`; `hero` — наборы героя, они первыми
+    func schedule(wave: Int, hero: [String] = []) {
+        var dirs = hero
         if scheduledDirs.isEmpty {
             dirs += Self.effectNames().map { "effects/" + $0 }
         }
