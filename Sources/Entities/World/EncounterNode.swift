@@ -101,10 +101,10 @@ final class EncounterNode: SKNode, DamageableTarget {
     }
 
     /// Предмет у верхнего края экрана — подпись не прячется под плашки, а сползает вниз, хоть под сам предмет: верх её не выше
-    /// `ceiling`, низ не ниже `floor` — там герой. Высоты — в мире
+    /// `ceiling`, низ не ниже `floor` — там герой. Предмет сам под кнопками — подпись висит под ним чуть поодаль. Высоты — в мире
     func placeSign(above floor: CGFloat, below ceiling: CGFloat) {
         guard let sign else { return }
-        sign.position.y = max(-signHome - sign.height, min(signHome, max(ceiling - sign.height, floor) - position.y))
+        sign.position.y = max(-signHome - sign.height - 140, min(signHome, max(ceiling - sign.height, floor) - position.y))
     }
 
     func removeRing() {

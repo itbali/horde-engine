@@ -102,6 +102,7 @@ extension GameScene {
         let marked = encounterMarkers
         hud.updateLootArrows((marked + (MetaStore.isOn(.lootArrows) ? lootMarkers() : [])).map { (offset($0.position), $0.color, $0.mark) },
                              pinned: marked.count)
+        hud.isUnderTitle = false
         hud.isChoosing = dungeon?.isCleared == true
         let task = taskLine
         hud.setTask(task?.text, icon: task?.icon, urgent: task?.urgent ?? false)

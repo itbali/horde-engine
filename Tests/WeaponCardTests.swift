@@ -130,7 +130,8 @@ class WeaponCardTests: XCTestCase {
                 for label in card.labels {
                     XCTAssertTrue(card.area.contains(label.calculateAccumulatedFrame()), "\(lang) \(size) «\(label.text ?? "")»")
                 }
-                XCTAssertGreaterThanOrEqual(smallest(card.labels), min(8, before), "\(lang) \(size) кнопок \(tools.count): без дальности \(before)")
+                // 8,25 — немецкая строка «Reichweite 100 → 125» целиком в ширину карточки на самом узком телефоне
+                XCTAssertGreaterThanOrEqual(smallest(card.labels), min(8.25, before), "\(lang) \(size) кнопок \(tools.count): без дальности \(before)")
             }
         }
     }

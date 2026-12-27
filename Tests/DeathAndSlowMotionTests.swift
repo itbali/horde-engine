@@ -156,6 +156,7 @@ class DeathAndSlowMotionTests: XCTestCase {
             let elapsed = scene.elapsed, ready = try XCTUnwrap(scene.overlay as? SecondChanceOverlay)
             play(20)
             XCTAssertEqual(scene.state, .overlay, "телефон ещё лежит")
+            XCTAssertTrue(scene.hud.isUnderTitle, "строки и значки под плашкой волны не спорят с заголовком")
             XCTAssertTrue(scene.worldNode.isPaused)
             XCTAssertEqual(scene.elapsed, elapsed)
             XCTAssertTrue(scene.run.revived)

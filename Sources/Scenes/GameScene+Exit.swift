@@ -190,9 +190,9 @@ extension GameScene {
         let ready = SecondChanceOverlay(sceneSize: size, shield: config.reviveShield)
         ready.onContinue = { [weak self] in self?.returnToFight() }
         presentOverlay(ready)
-        // Кадры HUD стоят вместе с боем: здоровье — уже новое, а строки цели и серии не спорят с заголовком
+        // Кадры HUD стоят вместе с боем: здоровье — уже новое, а строки под плашкой волны не спорят с заголовком
         refreshHUD()
-        hud.isChoosing = true
+        hud.isUnderTitle = true
         saveRun()
         Haptics.success()
     }

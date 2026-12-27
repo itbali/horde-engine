@@ -93,6 +93,8 @@ final class HUDNode: SKNode {
     /// Ячейки стволов лоадаута под полосой патронов (видны, если стволов больше одного)
     private var weaponSlots: [(frame: CGRect, back: SKShapeNode)] = []
     private var weaponSlotsLeft: CGFloat = 0
+    /// Миникарта, рюкзак и настройки (`depth(over:)`)
+    private var sidePlates: [CGRect] = []
     /// Рывок 2.0.1 (`DashButton`): полупрозрачный круг справа над навыками
     let dashButton: DashButton
     /// Стрелки у края экрана на врагов за кадром (`DirectionArrows`)
@@ -208,10 +210,14 @@ final class HUDNode: SKNode {
         settings.onTap = { [weak self] in self?.onPause?() }
         addChild(settings)
 
+        sidePlates = [backpack, settings].map { $0.calculateAccumulatedFrame() }
+
         // Миникарта
         minimap.position = CGPoint(x: left - 0.6 + Layout.minimapSize.width / 2,
                                    y: top(Layout.minimapTop + Layout.minimapSize.height / 2))
         addChild(minimap)
+        sidePlates.append(CGRect(x: minimap.position.x - Layout.minimapSize.width / 2, y: minimap.position.y - Layout.minimapSize.height / 2,
+                                 width: Layout.minimapSize.width, height: Layout.minimapSize.height))
 
         // Под счётчиком волны, по центру: цель забега и серия убийств (иконки `UIIcon`, текст с тенью).
         // Слева под миникартой их закрывала тестовая панель. Высота — в `layoutInfoRows`
@@ -472,8 +478,7 @@ final class HUDNode: SKNode {
         infoDepth = y
     }
 
-    /// Этаж мини-карты зачищен, герой выбирает ход: задача, цель забега и серия уступают место подписям ходов (`WorldSign`).
-    /// Так же — под окном второго шанса: его заголовок на том же месте
+    /// Этаж мини-карты зачищен, герой выбирает ход: задача, цель забега и серия уступают место подписям ходов (`WorldSign`)
     var isChoosing = false {
         didSet {
             guard isChoosing != oldValue else { return }
@@ -482,8 +487,28 @@ final class HUDNode: SKNode {
         }
     }
 
+    /// Окно второго шанса: его заголовок — на месте и этих строк, и значков состояний
+    var isUnderTitle = false {
+        didSet {
+            guard isUnderTitle != oldValue else { return }
+            isChoosing = isUnderTitle
+            statusRow.alpha = isUnderTitle ? 0 : 1
+        }
+    }
+
     /// Докуда сверху по центру экрана заняли плашка волны, строки под ней и значки состояний, точек
     var topDepth: CGFloat { sceneSize.height / 2 - top(infoDepth + (statusRow.children.isEmpty ? 0 : 24)) }
+
+    /// Докуда сверху занято над полосой экрана `span` (точек от середины по горизонтали). Под миникартой, рюкзаком, настройками
+    /// и ячейками стволов — глубже; к ним спуск начинается за 40 pt, чтобы подпись в мире не прыгала
+    func depth(over span: ClosedRange<CGFloat>) -> CGFloat {
+        var depth = topDepth
+        for plate in sidePlates + weaponSlots.map(\.back.frame) {
+            let gap = max(0, plate.minX - span.upperBound, span.lowerBound - plate.maxX)
+            depth = max(depth, topDepth + (sceneSize.height / 2 - plate.minY - topDepth) * max(0, 1 - gap / 40))
+        }
+        return depth
+    }
 
     /// Задача волны: «Удержать колодец  0:18»; `urgent` — время или прочность на исходе; nil — скрыть
     func setTask(_ text: String?, icon: String? = nil, urgent: Bool = false) {

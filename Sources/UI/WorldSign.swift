@@ -19,6 +19,8 @@ final class WorldSign: SKNode {
     private(set) var lines: [Line] = []
     /// Сколько места занимает вверх от своего нуля
     private(set) var height: CGFloat = 0
+    /// Половина ширины вместе с подложкой
+    private(set) var reach: CGFloat = 0
     private var width: CGFloat = 0
 
     /// `width` — единиц мира, шире строки не станут. То же самое второй раз ничего не стоит
@@ -54,6 +56,7 @@ final class WorldSign: SKNode {
         }
         height = y + 4
         guard let widest = rows.map(\.frame.width).max() else { return }
+        reach = widest / 2 + 10
         let plate = SKShapeNode(rect: CGRect(x: -widest / 2 - 10, y: -4, width: widest + 20, height: y + 8), cornerRadius: 8)
         plate.fillColor = Skin.ink(0.05, alpha: 0.5)
         plate.strokeColor = .clear

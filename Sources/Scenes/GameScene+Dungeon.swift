@@ -310,10 +310,13 @@ extension GameScene {
     /// Подписи ходов: оба видны целиком, когда герой между ними, даже на узком экране
     var signWidth: CGFloat { min(400, max(260, size.width * cameraZoom - 2 * 220 - 20)) }
 
-    /// Ход у верхнего края экрана: подпись — ниже плашек HUD, но не на герое
+    /// Ход у края экрана: подпись — ниже плашек и кнопок HUD, но не на герое
     func settleSign(_ node: EncounterNode) {
-        let middle = cameraNode.position.y
-        node.placeSign(above: middle + 75, below: middle + (size.height / 2 - hud.topDepth - 4) * cameraZoom)
+        let middle = cameraNode.position, reach = node.sign?.reach ?? 0, x = node.position.x - middle.x
+        let depth = hud.depth(over: (x - reach) / cameraZoom ... (x + reach) / cameraZoom)
+        // Герой сбоку от подписи — пусть спускается и ниже его головы
+        let beside = max(0, abs(x) - reach - 30)
+        node.placeSign(above: middle.y + 75 - beside * 6, below: middle.y + (size.height / 2 - depth - 4) * cameraZoom)
     }
 
     /// Обещания пересчитываются на ходу: взял посреди этажа усиление на монеты — выросли и они

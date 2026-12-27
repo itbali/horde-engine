@@ -400,6 +400,32 @@ class DungeonPromiseTests: XCTestCase {
                     assertApart(d, try d.exits.map { try frame($0.node) }, "\(size) камни \(wave), герой \(x),\(y)")
                 }
             }
+            // Обычные места: где бы между ходами ни был герой, подписи не под миникартой, не под рюкзаком и не на ячейках стволов
+            guard size.width >= 667 else { continue }
+            scene.hud.installWeaponSlots(Array(WeaponType.allCases.prefix(3)))
+            let blocks = scene.hud.children.filter { $0 is GameButton || $0 is MinimapNode || ($0 as? SKShapeNode)?.childNode(withName: "icon") != nil }
+                .map { $0 is MinimapNode ? CGRect(x: $0.position.x - 37, y: $0.position.y - 37, width: 74, height: 74) : $0.calculateAccumulatedFrame() }
+            XCTAssertGreaterThanOrEqual(blocks.count, 5)
+            for lang in Language.allCases {
+                Localization.choice = lang
+                d.signTimer = 0
+                scene.updateDungeon(0.01)
+                for (i, exit) in d.exits.enumerated() { exit.node.position = CGPoint(x: d.arena.midX + (i == 0 ? -220 : 220), y: d.arena.midY) }
+                for x in stride(from: -240, through: 240, by: 40) as StrideThrough<CGFloat> { for y in stride(from: -340, through: 100, by: 40) as StrideThrough<CGFloat> {
+                    scene.cameraNode.position = CGPoint(x: d.arena.midX + x, y: d.arena.midY + y)
+                    d.exits.forEach { scene.settleSign($0.node) }
+                    let signs = try d.exits.map { try frame($0.node) }, spot = "\(lang) \(size), герой \(x),\(y)"
+                    assertApart(d, signs, spot)
+                    // Углом пустой подложки задеть кнопку можно (узкий телефон, герой ровно посередине), строкой — нет
+                    for exit in d.exits.map(\.node) { for label in try XCTUnwrap(exit.sign).children where label is SKLabelNode {
+                        let at = CGPoint(x: exit.position.x + exit.sign!.position.x - scene.cameraNode.position.x,
+                                         y: exit.position.y + exit.sign!.position.y - scene.cameraNode.position.y)
+                        let row = label.frame.offsetBy(dx: at.x, dy: at.y), zoom = scene.cameraZoom
+                        let onScreen = CGRect(x: row.minX / zoom, y: row.minY / zoom, width: row.width / zoom, height: row.height / zoom)
+                        for block in blocks { XCTAssertFalse(block.intersects(onScreen), "\(spot): под кнопкой \(block), строка \(onScreen)") }
+                    } }
+                } }
+            }
             // Герой между ходами на обычных местах: обе подписи целиком на экране
             let half = size.width * scene.cameraZoom / 2
             XCTAssertLessThanOrEqual(220 + scene.signWidth / 2, half)
