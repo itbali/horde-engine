@@ -189,6 +189,26 @@ class BestiaryLayoutTests: XCTestCase {
         }
     }
 
+    /// Врагов в пакете стало больше — описание всё равно помещается: столбцов в вертикальной сетке столько, сколько нужно
+    func testDescriptionFitsWithMoreEntries() {
+        for language in Language.allCases {
+            Localization.choice = language
+            for size in [CGSize(width: 667, height: 375), CGSize(width: 744, height: 1133)] {
+                for count in [36, 37, 40, 50] where count >= Bestiary.all.count {
+                    let scene = CollectionScene(size: size)
+                    scene.tab = .bestiary
+                    scene.entries = (0..<count).map { Bestiary.all[$0 % Bestiary.all.count] }
+                    scene.didMove(to: SKView(frame: CGRect(origin: .zero, size: size)))
+                    XCTAssertEqual(scene.focusAreas.count, count)
+                    for entry in Bestiary.all {
+                        scene.select(entry)
+                        XCTAssertFalse(scene.detailOverflow, "\(language) \(size) \(count) \(entry.id)")
+                    }
+                }
+            }
+        }
+    }
+
     func testPauseButtonsStayOnScreen() {
         for size in [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 834, height: 1210)] {
             let pause = PauseOverlay(sceneSize: size)

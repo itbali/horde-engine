@@ -17,6 +17,8 @@ final class CollectionScene: MenuPageScene, FocusHost {
     private var selected: Bestiary.Entry?
     private var detail: SKNode?
     private var detailRect: CGRect = .zero
+    /// Записи бестиария; тест кладёт сюда больше, чем в пакете
+    var entries = Bestiary.all
     /// Описание не влезло в карточку и в 9 pt (проверка в тестах)
     private(set) var detailOverflow = false
 
@@ -139,7 +141,6 @@ final class CollectionScene: MenuPageScene, FocusHost {
     // MARK: Бестиарий
 
     private func buildBestiary(_ data: ProgressionData) {
-        let entries = Bestiary.all
         let gridTop = top - 94
         // Верх кнопки BACK (центр −top+32, высота 42) с зазором
         let floor = -top + 32 + 21 + 8
@@ -147,7 +148,8 @@ final class CollectionScene: MenuPageScene, FocusHost {
         let cell: CGFloat
         let gridLeft: CGFloat
         if portrait {
-            columns = 6
+            // Сетка не выше своей ширины (рядов не больше, чем столбцов): описанию под ней всегда остаётся одно и то же место
+            columns = max(6, Int(Double(entries.count).squareRoot().rounded(.up)))
             cell = 560 / CGFloat(columns)
             gridLeft = -280
             let rows = (entries.count + columns - 1) / columns
