@@ -44,6 +44,8 @@ extension GameScene {
     func addDrop(_ drop: DropEntity) {
         if isElsewhere(drop.position) { drop.position = player.position }
         if let dungeon { drop.position = dungeon.hold(drop.position, inset: 30) }
+        // Не внутри препятствия и не в тупике: герой должен суметь подойти
+        drop.position = LootSpot.find(near: drop.position, world: physicsWorld, area: dungeon?.arena.insetBy(dx: 30, dy: 30))
         worldNode.addChild(drop)
         drops.append(drop)
     }

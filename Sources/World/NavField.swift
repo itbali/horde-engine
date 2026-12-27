@@ -240,6 +240,15 @@ final class NavField {
         return CGVector(dx: dx / length, dy: dy / length)
     }
 
+    /// Ведёт ли карта из клетки этой точки к герою; nil — карта ещё не готова или точка за её краем
+    func isReached(_ p: CGPoint) -> Bool? {
+        guard isReady else { return nil }
+        let c = cellOf(p)
+        let i = c.x - origin.x, j = c.y - origin.y
+        guard i >= 0, i < width, j >= 0, j < height else { return nil }
+        return steps[j * width + i] >= 0
+    }
+
     /// Свободна ли точка для тела радиусом `radius` (рывок героя не должен заканчиваться в стене).
     /// Ящики тоже считаются — сквозь них рывком не проскочить
     static func isFree(_ p: CGPoint, radius: CGFloat, world: SKPhysicsWorld, points n: Int = 8) -> Bool {
