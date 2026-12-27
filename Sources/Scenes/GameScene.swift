@@ -721,22 +721,41 @@ final class GameScene: SKScene {
         refreshGoalHUD()
     }
 
+    /// Проход по списку, который меняется прямо во время прохода: мина убивает врага, а от него остаётся облако — ещё один
+    /// эффект в том же списке. Внутри `removeAll { … }` это вылет: Swift не даёт менять массив, пока его перебирают.
+    /// Добавленное по ходу ждёт следующего кадра; убранное по ходу не обновляется и не возвращается.
+    /// Отдаёт отработавшие, уже вынутые из списка
+    @discardableResult
+    private func sweep<T>(_ list: ReferenceWritableKeyPath<GameScene, [T]>, id: (T) -> SKNode, isDone: (T) -> Bool) -> [T] {
+        var done: Set<ObjectIdentifier> = []
+        for (index, item) in self[keyPath: list].enumerated() {
+            let node = id(item), now = self[keyPath: list]
+            // Обычно список не менялся и элемент на своём месте; искать его по всему списку — только после перемен
+            let isHere = index < now.count && id(now[index]) === node || now.contains { id($0) === node }
+            if isHere, isDone(item) { done.insert(ObjectIdentifier(node)) }
+        }
+        guard !done.isEmpty else { return [] }
+        let isGone = { (item: T) in done.contains(ObjectIdentifier(id(item))) }
+        let gone = self[keyPath: list].filter(isGone)
+        self[keyPath: list].removeAll(where: isGone)
+        return gone
+    }
+
     private func updateProjectilesAndEffects(_ dt: TimeInterval) {
         let targets = allTargets
         // Пули гаснут и о ящики; турели и облака (worldEffects) ящики не трогают
         let crates = breakables
         let shotTargets: [DamageableTarget] = crates.isEmpty ? targets : targets + crates
-        projectiles.removeAll { projectile in
-            guard !projectile.update(deltaTime: dt, targets: shotTargets) else { return false }
+        // В пул — после прохода: иначе выпущенный по ходу взял бы оттуда снаряд, который ещё числится в списке
+        for projectile in sweep(\.projectiles, id: { $0 }, isDone: { !$0.update(deltaTime: dt, targets: shotTargets) }) {
             projectile.removeFromParent()
             projectilePool.append(projectile)
-            return true
         }
-        worldEffects.removeAll { effect in
+        sweep(\.worldEffects, id: { $0 }, isDone: { effect in
             !effect.tick(deltaTime: dt, targets: targets, player: player) { [weak self] origin, angle, spec in
                 self?.launchProjectile(from: origin, angle: angle, spec: spec)
             }
-        }
+        })
         for slot in abilitySlots { slot.update(deltaTime: dt) }
         updateEnemyShots(dt)
     }

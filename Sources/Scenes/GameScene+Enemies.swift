@@ -325,6 +325,9 @@ extension GameScene {
 
     func updateEnemyShots(_ dt: TimeInterval) {
         let hitRadius: CGFloat = 28
+        // Сначала все летят, потом попавшие бьют: удар по герою зовёт чужой код (щит, гибель), и всё, что он сделал бы
+        // со списком посреди прохода, пропало бы
+        var hits: [(node: SKNode, damage: Int, splash: String?, origin: DamageOrigin?)] = []
         enemyShots = enemyShots.compactMap { shot in
             var shot = shot
             shot.life -= dt
@@ -345,11 +348,7 @@ extension GameScene {
             shot.node.position.y += shot.velocity.dy * CGFloat(dt)
             let dx = player.position.x - shot.node.position.x, dy = player.position.y - shot.node.position.y
             if dx * dx + dy * dy < hitRadius * hitRadius {
-                player.takeDamage(shot.damage, source: .projectile, by: shot.origin)
-                if let splash = shot.splash {
-                    VFX.play(splash, anim: "splash", at: shot.node.position, extent: 70, in: worldNode)
-                }
-                shot.node.removeFromParent()
+                hits.append((shot.node, shot.damage, shot.splash, shot.origin))
                 return nil
             }
             if shot.life <= 0 {
@@ -357,6 +356,11 @@ extension GameScene {
                 return nil
             }
             return shot
+        }
+        for hit in hits {
+            player.takeDamage(hit.damage, source: .projectile, by: hit.origin)
+            if let splash = hit.splash { VFX.play(splash, anim: "splash", at: hit.node.position, extent: 70, in: worldNode) }
+            hit.node.removeFromParent()
         }
     }
 }
