@@ -144,6 +144,22 @@ final class PlayerEntity: Entity {
         if buff == .infiniteAmmo { weapon.instantReload() }
     }
 
+    /// Усиление от ящика патронов (`rules.json` → `drops.ammo`, `boost`): одно, повтор продлевает, а не складывает
+    struct Boost {
+        let damage: CGFloat
+        let attackSpeed: CGFloat
+        let title: String
+        let icon: String
+    }
+    private(set) var boost: Boost?
+    private(set) var boostRemaining: TimeInterval = 0
+
+    /// Длительность — как у баффов: ×`buffDurationMult` класса
+    func grant(_ boost: Boost, duration: TimeInterval) {
+        self.boost = boost
+        boostRemaining = max(boostRemaining, duration * (playerClass?.def.buffDurationMult ?? 1))
+    }
+
     /// Вампиризм: 5% нанесённого урона в HP (TS — 3%, но урон у нас мельче); дробь копится
     func didDealDamage(_ amount: Int) {
         guard has(.vampirism), hp > 0, hp < maxHP else { return }
@@ -162,12 +178,12 @@ final class PlayerEntity: Entity {
 
     /// Итоговые боевые множители с учётом временных баффов
     var effectiveDamageMult: CGFloat {
-        stats.damageMult * (shoutRemaining > 0 ? 1.5 : 1)
+        stats.damageMult * (shoutRemaining > 0 ? 1.5 : 1) * (boost?.damage ?? 1)
             * (stats.lastStand && CGFloat(hp) < CGFloat(maxHP) * 0.3 ? 1.3 : 1)
             * (CGFloat(hp) < CGFloat(maxHP) * CombatExtras.lowHP ? extras.lowHpDamageMult : 1)
             * (hp >= maxHP ? extras.fullHpDamageMult : 1)
     }
-    var effectiveFireRateMult: CGFloat { stats.fireRateMult * (adrenalineRemaining > 0 ? 1.5 : 1) }
+    var effectiveFireRateMult: CGFloat { stats.fireRateMult * (adrenalineRemaining > 0 ? 1.5 : 1) * (boost?.attackSpeed ?? 1) }
     var effectiveMoveSpeed: CGFloat {
         stats.moveSpeed
             * (adrenalineRemaining > 0 ? 1.5 : 1)
@@ -336,6 +352,10 @@ final class PlayerEntity: Entity {
     func tick(deltaTime dt: TimeInterval) {
         clock += dt
         invulnerableRemaining = max(0, invulnerableRemaining - dt)
+        if boost != nil {
+            boostRemaining = max(0, boostRemaining - dt)
+            if boostRemaining == 0 { boost = nil }
+        }
         if let every = extras.shieldEvery, shieldCharge < 1 {
             shieldCharge = min(1, shieldCharge + dt / every)
             if shieldCharge >= 1 { refreshShield() }

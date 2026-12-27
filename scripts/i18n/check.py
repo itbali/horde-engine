@@ -8,7 +8,7 @@
   - `name:`, `description:` и `skillNote:` каталогов в коде (навыки, улучшения, специализации) — переводятся при показе;
   - текстовые поля пакета игры assets/content/*.json (враги, боссы, оружие, навыки, апгрейды, классы, вещи
     и комплекты, усиления забега): `name`, `shortName`, `about`, `description`, `title`, `details`, `skillNote`, `deathTip`
-    и списки `card` (в rules.json текстов нет);
+    и списки `card` (в rules.json — только `drops.ammo.title`);
   - надписи главного меню assets/main_menu/layout.json (`text`, `title`) и тексты skin.json (`loading.tips`, `share.title`,
     `dailyReminder.texts`);
   - подписи комиксов story/story.json (`caption`).

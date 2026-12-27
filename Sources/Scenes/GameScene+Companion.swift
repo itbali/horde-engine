@@ -25,6 +25,7 @@ extension GameScene {
     private func needs(_ drop: DropEntity) -> Bool {
         switch drop.kind {
         case .medkit: return player.hp < player.maxHP
+        case .ammoBox where ammoDrop?.gives == .buff || ammoDrop?.gives == .boost: return true
         case .ammoBox: return player.weapon.type.def.melee == nil && player.weapon.ammo * 2 < player.weapon.effectiveMagazine
         case .coin, .item, .buffChest: return true
         }

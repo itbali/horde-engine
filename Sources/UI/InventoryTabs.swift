@@ -63,6 +63,12 @@ extension PlayerEntity {
             good.append(HeroEffect(icon: "hd_defence", title: L("Guard"), details: L("Damage taken is halved"),
                                    remaining: guardRemaining))
         }
+        if let boost {
+            func percent(_ mult: CGFloat) -> Int { Int(((mult - 1) * 100).rounded()) }
+            let parts = [boost.damage > 1 ? L("+%d%% damage", percent(boost.damage)) : nil,
+                         boost.attackSpeed > 1 ? L("+%d%% attack speed", percent(boost.attackSpeed)) : nil].compactMap { $0 }
+            good.append(HeroEffect(icon: boost.icon, title: boost.title, details: parts.joined(separator: ", "), remaining: boostRemaining))
+        }
         let bad = statuses.active.values.map {
             HeroEffect(icon: $0.kind.hudIconName, title: $0.kind.title, details: $0.kind.details,
                        remaining: $0.remaining, harmful: true)

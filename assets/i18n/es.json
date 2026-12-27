@@ -859,5 +859,7 @@
  "Your best this week: %d points": "Tu récord de la semana: %d puntos",
  "Not played this week yet": "Aún no has jugado esta semana",
  "Reach wave %d in a normal run to unlock": "Se abre al llegar a la oleada %d en una partida normal",
- "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Este héroe es igual para todos. Tu equipo y tus mejoras te esperan fuera."
+ "This hero is the same for everyone. Your gear and upgrades wait for you outside.": "Este héroe es igual para todos. Tu equipo y tus mejoras te esperan fuera.",
+ "+%d%% damage": "+%d%% de daño",
+ "+%d%% attack speed": "+%d%% de velocidad de ataque"
 }

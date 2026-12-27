@@ -118,6 +118,8 @@ final class GameScene: SKScene {
     private var supportTimer: TimeInterval = GameRules.current.drops.supportCrate.everySeconds
     /// Разброс монет с земли (`coins.drop` пакета)
     var coinDrop = GameRules.current.coins.drop
+    /// Что даёт ящик патронов (`drops.ammo` пакета)
+    var ammoDrop = GameRules.current.drops.ammo
     /// Усиления за пропущенные волны (`perkChoice.catchUp` пакета)
     var catchUpRule = GameRules.current.perkChoice?.catchUp
     /// Случайные фоновые рыки (`enemies.json` → `roars`, `ambientRoarCooldown`)
@@ -780,10 +782,9 @@ final class GameScene: SKScene {
         if supportTimer <= 0 {
             let crate = GameRules.current.drops.supportCrate
             supportTimer = crate.everySeconds
-            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(groundCoins(crate.coins))]
             let angle = CGFloat.random(in: 0..<(2 * .pi))
             let distance = CGFloat.random(in: 200...360)
-            addDrop(DropEntity(kind: kinds.randomElement()!, position: CGPoint(
+            addDrop(DropEntity(kind: supply(coins: crate.coins), position: CGPoint(
                 x: player.position.x + cos(angle) * distance, y: player.position.y + sin(angle) * distance)))
         }
         ambientRoarTimer -= dt

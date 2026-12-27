@@ -75,7 +75,7 @@ extension GameScene {
         let side = CGPoint(x: point.x + .random(in: -24...24), y: point.y + .random(in: -24...24))
         switch rules.drops.onKill(roll: roll) {
         case "medkit": addDrop(DropEntity(kind: .medkit, position: side))
-        case "ammo": addDrop(DropEntity(kind: .ammoBox, position: side))
+        case "ammo" where ammoDrop?.gives != .nothing: addDrop(DropEntity(kind: .ammoBox, position: side))
         default: break
         }
         if isOwnRun, !enemy.isMinion, enemy.generation == 0, let item = ItemGenerator.enemyDrop(wave: waves.wave, mult: player.field.loot) {

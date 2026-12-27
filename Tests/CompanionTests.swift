@@ -196,6 +196,21 @@ final class CompanionTests: XCTestCase {
         XCTAssertGreaterThan(scene.player.hp, hp)
     }
 
+    /// Полный магазин — патроны пусть лежат; но если ящик в этой игре даёт усиление, спутник его принесёт
+    func testFetchesAmmoOnlyWhenItGivesSomething() throws {
+        let (scene, pal) = try start(with: carrier)
+        scene.player.weapon.instantReload()
+        let at = CGPoint(x: scene.player.position.x + 200, y: scene.player.position.y)
+        scene.ammoDrop = nil
+        scene.addDrop(DropEntity(kind: .ammoBox, position: at))
+        play(scene, 1)
+        XCTAssertNil(pal.errand)
+        XCTAssertEqual(scene.drops.count, 1)
+        scene.ammoDrop = try JSONDecoder().decode(GameRules.Drops.Ammo.self, from: Data(#"{"gives": "buff", "buff": "defence", "seconds": 5}"#.utf8))
+        play(scene, 2.5, until: { scene.drops.isEmpty })
+        XCTAssertTrue(scene.player.has(.defence))
+    }
+
     /// Рюкзак полон — вещь остаётся лежать, а спутник не топчется над ней
     func testFullBackpackDoesNotTrapHim() throws {
         let (scene, pal) = try start(with: carrier)

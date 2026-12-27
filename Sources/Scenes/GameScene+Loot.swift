@@ -109,6 +109,7 @@ extension GameScene {
             #endif
             player.weapon.instantReload()
             SFXManager.shared.play(.pickupItem, volume: 0.8)
+            applyAmmoDrop()
         case .buffChest:
             let buff = PlayerBuff.chestPool.randomElement()!
             player.grant(buff, duration: PlayerBuff.chestDuration)
@@ -131,6 +132,32 @@ extension GameScene {
         return true
     }
 
+    /// Припасы (ящик поддержки и `supply` из разбитых): аптечка, монеты или патроны — если они в этой игре падают
+    func supply(coins: Int) -> DropEntity.Kind {
+        var kinds: [DropEntity.Kind] = [.medkit, .coin(groundCoins(coins))]
+        if ammoDrop?.gives != .nothing { kinds.append(.ammoBox) }
+        return kinds.randomElement()!
+    }
+
+    /// Что ящик патронов даёт сверх перезарядки (`drops.ammo` пакета). Повтор продлевает, а не складывает
+    private func applyAmmoDrop() {
+        guard let rule = ammoDrop, let seconds = rule.seconds else { return }
+        let text: String
+        switch rule.gives {
+        case .reload, .nothing: return
+        case .buff:
+            guard let buff = rule.buff.flatMap(PlayerBuff.init(rawValue:)) else { return }
+            player.grant(buff, duration: seconds)
+            text = rule.title.map { L($0) } ?? buff.shortTitle
+        case .boost:
+            text = L(rule.title ?? "")
+            player.grant(PlayerEntity.Boost(damage: CGFloat(rule.damage ?? 1), attackSpeed: CGFloat(rule.attackSpeed ?? 1), title: text,
+                                            icon: rule.icon ?? GameRules.Drops.Ammo.defaultIcon), duration: seconds)
+        }
+        // Строкой выше: монеты с того же врага подбираются в тот же миг не дальше 30 от героя, и надписи легли бы друг на друга
+        floatText(text, at: CGPoint(x: player.position.x, y: player.position.y + GameConfig.playerHeight * 0.8), color: DialogOverlay.gold)
+    }
+
     /// Лут разбитого ящика — таблица `drops.crate` пакета. Зомби-игра: TS DestructibleObject давал 20% вещь, 25% сундук
     /// баффа, 40% аптечка/патроны/монеты, 15% пусто; ящиков у нас больше, чем в TS, а рюкзак на 20 мест — вещь 10%,
     /// сундук 35%, и вещь без легендарных, как с врагов.
@@ -144,8 +171,7 @@ extension GameScene {
         case "chest":
             addDrop(DropEntity(kind: .buffChest, position: point))
         case "supply":
-            let kinds: [DropEntity.Kind] = [.medkit, .ammoBox, .coin(groundCoins(crate.coins))]
-            addDrop(DropEntity(kind: kinds.randomElement()!, position: point))
+            addDrop(DropEntity(kind: supply(coins: crate.coins), position: point))
         default:
             break
         }

@@ -186,6 +186,7 @@ final class GameContent {
 
         rules = try file("rules", GameRules.self)
         try rules.validate(skills: Set(skills.map(\.id)))
+        if let data = load("rules") { try GameRules.Drops.shape.check(data, file: "rules", field: "drops") }
         let tiers = rules.progression.specTiers
 
         let perksFile = try file("perks", PerksFile.self)

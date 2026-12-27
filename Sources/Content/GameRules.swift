@@ -338,6 +338,47 @@ struct GameRules: Decodable {
         /// Разбитый ящик или препятствие с добычей: бросок 0…1, первая строка, где бросок < `below`
         let crate: Crate
         let items: Items
+        /// Что даёт ящик патронов; нет поля — только полный магазин
+        let ammo: Ammo?
+
+        /// Ящик патронов бесполезен в ближнем бою: пакет может убрать его или дать вместе с перезарядкой что-то на время
+        struct Ammo: Decodable {
+            /// `reload` — перезарядка, `nothing` — не падает ниоткуда, `buff` — ещё и бафф героя, `boost` — ещё и урон и скорость атаки
+            enum Gives: String, Decodable { case reload, nothing, buff, boost }
+
+            let gives: Gives
+            /// Бафф (`PlayerBuff`) для `gives: buff`
+            let buff: String?
+            /// Множители для `gives: boost`
+            let damage: Double?
+            let attackSpeed: Double?
+            let seconds: Double?
+            /// Надпись над героем при подборе (ключ перевода); у баффа — по умолчанию его название
+            let title: String?
+            /// Значок в ряду баффов на экране боя и в инвентаре для `boost` — картинка из `buffs/`
+            let icon: String?
+
+            static let defaultIcon = "hd_infinitive_ammo"
+
+            func validate() throws {
+                func bad(_ why: String) -> ContentError { .badFile("rules", "drops.ammo: " + why) }
+                guard gives == .buff || gives == .boost else { return }
+                guard let seconds, seconds > 0 else { throw bad("нужно seconds > 0") }
+                if gives == .buff {
+                    guard let buff else { throw bad("нужен buff") }
+                    if PlayerBuff(rawValue: buff) == nil { throw ContentError.unknownID("rules.drops.ammo.buff", buff) }
+                } else {
+                    let mults = [damage ?? 1, attackSpeed ?? 1]
+                    if mults.contains(where: { $0 < 1 }) || mults.allSatisfy({ $0 == 1 }) { throw bad("damage и attackSpeed — от 1, хотя бы одно больше") }
+                    if title?.isEmpty ?? true { throw bad("нужен title — название усиления") }
+                }
+            }
+        }
+
+        static let shape = PackShape.object([
+            "onKill": .any, "supportCrate": .any, "crate": .any, "items": .any,
+            "ammo": .fields("gives", "buff", "damage", "attackSpeed", "seconds", "title", "icon"),
+        ])
 
         struct Roll: Decodable {
             let drop: String
@@ -418,6 +459,7 @@ struct GameRules: Decodable {
         }
         for r in drops.onKill where !Drops.rollKinds.contains(r.drop) { throw ContentError.unknownID("rules.drops.onKill", r.drop) }
         for r in drops.crate.rolls where !Drops.Crate.kinds.contains(r.drop) { throw ContentError.unknownID("rules.drops.crate", r.drop) }
+        try drops.ammo?.validate()
         if drops.items.boss.min < 1 || drops.items.boss.max < drops.items.boss.min { throw bad("drops.items.boss: 1 ≤ min ≤ max") }
         if weaponMastery.thresholds.isEmpty || classMastery.thresholds.isEmpty { throw bad("пороги мастерства пусты") }
         if let c = perkChoice, c.first < 1 || c.every < 1 { throw bad("perkChoice: first и every — не меньше 1") }

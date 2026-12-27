@@ -118,6 +118,10 @@ extension GameScene {
         for buff in PlayerBuff.allCases where buff != .adrenaline && player.has(buff) && player.remaining(buff) < 2 {
             expiring.insert(buff.iconName)
         }
+        if let boost = player.boost, !buffs.contains(boost.icon) {
+            buffs.append(boost.icon)
+            if player.boostRemaining < 2 { expiring.insert(boost.icon) }
+        }
         for (kind, instance) in player.statuses.active where instance.remaining < 1.5 { expiring.insert(kind.hudIconName) }
         hud.updatePlayerStatuses(statusKinds, extraBuffs: buffs, expiring: expiring, field: fieldIcons)
 
