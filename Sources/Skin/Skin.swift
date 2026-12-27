@@ -30,6 +30,8 @@ struct Skin {
     var legacyNotice = false
     /// Оценка, «Поделиться», Game Center, напоминание, облако — только из своего `skin.json` (не наследуются от базы)
     var platform = PlatformConfig()
+    /// Цифры урона над врагами (`DamageNumberPool`): `skin.json` → `damageNumbers`
+    var damageNumbers = DamageNumbers()
 
     struct Fonts {
         /// Обычный текст (подписи, описания)
@@ -209,10 +211,22 @@ struct SkinConfig: Decodable {
     }
     var legacyNotice: LegacyNotice?
     var ads: AdConfig?
+    /// Цвета — `#RRGGBB`, как в палитре; размеры — от 10 до 40
+    struct DamageNumbers: Decodable {
+        var color: String?
+        var outline: String?
+        var size: Double?
+        var critColor: String?
+        var critOutline: String?
+        var critSize: Double?
+        var critIcon: String?
+        var critStar: String?
+    }
+    var damageNumbers: DamageNumbers?
     /// Поля `review`, `share`, `gameCenter`, `dailyReminder`, `cloudSave` — на верхнем уровне файла
     var platform = PlatformConfig()
 
-    private enum CodingKeys: String, CodingKey { case name, fonts, palette, loading, analytics, legacyNotice, ads }
+    private enum CodingKeys: String, CodingKey { case name, fonts, palette, loading, analytics, legacyNotice, ads, damageNumbers }
 
     init() {}
 
@@ -225,6 +239,7 @@ struct SkinConfig: Decodable {
         analytics = try c.decodeIfPresent(Analytics.self, forKey: .analytics)
         legacyNotice = try c.decodeIfPresent(LegacyNotice.self, forKey: .legacyNotice)
         ads = try c.decodeIfPresent(AdConfig.self, forKey: .ads)
+        damageNumbers = try c.decodeIfPresent(DamageNumbers.self, forKey: .damageNumbers)
         platform = try PlatformConfig(from: decoder)
     }
 
@@ -252,7 +267,22 @@ struct SkinConfig: Decodable {
         if let v = self.loading?.tips, !v.isEmpty { loading.tips = v }
         return Skin(id: id, roots: roots, fonts: fonts, palette: palette, loading: loading,
                     analyticsEnabled: analytics?.enabled ?? base.analyticsEnabled, ads: ads ?? base.ads,
-                    legacyNotice: legacyNotice?.enabled ?? base.legacyNotice, platform: platform)
+                    legacyNotice: legacyNotice?.enabled ?? base.legacyNotice, platform: platform,
+                    damageNumbers: damageNumbers(over: base.damageNumbers))
+    }
+
+    private func damageNumbers(over base: Skin.DamageNumbers) -> Skin.DamageNumbers {
+        guard let own = damageNumbers else { return base }
+        func size(_ value: Double?, _ base: CGFloat) -> CGFloat {
+            guard let value else { return base }
+            let range = Skin.DamageNumbers.sizes
+            assert(range.contains(value), "skin.json: размер цифр урона \(value) — нужен от \(range.lowerBound) до \(range.upperBound)")
+            return min(range.upperBound, max(range.lowerBound, value))
+        }
+        return Skin.DamageNumbers(
+            color: color(own.color) ?? base.color, outline: color(own.outline) ?? base.outline, size: size(own.size, base.size),
+            critColor: color(own.critColor) ?? base.critColor, critOutline: color(own.critOutline) ?? base.critOutline,
+            critSize: size(own.critSize, base.critSize), critIcon: own.critIcon ?? base.critIcon, critStar: color(own.critStar) ?? base.critStar)
     }
 
     private func color(_ hex: String?) -> SKColor? {

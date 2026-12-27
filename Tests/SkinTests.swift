@@ -99,6 +99,7 @@ final class SkinTests: XCTestCase {
             for case let url as URL in files where (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == false {
                 let rel = String(url.path.dropFirst(root.path.count + 1))
                 if rel == "skin.json" || rel == "i18n/en.json" || rel.hasPrefix("fonts/") { continue }
+                if rel == "ui_icons/\(skin.damageNumbers.critIcon ?? Skin.DamageNumbers.defaultIcon).webp" { continue }
                 if art.files.contains(rel) || art.folders.contains(where: { rel.hasPrefix($0 + "/") }) { continue }
                 var base = bundle.appendingPathComponent("assets/" + rel)
                 // Звук можно заменить файлом другого формата
@@ -109,6 +110,15 @@ final class SkinTests: XCTestCase {
                 XCTAssertTrue(FileManager.default.fileExists(atPath: base.path),
                               "skins/\(id)/\(rel): в assets/ нет такого файла — движок его не запросит")
             }
+        }
+    }
+
+    /// Звезда крита названа в skin.json — картинка есть (иначе движок молча нарисует свою)
+    func testCritIconExists() {
+        for id in skinIDs() + ["base"] {
+            let skin = Skin.load(id: id)
+            guard let star = skin.damageNumbers.critIcon else { continue }
+            XCTAssertNotNil(skin.url(star, ext: "webp", subdirectory: "ui_icons"), "скин \(id): нет ui_icons/\(star).webp")
         }
     }
 
