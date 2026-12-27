@@ -68,6 +68,25 @@ final class LootSpotTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(gap(spot, rects), hero)
     }
 
+    /// Мелкие кусочки и узкие шипы (колючая проволока) не проскакивают между точками проверки, где бы ни оказались под героем
+    func testSmallPartsAreSeen() {
+        for size in [CGSize(width: 8, height: 8), CGSize(width: 14, height: 14), CGSize(width: 8, height: 40), CGSize(width: 40, height: 8)] {
+            var places: [(p: CGPoint, shift: CGPoint)] = []
+            for i in 0..<9 {
+                for j in 0..<9 {
+                    places.append((CGPoint(x: CGFloat(i - 4) * 130, y: CGFloat(j - 4) * 130), CGPoint(x: CGFloat(i - 4) * 5, y: CGFloat(j - 4) * 5)))
+                }
+            }
+            let rects = places.map { CGRect(x: $0.p.x + $0.shift.x - size.width / 2, y: $0.p.y + $0.shift.y - size.height / 2, width: size.width, height: size.height) }
+            let f = field(rects)
+            for (p, shift) in places {
+                let spot = LootSpot.find(near: p, world: f.scene.physicsWorld, nav: f.nav)
+                XCTAssertGreaterThanOrEqual(gap(spot, rects), hero, "\(size) со сдвигом \(shift)")
+                XCTAssertLessThan(distance(spot, p), 80, "\(size) со сдвигом \(shift): слишком далеко")
+            }
+        }
+    }
+
     /// Двор без входа: внутри свободно, но дороги туда нет — ни в просторный, ни в тесный
     func testClosedYardIsNotAPlace() {
         for hole in [CGFloat(60), 160] {
@@ -171,6 +190,7 @@ final class LootSpotTests: XCTestCase {
                 let scale = item.scale * EnemyType.worldScale
                 let size = CGSize(width: texture.size().width * scale, height: texture.size().height * scale)
                 guard let body = PropsManager.body(for: item.name, texture: texture, size: size) else { continue }
+                let parts = PropsManager.solidRects(texture.cgImage(), size: size)
                 let node = SKNode()
                 node.position = CGPoint(x: start.x + 200 + size.width / 2, y: start.y)
                 node.physicsBody = body
@@ -185,7 +205,8 @@ final class LootSpotTests: XCTestCase {
                     if !NavField.isFree(p, radius: hero, world: scene.physicsWorld) { stuck += 1 }
                     let drop = DropEntity(kind: .coin(1), position: p)
                     scene.addDrop(drop)
-                    XCTAssertTrue(NavField.isFree(drop.position, radius: hero - 1, world: scene.physicsWorld, points: 48), "\(item.name) \(share) → \(drop.position), препятствие \(node.position), герой \(scene.player.position)")
+                    let inside = CGPoint(x: drop.position.x - node.position.x, y: drop.position.y - node.position.y)
+                    XCTAssertGreaterThanOrEqual(gap(inside, parts), hero, "\(item.name) \(share) → \(inside)")
                     XCTAssertLessThan(distance(drop.position, p), max(size.width, size.height) / 2 + 60, "\(item.name) \(share): далеко")
                     XCTAssertNotEqual(NavField.shared.isReached(drop.position), nil, item.name)
                 }
@@ -205,6 +226,9 @@ final class LootSpotTests: XCTestCase {
         #endif
         play(0.5) {}
         XCTAssertFalse(scene.breakables.isEmpty)
+        // Герой мог сам разбить ближний ящик, пока шло время
+        scene.drops.forEach { $0.removeFromParent() }
+        scene.drops.removeAll()
         for crate in scene.breakables {
             let at = crate.targetPosition
             crate.receiveDamage(1_000_000, isCrit: false)
