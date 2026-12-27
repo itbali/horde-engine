@@ -93,7 +93,7 @@ extension GameScene {
             area: d.arena, clear: center, obstacles: look.obstacles ?? 4, props: look.props ?? 6, crates: look.crates ?? 1,
             seed: RunSeed.generatorValue(run.seed, "dungeon", waves.wave * 1000 + floor)))
         wire(props)
-        let frame = Self.walls(around: d.arena, art: d.def.wall)
+        let frame = Self.walls(around: d.arena, texture: d.def.wall.map { AssetStore.texture(.encounters, $0) })
         worldNode.addChild(frame)
         d.frame = frame
         moveHero(to: center)
@@ -167,7 +167,7 @@ extension GameScene {
     }
 
     /// Стены по краю: толстые тела, чтобы их не проскочили, тьма снаружи и картинка пакета вдоль края
-    private static func walls(around arena: CGRect, art: String?) -> SKNode {
+    static func walls(around arena: CGRect, texture: SKTexture?) -> SKNode {
         let root = SKNode(), thick: CGFloat = 200, dark: CGFloat = 3000
         let sides: [(rect: CGRect, shade: CGRect)] = [
             (CGRect(x: arena.minX - thick, y: arena.maxY, width: arena.width + 2 * thick, height: thick),
@@ -192,11 +192,11 @@ extension GameScene {
             shade.zPosition = GameConfig.Z.effects + 20
             root.addChild(shade)
         }
-        guard let art else { return root }
-        let texture = AssetStore.texture(.encounters, art)
+        guard let texture else { return root }
         let height: CGFloat = 130, width = height * texture.size().width / max(1, texture.size().height)
-        func row(from a: CGPoint, to b: CGPoint) {
-            let count = max(2, Int((hypot(b.x - a.x, b.y - a.y) / (width * 0.8)).rounded(.up)))
+        /// `along` — размер картинки вдоль края: в ряду это ширина, в столбике высота, иначе широкая картинка оставит щели
+        func row(from a: CGPoint, to b: CGPoint, along: CGFloat) {
+            let count = max(2, Int((hypot(b.x - a.x, b.y - a.y) / (along * 0.8)).rounded(.up)))
             for i in 0...count {
                 let t = CGFloat(i) / CGFloat(count)
                 let node = SKSpriteNode(texture: texture, size: CGSize(width: width, height: height))
@@ -207,10 +207,10 @@ extension GameScene {
             }
         }
         let edge = arena.insetBy(dx: -width * 0.3, dy: -height * 0.3)
-        row(from: CGPoint(x: edge.minX, y: edge.maxY), to: CGPoint(x: edge.maxX, y: edge.maxY))
-        row(from: CGPoint(x: edge.minX, y: edge.minY), to: CGPoint(x: edge.minX, y: edge.maxY))
-        row(from: CGPoint(x: edge.maxX, y: edge.minY), to: CGPoint(x: edge.maxX, y: edge.maxY))
-        row(from: CGPoint(x: edge.minX, y: edge.minY), to: CGPoint(x: edge.maxX, y: edge.minY))
+        row(from: CGPoint(x: edge.minX, y: edge.maxY), to: CGPoint(x: edge.maxX, y: edge.maxY), along: width)
+        row(from: CGPoint(x: edge.minX, y: edge.minY), to: CGPoint(x: edge.minX, y: edge.maxY), along: height)
+        row(from: CGPoint(x: edge.maxX, y: edge.minY), to: CGPoint(x: edge.maxX, y: edge.maxY), along: height)
+        row(from: CGPoint(x: edge.minX, y: edge.minY), to: CGPoint(x: edge.maxX, y: edge.minY), along: width)
         return root
     }
 

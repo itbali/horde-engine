@@ -256,11 +256,34 @@ final class DungeonTests: XCTestCase {
         XCTAssertEqual(scene.state, .playing)
     }
 
+    /// Картинка стены любой ширины ложится внахлёст и в рядах, и в боковых столбиках: щелей в край не видно
+    func testWallHasNoGaps() {
+        let arena = CGRect(x: -850, y: -600, width: 1700, height: 1200)
+        for ratio in [0.5, 1, 1.2, 2, 3] as [CGFloat] {
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 40 * ratio, height: 40)).image { $0.fill(CGRect(x: 0, y: 0, width: 200, height: 200)) }
+            let texture = SKTexture(image: image)
+            let pieces = GameScene.walls(around: arena, texture: texture).children.compactMap { $0 as? SKSpriteNode }.filter { $0.texture === texture }
+            XCTAssertFalse(pieces.isEmpty)
+            func isOpen(_ x: CGFloat, _ y: CGFloat) -> Bool { !pieces.contains { $0.frame.contains(CGPoint(x: x, y: y)) } }
+            let rows = stride(from: arena.minX, through: arena.maxX, by: 5).filter { isOpen($0, arena.minY) || isOpen($0, arena.maxY) }
+            let columns = stride(from: arena.minY, through: arena.maxY, by: 5).filter { isOpen(arena.minX, $0) || isOpen(arena.maxX, $0) }
+            XCTAssertEqual(rows, [], "ширина ×\(ratio): щели сверху или снизу")
+            XCTAssertEqual(columns, [], "ширина ×\(ratio): щели по бокам")
+        }
+    }
+
     /// На зачищенном этаже нет ни волны, ни ящиков поддержки: стоять там и копить монеты нельзя
     func testClearedFloorIsNotAFarm() throws {
         let (scene, def) = try start()
         let d = try enter(scene, def)
         clear(scene, d)
+        // Ящики и деревья этажа — законная добыча, но расстановка случайна: герой мог задеть их посреди проверки.
+        // Ломаем всё заранее, вместе с парой ящиков рядом с ним
+        #if DEBUG
+        scene.props.debugPlaceCrates(around: CGPoint(x: d.arena.midX, y: d.arena.midY + 110), worldNode: scene.worldNode)
+        #endif
+        scene.breakables.forEach { $0.receiveDamage(1_000_000, isCrit: false) }
+        XCTAssertTrue(scene.breakables.isEmpty)
         play(scene, 1)
         scene.drops.forEach { $0.removeFromParent() }
         scene.drops.removeAll()
