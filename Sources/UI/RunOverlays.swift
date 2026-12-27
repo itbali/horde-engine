@@ -66,6 +66,56 @@ class DialogOverlay: SKNode, FocusLayer {
         return button
     }
 
+    // MARK: Появление
+
+    /// Что поднимается на место по очереди, когда окно всплыло само посреди боя (карточки, кнопки выбора);
+    /// nil — окно открыл игрок, оно появляется сразу
+    var entrance: [SKNode]? { nil }
+    private var shield: SKNode?
+    /// Окно ещё появляется: ни касания, ни кнопки геймпада не считаются
+    var isEntering: Bool { shield?.parent != nil }
+
+    private static let rise: TimeInterval = 0.4, riseStep: TimeInterval = 0.14, riseHeight: CGFloat = 28
+    /// Не меньше стольких секунд окно закрыто от нажатий: пальцы ещё в бою и жмут вслепую
+    static let blindTime: TimeInterval = 0.75
+    /// Окно вслед за другим окном: игрок уже выбирает, ждать нечего — но второе касание быстрого двойного не должно выбрать невиденное
+    static let secondLook: TimeInterval = 0.35
+
+    /// Плавное появление: окно проявляется, `nodes` поднимаются на свои места одна за другой. До конца касания забирает щит —
+    /// и те, что начались до конца, а палец отпущен после. `quick` — окно вслед за другим
+    func enter(_ nodes: [SKNode], quick: Bool = false) {
+        shield?.removeFromParent()
+        let rise = quick ? 0.2 : Self.rise, start = quick ? 0 : 0.1
+        // Больше трёх — чаще: окно открывается за одно и то же время
+        let step = (quick ? 0.05 : Self.riseStep) * min(1, 2 / Double(max(1, nodes.count - 1)))
+        for (index, node) in nodes.enumerated() {
+            let home = node.position, visible = node.alpha
+            if !UIAccessibility.isReduceMotionEnabled { node.position.y -= Self.riseHeight }
+            node.alpha = 0
+            let up = SKAction.move(to: home, duration: rise), show = SKAction.fadeAlpha(to: visible, duration: rise)
+            up.timingMode = .easeOut
+            node.run(.sequence([.wait(forDuration: start + step * Double(index)), .group([up, show])]), withKey: "enter")
+        }
+        // Не с нуля: невидимое окно касаний не ловит, и первые из них ушли бы в бой
+        alpha = 0.05
+        run(.fadeAlpha(to: 1, duration: 0.2), withKey: "enter")
+        let shield = TouchShield(color: .clear, size: sceneSize)
+        shield.isUserInteractionEnabled = true
+        shield.zPosition = 100
+        addChild(shield)
+        self.shield = shield
+        let last = start + step * Double(max(0, nodes.count - 1)) + rise
+        shield.run(.sequence([.wait(forDuration: max(last, quick ? Self.secondLook : Self.blindTime)), .removeFromParent()]))
+    }
+
+    /// Прозрачный, поверх всего окна; забирает касания и ничего с ними не делает
+    private final class TouchShield: SKSpriteNode {
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {}
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {}
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {}
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    }
+
     static let green = Skin.color("dialog.green", SKColor(red: 0.45, green: 0.85, blue: 0.65, alpha: 1))
     static let blue = Skin.color("dialog.blue", SKColor(red: 0.55, green: 0.6, blue: 1, alpha: 1))
     static let red = Skin.color("dialog.red", SKColor(red: 1, green: 0.45, blue: 0.4, alpha: 1))
@@ -193,10 +243,28 @@ final class GameOverOverlay: DialogOverlay {
     }
 }
 
+/// Второй шанс после видео: бой стоит, пока игрок не нажмёт сам. Затемнение слабее обычного, а середина экрана свободна:
+/// видно героя и кто вокруг него
+final class SecondChanceOverlay: DialogOverlay {
+    var onContinue: (() -> Void)?
+
+    /// `shield` — сколько секунд неуязвимости начнётся с нажатия
+    init(sceneSize: CGSize, shield: TimeInterval) {
+        super.init(sceneSize: sceneSize, dim: 0.65)
+        addLabel(L("SECOND CHANCE!"), y: top - 58, size: 36, bold: true, color: DialogOverlay.gold)
+        addLabel(L("No rush: the fight is paused"), y: top - 94, size: 15, bold: true)
+        if shield >= 1 { addLabel(L("You are invulnerable for the first %d s", Int(shield)), y: top - 121, size: 15, color: DialogOverlay.green) }
+        addButton(L("CONTINUE"), at: CGPoint(x: 0, y: -top + 66), size: CGSize(width: 300, height: 56), tint: DialogOverlay.green, role: .main) { [weak self] in
+            self?.onContinue?()
+        }
+    }
+}
+
 /// Победа над боссом (`BossVictoryOverlay`: onArmory / onContinue).
 final class BossVictoryOverlay: DialogOverlay {
     var onArmory: (() -> Void)?
     var onContinue: (() -> Void)?
+    override var entrance: [SKNode]? { children.filter { $0 is GameButton } }
 
     init(sceneSize: CGSize, bossName: String, reward: Int) {
         super.init(sceneSize: sceneSize, dim: 0.72)
@@ -376,16 +444,20 @@ enum ChoiceCard {
     }
 
     /// Карточки ряда (ещё без позиции). У каждой — рамка и содержимое внутри `contentRect`
-    /// `iconShare` — доля панели под иконку (по умолчанию треть; в окне развилки текста больше — меньше)
-    static func build(_ contents: [Content], size: CGSize, textSize: CGFloat, iconShare: CGFloat = 1.0 / 3) -> [SKNode] {
+    /// `iconShare` — доля панели под иконку (по умолчанию треть; в окне развилки текста больше — меньше).
+    /// `tightShare` — до какой доли иконка уступает, если текст иначе вышел бы мельче 8,5
+    static func build(_ contents: [Content], size: CGSize, textSize: CGFloat, iconShare: CGFloat = 1.0 / 3, tightShare: CGFloat? = nil) -> [SKNode] {
         let area = contentRect(size)
         let footerSpace = contents.contains { $0.footer != nil } ? footerHeight + gap : 0
         let titles = contents.map { titleLayout($0.title, width: area.width) }
         let titleHeight = titles.map { CGFloat($0.lines.count) * titleLineHeight($0.size) }.max() ?? 0
-        // Иконке — не меньше трети панели (`iconShare`)
-        let maxText = area.height - footerSpace - titleHeight - 2 * gap - area.height * iconShare
-        // Крупный текст: кегль растёт, пока описание влезает в карточку
-        let text = fitText(contents, base: textSize * MetaStore.textScale, width: area.width, maxHeight: maxText)
+        // Крупный текст: кегль растёт, пока описание влезает в карточку, а иконке остаётся не меньше доли `share`
+        func fit(_ share: CGFloat) -> (size: CGFloat, lines: [[String]]) {
+            fitText(contents, base: textSize * MetaStore.textScale, width: area.width,
+                    maxHeight: area.height - footerSpace - titleHeight - 2 * gap - area.height * share)
+        }
+        var text = fit(iconShare)
+        if text.size < 8.5, let tightShare { text = fit(tightShare) }
         let lineH = lineHeight(text.size)
         let textTop = area.minY + footerSpace + CGFloat(text.lines.map(\.count).max() ?? 0) * lineH
         let titleMid = textTop + gap + titleHeight / 2
@@ -455,6 +527,7 @@ enum ChoiceCard {
 final class ClassChoiceOverlay: DialogOverlay, FocusHost {
     var onSelect: ((PlayerClass) -> Void)?
     private var cards: [(PlayerClass, SKNode, CGSize)] = []
+    override var entrance: [SKNode]? { cards.map(\.1) }
 
     /// Строки карточки — из пакета (`card` класса); у зомби-игры — описания 2.0.1 (`PlayerClassDef.description`)
     static func descriptionLines(_ playerClass: PlayerClass) -> [String] { playerClass.def.card.map { L($0) } }
@@ -503,6 +576,7 @@ final class ClassChoiceOverlay: DialogOverlay, FocusHost {
 final class SpecChoiceOverlay: DialogOverlay, FocusHost {
     var onSelect: ((ClassSpec) -> Void)?
     private var cards: [(ClassSpec, SKNode, CGSize)] = []
+    override var entrance: [SKNode]? { cards.map(\.1) }
 
     init(sceneSize: CGSize, options: [ClassSpec], tier: Int) {
         super.init(sceneSize: sceneSize, dim: 0.8)
@@ -997,6 +1071,7 @@ final class DailyOverlay: DialogOverlay {
 /// Итог задания дня: выполнено (награда или «уже получена сегодня») или время вышло; монеты и
 /// убийства забега. Задание — отдельный режим, поэтому дальше только меню или повтор
 final class DailyResultOverlay: DialogOverlay {
+    override var entrance: [SKNode]? { children.filter { $0 is GameButton } }
     var onMenu: (() -> Void)?
     var onRetry: (() -> Void)?
 
@@ -1050,13 +1125,12 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
     /// Инструмент: перемешать — сразу, убрать и отложить — после касания карточки (`perk`)
     var onTool: ((PerkTool, RunPerk?) -> Void)?
     private var cards: [(pick: () -> Void, perk: RunPerk?, node: SKNode, size: CGSize)] = []
+    override var entrance: [SKNode]? { cards.map(\.node) }
     private(set) var toolButtons: [(tool: PerkTool, button: GameButton)] = []
     /// Какой инструмент ждёт карточку
     private(set) var armed: PerkTool?
     private var hint: SKLabelNode!
     private let restHint: String
-    private let tapsFrom: TimeInterval
-    private static let secondLook: TimeInterval = 0.35
 
     /// Кнопка инструмента: сколько раз осталось и сколько стоит
     struct Tool {
@@ -1070,8 +1144,6 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
     init(sceneSize: CGSize, perks: [RunPerk], taken: [RunPerk], loadout: [WeaponType] = [], evolution: WeaponEvolution.Offer? = nil, tools: [Tool] = [],
          held: String? = nil, coins: Int = 0, step: (number: Int, total: Int)? = nil) {
         let lasts = L("Lasts until the end of the run")
-        // Окна подряд: второе касание быстрого двойного не должно выбрать карточку, которую ещё не видели
-        tapsFrom = (step?.number ?? 1) > 1 ? CACurrentMediaTime() + Self.secondLook : 0
         restHint = step.map { $0.total > 1 ? L("Boost %d of %d", $0.number, $0.total) + "  ·  " + lasts : lasts } ?? lasts
         super.init(sceneSize: sceneSize, dim: 0.8)
         addLabel(L("CHOOSE A BOOST"), y: top - 45, size: 28, bold: true, color: DialogOverlay.gold)
@@ -1092,20 +1164,23 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
                                       hint: WeaponEvolution.hint(for: perk, taken: taken, loadout: loadout) ?? SynergyDef.hint(for: perk, taken: taken), accent: perk.def.rarity?.accent)
         }
         var picks: [() -> Void] = perks.map { perk in { [weak self] in self?.onSelect?(perk) } }
+        var hasRange = false
         if let evolution {
             let was = evolution.from.stats, now = evolution.to.stats
-            // «100 → 125» не рвётся посередине, когда строка переносится
-            func growth(_ text: String) -> String { text.replacingOccurrences(of: " → ", with: "\u{A0}→\u{A0}") }
+            // Строка с числами не переносится, а чуть ужимается по ширине: лишняя строка ужала бы текст всего ряда
+            func growth(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{A0}") }
             var lines = evolution.to.def.about.map { [L($0)] } ?? [growth(L("Damage %d → %d", was.damage * was.pellets, now.damage * now.pellets))]
             if evolution.to.def.about == nil, let range = WeaponEvolution.rangeGain(evolution) {
                 lines.append(growth(L("Range %d → %d", range.was, range.now)))
+                hasRange = true
             }
             contents.append(ChoiceCard.Content(icon: SKSpriteNode(texture: AssetStore.texture(.weapons, evolution.to.iconName)),
                                                title: evolution.to.title, lines: lines, footer: L("EVOLUTION"),
                                                hint: L("Replaces: %@", evolution.from.title), accent: DialogOverlay.gold))
             picks.append { [weak self] in self?.onEvolve?(evolution) }
         }
-        for (index, card) in ChoiceCard.build(contents, size: cardSize, textSize: 10, iconShare: tools.isEmpty ? 1.0 / 3 : 0.24).enumerated() {
+        for (index, card) in ChoiceCard.build(contents, size: cardSize, textSize: 10, iconShare: tools.isEmpty ? 1.0 / 3 : 0.24,
+                                              tightShare: hasRange ? 0.16 : nil).enumerated() {
             card.position = CGPoint(x: (CGFloat(index) - CGFloat(contents.count - 1) / 2) * (cardSize.width + 18), y: centerY)
             addChild(card)
             cards.append((picks[index], perks.indices.contains(index) ? perks[index] : nil, card, cardSize))
@@ -1154,7 +1229,7 @@ final class PerkChoiceOverlay: DialogOverlay, FocusHost {
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard CACurrentMediaTime() >= tapsFrom, let point = touches.first?.location(in: self) else { return }
+        guard let point = touches.first?.location(in: self) else { return }
         for (index, card) in cards.enumerated()
         where abs(point.x - card.node.position.x) < card.size.width / 2 && abs(point.y - card.node.position.y) < card.size.height / 2 {
             choose(index)

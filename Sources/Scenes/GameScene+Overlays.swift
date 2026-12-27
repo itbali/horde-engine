@@ -22,6 +22,8 @@ extension GameScene {
     }
 
     func presentOverlay(_ node: SKNode) {
+        // Окно вслед за окном: пальцы уже не в бою
+        let followsWindow = state == .overlay
         state = .overlay
         setWorldFrozen(true)
         MusicManager.shared.calm()
@@ -30,6 +32,7 @@ extension GameScene {
         node.zPosition = GameConfig.Z.hud + 20
         cameraNode.addChild(node)
         overlay = node
+        if let window = node as? DialogOverlay, let parts = window.entrance { window.enter(parts, quick: followsWindow) }
     }
 
     func dismissOverlay() {

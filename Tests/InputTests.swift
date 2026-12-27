@@ -169,6 +169,92 @@ final class InputTests: XCTestCase {
         XCTAssertNil(pause.childNode(withName: "focusRing"), "палец — рамка не нужна")
     }
 
+    // MARK: Окно посреди боя
+
+    /// Окно всплыло, а пальцы ещё в бою: пока карточки поднимаются на место, касания достаются щиту, кнопки геймпада молчат;
+    /// потом всё стоит точно там же и нажимается
+    func testWindowThatPopsUpIgnoresBlindPresses() throws {
+        let size = CGSize(width: 956, height: 440), perks = Array(RunPerk.allCases.prefix(3))
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        var picked = 0
+        let boosts = PerkChoiceOverlay(sceneSize: size, perks: perks, taken: [], tools: [.init(tool: .reroll, left: 1, cost: 0, enabled: true)])
+        boosts.onSelect = { _ in picked += 1 }
+        let classes = ClassChoiceOverlay(sceneSize: size)
+        classes.onSelect = { _ in picked += 1 }
+        let victory = BossVictoryOverlay(sceneSize: size, bossName: "Босс", reward: 5)
+        victory.onContinue = { picked += 1 }
+        victory.onArmory = { picked += 1 }
+        for (name, window, quick) in [("усиления", boosts, false), ("класс", classes, false), ("победа", victory, false), ("усиления подряд", boosts, true)] {
+            let host = scene(window), renderer = SKRenderer(device: device)
+            renderer.scene = host
+            host.size = size
+            let parts = try XCTUnwrap(window.entrance, name)
+            XCTAssertGreaterThan(parts.count, 1, name)
+            let homes = parts.map(\.position)
+            var clock: TimeInterval = 10
+            func wait(_ seconds: TimeInterval) {
+                for _ in 0..<Int((seconds * 60).rounded()) { clock += 1.0 / 60; renderer.update(atTime: clock) }
+            }
+            picked = 0
+            wait(0.1)
+            window.enter(parts, quick: quick)
+            let blind = quick ? DialogOverlay.secondLook : DialogOverlay.blindTime
+            var passed: TimeInterval = 0
+            for moment in [0, 0.1, blind - 0.1] {
+                wait(moment - passed)
+                passed = moment
+                XCTAssertTrue(window.isEntering, name)
+                for home in homes {
+                    let top = host.atPoint(host.convert(home, from: window))
+                    XCTAssertTrue(top.parent === window && top.isUserInteractionEnabled && !(top is GameButton), "\(name): касание дошло до \(top)")
+                }
+                input.button(GCInputButtonA, pressed: true)
+                input.button(GCInputButtonA, pressed: true)
+                input.button(GCInputButtonB, pressed: true)
+                XCTAssertNil(window.childNode(withName: "focusRing"), name)
+                XCTAssertEqual(picked, 0, name)
+            }
+            wait(0.3)
+            XCTAssertFalse(window.isEntering, "\(name): окно открылось")
+            for (part, home) in zip(parts, homes) {
+                XCTAssertEqual(part.position.x, home.x, accuracy: 0.01, name)
+                XCTAssertEqual(part.position.y, home.y, accuracy: 0.01, name)
+                XCTAssertEqual(part.alpha, 1, accuracy: 0.01, name)
+            }
+            XCTAssertEqual(window.alpha, 1, accuracy: 0.01, name)
+            input.button(GCInputButtonA, pressed: true)
+            input.button(GCInputButtonA, pressed: true)
+            XCTAssertEqual(picked, 1, name)
+            window.childNode(withName: "focusRing")?.removeFromParent()
+            window.removeFromParent()
+        }
+    }
+
+    /// В забеге: выбор усиления и экран гибели появляются плавно, следующее окно подряд — быстрее, пауза — сразу
+    func testOnlyUnaskedWindowsEnterSlowly() throws {
+        ProgressionStore.data.tutorialComplete = true
+        let view = SKView(frame: CGRect(x: 0, y: 0, width: 844, height: 390))
+        let scene = GameScene(size: view.bounds.size, startWave: 1)
+        view.presentScene(scene)
+        if scene.player == nil { scene.didMove(to: view) }
+        view.isPaused = true
+        scene.waves.debugHold = true
+        scene.presentPause()
+        XCTAssertTrue(scene.overlay is PauseOverlay)
+        scene.dismissOverlay()
+        scene.showPerkChoice {}
+        let boosts = try XCTUnwrap(scene.overlay as? PerkChoiceOverlay)
+        XCTAssertTrue(boosts.isEntering)
+        XCTAssertTrue(boosts.entrance?.allSatisfy { $0.alpha == 0 } == true)
+        scene.run.pending = nil
+        scene.dismissOverlay()
+        scene.gameOver()
+        let dead = try XCTUnwrap(scene.overlay as? GameOverOverlay)
+        XCTAssertTrue(dead.isEntering)
+        XCTAssertFalse(SettingsOverlay(sceneSize: view.bounds.size).isEntering)
+        view.presentScene(nil)
+    }
+
     /// Удержание стика: шаг сразу, потом с повтором, а не каждый кадр
     func testHoldRepeats() throws {
         let pause = PauseOverlay(sceneSize: CGSize(width: 956, height: 440))

@@ -167,6 +167,7 @@ final class FocusNavigator {
     /// Окно, его зоны и выбранная из них (по месту рамки)
     private func current(in scene: SKNode) -> (layer: SKNode, items: [Item], index: Int)? {
         let layer = Self.topLayer(of: scene)
+        guard !Self.isEntering(layer) else { return nil }
         let items = Self.items(in: layer)
         guard !items.isEmpty else { return nil }
         if let place = places.object(forKey: layer)?.cgPointValue {
@@ -262,6 +263,11 @@ final class FocusNavigator {
 
     /// «Назад»: кнопка окна с ролью `.back`; нет такой — окно требует выбора
     func back(in scene: SKNode) {
-        Self.items(in: Self.topLayer(of: scene)).first { $0.role == .back }?.activate()
+        let layer = Self.topLayer(of: scene)
+        guard !Self.isEntering(layer) else { return }
+        Self.items(in: layer).first { $0.role == .back }?.activate()
     }
+
+    /// Окно всплыло посреди боя и ещё появляется (`DialogOverlay.enter`): кнопки геймпада жмут вслепую так же, как пальцы
+    private static func isEntering(_ layer: SKNode) -> Bool { (layer as? DialogOverlay)?.isEntering == true }
 }

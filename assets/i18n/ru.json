@@ -881,5 +881,7 @@
  "a boost for the run": "усиление на забег",
  "a rare boost for the run": "редкое усиление на забег",
  "an epic boost for the run": "эпическое усиление на забег",
- "+%d%% health": "+%d%% здоровья"
+ "+%d%% health": "+%d%% здоровья",
+ "No rush: the fight is paused": "Не спешите: бой на паузе",
+ "You are invulnerable for the first %d s": "Первые %d с вы неуязвимы"
 }

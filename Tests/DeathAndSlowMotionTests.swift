@@ -99,6 +99,105 @@ class DeathAndSlowMotionTests: XCTestCase {
         }
     }
 
+    // MARK: Второй шанс
+
+    /// Ролик, который идёт, пока тест его не закончит: награду сервис даёт раньше, чем игрок закрыл рекламу
+    private final class LongAd: AdProvider {
+        var reward: () -> Void = {}, close: () -> Void = {}
+        func start(units: [AdPlacement: String], from viewController: UIViewController?, ready: @escaping (Bool) -> Void) { ready(true) }
+        func isLoaded(_ placement: AdPlacement) -> Bool { true }
+        func show(_ placement: AdPlacement, from viewController: UIViewController,
+                  onReward: @escaping () -> Void, onClose: @escaping () -> Void) -> Bool {
+            (reward, close) = (onReward, onClose)
+            return true
+        }
+        var privacyOptionsRequired: Bool { false }
+        func presentPrivacyOptions(from viewController: UIViewController) {}
+    }
+
+    /// Телефон отложили на время ролика: бой не начинается ни под рекламой, ни после неё — только с нажатия игрока,
+    /// и неуязвимость отсчитывается с него же. Награда может прийти и до закрытия ролика, и после
+    func testSecondChanceWaitsForThePlayer() throws {
+        let saved = (Ads.provider, Ads.policy, Ads.ready), progress = ProgressionStore.data
+        defer { Ads.replace(provider: saved.0, policy: saved.1, ready: saved.2); ProgressionStore.data = progress }
+        ProgressionStore.data.tutorialComplete = true
+        var config = AdConfig()
+        config.enabled = true
+        config.units = AdConfig.Units(revive: "r", doubleCoins: "d", chest: "c", interstitial: "i")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 844, height: 390)), view = SKView(frame: window.frame)
+        window.rootViewController = UIViewController()
+        window.rootViewController?.view.addSubview(view)
+        window.makeKeyAndVisible()
+        for rewardFirst in [true, false] {
+            let ad = LongAd()
+            Ads.replace(provider: ad, policy: AdPolicy(config: config))
+            let scene = GameScene(size: view.bounds.size, startWave: 1)
+            view.presentScene(scene)
+            if scene.player == nil { scene.didMove(to: view) }
+            view.isPaused = true
+            scene.waves.debugHold = true
+            scene.godMode = false
+            scene.player.stats.dodgeChance = 0
+            // Время сцены — вручную
+            var clock: TimeInterval = 100
+            func play(_ seconds: TimeInterval) {
+                for _ in 0..<Int(seconds * 30) { clock += 1.0 / 30; scene.update(clock) }
+            }
+            play(0.1)
+            scene.gameOver()
+            let dead = try XCTUnwrap(scene.overlay as? GameOverOverlay)
+            XCTAssertNotNil(dead.reviveButton)
+            // Здоровье — почти ноль: столько, сколько вернёт второй шанс, видно сразу
+            scene.player.payHealth(scene.player.hp - 1)
+            dead.onRevive?()
+            play(20)
+            XCTAssertTrue(scene.overlay is GameOverOverlay, "ролик ещё идёт")
+            if rewardFirst { ad.reward(); play(20); ad.close() } else { ad.close(); ad.reward() }
+            let elapsed = scene.elapsed, ready = try XCTUnwrap(scene.overlay as? SecondChanceOverlay)
+            play(20)
+            XCTAssertEqual(scene.state, .overlay, "телефон ещё лежит")
+            XCTAssertTrue(scene.worldNode.isPaused)
+            XCTAssertEqual(scene.elapsed, elapsed)
+            XCTAssertTrue(scene.run.revived)
+            XCTAssertEqual(scene.player.hp, max(1, Int((Double(scene.player.maxHP) * config.reviveHealth).rounded())))
+            XCTAssertEqual(scene.player.invulnerableRemaining, config.reviveShield, "неуязвимость ещё не тратится")
+
+            try XCTUnwrap(ready.children.compactMap { $0 as? GameButton }.first).onTap?()
+            XCTAssertNil(scene.overlay)
+            XCTAssertEqual(scene.state, .playing)
+            XCTAssertFalse(scene.worldNode.isPaused)
+            play(1)
+            XCTAssertEqual(scene.player.invulnerableRemaining, config.reviveShield - 1, accuracy: 0.1)
+            // Второе нажатие той же кнопки ничего не ломает
+            ready.onContinue?()
+            XCTAssertEqual(scene.state, .playing)
+        }
+        view.presentScene(nil)
+    }
+
+    func testSecondChanceFits() {
+        for language in Language.allCases {
+            Localization.choice = language
+            for size in [CGSize(width: 667, height: 375), CGSize(width: 844, height: 390), CGSize(width: 390, height: 844), CGSize(width: 956, height: 440),
+                         CGSize(width: 744, height: 1133), CGSize(width: 1210, height: 834)] {
+                let ready = SecondChanceOverlay(sceneSize: size, shield: 3), place = "\(language) \(size)"
+                let nodes = ready.children.dropFirst()
+                XCTAssertEqual(nodes.count, 4, place)
+                let half = CGSize(width: ready.sceneSize.width / 2, height: ready.sceneSize.height / 2)
+                for (i, a) in nodes.enumerated() {
+                    let frame = a.calculateAccumulatedFrame()
+                    XCTAssertTrue(CGRect(x: -half.width, y: -half.height, width: half.width * 2, height: half.height * 2).contains(frame), place)
+                    XCTAssertFalse(frame.intersects(CGRect(x: -40, y: -45, width: 80, height: 90)), "\(place): герой под \(a)")
+                    for b in nodes.dropFirst(i + 1) { XCTAssertFalse(frame.intersects(b.calculateAccumulatedFrame()), "\(place): \(a) и \(b)") }
+                    if let label = a as? SKLabelNode {
+                        XCTAssertGreaterThanOrEqual(label.fontSize * label.xScale * ScreenLayout.dialogScale(size), 9, "\(place) «\(label.text ?? "")»")
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(SecondChanceOverlay(sceneSize: CGSize(width: 844, height: 390), shield: 0).children.count, 4, "без неуязвимости — и не обещаем")
+    }
+
     // MARK: Замедление
 
     func testSlowMotionHoldsThenReleases() {

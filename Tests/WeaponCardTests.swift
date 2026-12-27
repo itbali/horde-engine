@@ -104,22 +104,33 @@ class WeaponCardTests: XCTestCase {
         }
     }
 
-    /// Урон и дальность вместе помещаются в карточку на всех языках
+    /// Урон и дальность вместе помещаются в карточку на всех языках. Кегль у ряда общий, и длинные описания
+    /// усилений пакета могут ужать его сами — тогда строка дальности не должна ужимать его ещё сильнее
     func testEvolutionCardFits() throws {
-        let perks = Array(RunPerk.allCases.prefix(2))
-        let offer = WeaponEvolution.Offer(from: try blade("a", range: 100), to: try blade("b", range: 125))
-        for lang in Language.allCases {
+        let perks = Array(RunPerk.allCases.prefix(2)), short = try blade("a", range: 100)
+        let longer = WeaponEvolution.Offer(from: short, to: try blade("b", range: 125))
+        let same = WeaponEvolution.Offer(from: short, to: try blade("b", range: 100))
+        let tools = PerkTool.allCases.map { PerkChoiceOverlay.Tool(tool: $0, left: 1, cost: 50, enabled: true) }
+        for (lang, tools) in Language.allCases.flatMap({ [($0, []), ($0, tools)] }) {
             Localization.choice = lang
-            for size in [CGSize(width: 667, height: 375), CGSize(width: 956, height: 440), CGSize(width: 744, height: 1133)] {
-                let overlay = PerkChoiceOverlay(sceneSize: size, perks: perks, taken: [], evolution: offer)
-                let card = try XCTUnwrap(overlay.children.first { texts($0).contains { $0.contains("100 → 125") } }, "\(lang) \(size)")
-                let frame = try XCTUnwrap(card.children.first as? SKSpriteNode)
-                let area = ChoiceCard.contentRect(frame.size).insetBy(dx: -0.5, dy: -0.5)
-                for label in card.children.compactMap({ $0 as? SKLabelNode }) {
-                    XCTAssertTrue(area.contains(label.calculateAccumulatedFrame()), "\(lang) \(size) «\(label.text ?? "")»")
-                    // В портрете окно увеличено: кегль — в точках экрана
-                    XCTAssertGreaterThanOrEqual(label.fontSize * label.xScale * ScreenLayout.dialogScale(size), 8.5, "\(lang) \(size) «\(label.text ?? "")»")
+            for size in [CGSize(width: 667, height: 375), CGSize(width: 844, height: 390), CGSize(width: 956, height: 440), CGSize(width: 744, height: 1133)] {
+                func labels(_ offer: WeaponEvolution.Offer) throws -> (area: CGRect, labels: [SKLabelNode]) {
+                    let overlay = PerkChoiceOverlay(sceneSize: size, perks: perks, taken: [], evolution: offer, tools: tools)
+                    let card = try XCTUnwrap(overlay.children.first { texts($0).contains { $0.contains("10 → 10") } }, "\(lang) \(size)")
+                    let frame = try XCTUnwrap(card.children.first as? SKSpriteNode)
+                    // 2 pt — отступ внутри рамки: в него заходят только знаки над заглавными (Ó) и под ними (Ç)
+                    return (ChoiceCard.contentRect(frame.size).insetBy(dx: -0.5, dy: -2), card.children.compactMap { $0 as? SKLabelNode })
                 }
+                // В портрете окно увеличено: кегль — в точках экрана
+                func smallest(_ labels: [SKLabelNode]) -> CGFloat {
+                    (labels.map { $0.fontSize * $0.xScale }.min() ?? 0) * ScreenLayout.dialogScale(size)
+                }
+                let card = try labels(longer), before = try smallest(labels(same).labels)
+                XCTAssertTrue(card.labels.contains { $0.text?.contains("125") == true }, "\(lang) \(size)")
+                for label in card.labels {
+                    XCTAssertTrue(card.area.contains(label.calculateAccumulatedFrame()), "\(lang) \(size) «\(label.text ?? "")»")
+                }
+                XCTAssertGreaterThanOrEqual(smallest(card.labels), min(8, before), "\(lang) \(size) кнопок \(tools.count): без дальности \(before)")
             }
         }
     }

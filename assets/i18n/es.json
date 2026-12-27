@@ -881,5 +881,7 @@
  "a boost for the run": "una mejora para la partida",
  "a rare boost for the run": "una mejora rara para la partida",
  "an epic boost for the run": "una mejora épica para la partida",
- "+%d%% health": "+%d%% de salud"
+ "+%d%% health": "+%d%% de salud",
+ "No rush: the fight is paused": "Sin prisa: el combate está en pausa",
+ "You are invulnerable for the first %d s": "Eres invulnerable los primeros %d s"
 }

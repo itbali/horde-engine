@@ -14,6 +14,7 @@ final class EventOverlay: DialogOverlay {
     private(set) var rows: [GameButton] = []
     private(set) var declineButton: GameButton!
     private let page = SKNode()
+    override var entrance: [SKNode]? { rows + [declineButton] }
 
     private static let rowHeight: CGFloat = 56
     private static let rowStep: CGFloat = 62

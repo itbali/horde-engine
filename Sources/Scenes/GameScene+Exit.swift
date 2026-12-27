@@ -153,6 +153,8 @@ extension GameScene {
         presentOverlay(dead)
         state = .gameOver
         refreshAdOffers()
+        // После кнопок рекламы: они пересобирают ряды
+        dead.enter(dead.children.filter { $0 is GameButton })
         // Ролик догрузился, пока открыт экран гибели, — кнопка появляется
         Ads.onChange = { [weak self] in self?.refreshAdOffers() }
     }
@@ -178,23 +180,32 @@ extension GameScene {
         }, closed: { [weak self] in self?.refreshAdOffers() })
     }
 
-    /// Снова в бой: здоровье и неуязвимость по настройкам рекламы, враги рядом оглушены — чтобы не погибнуть сразу
+    /// Герой снова на ногах, и забег пишется уже с ним, но бой стоит: награда приходит, пока ролик ещё на экране,
+    /// а телефон за это время могли отложить. Дальше — только когда игрок сам нажмёт кнопку
     private func reviveHero() {
         guard state == .gameOver else { return }
         Ads.onChange = nil
-        overlay?.removeFromParent()
-        overlay = nil
-        player.revive(health: Ads.policy.config.reviveHealth, shield: Ads.policy.config.reviveShield)
+        let config = Ads.policy.config
+        player.revive(health: config.reviveHealth, shield: config.reviveShield)
+        let ready = SecondChanceOverlay(sceneSize: size, shield: config.reviveShield)
+        ready.onContinue = { [weak self] in self?.returnToFight() }
+        presentOverlay(ready)
+        // Кадры HUD стоят вместе с боем: здоровье — уже новое, а строки цели и серии не спорят с заголовком
+        refreshHUD()
+        hud.isChoosing = true
+        saveRun()
+        Haptics.success()
+    }
+
+    /// Снова в бой: неуязвимость пошла только сейчас, враги рядом оглушены — чтобы не погибнуть сразу
+    private func returnToFight() {
+        guard state == .overlay, overlay is SecondChanceOverlay else { return }
         for target in allTargets where !target.isDeadTarget {
             let dx = target.targetPosition.x - player.position.x, dy = target.targetPosition.y - player.position.y
             if dx * dx + dy * dy <= 280 * 280 { target.receiveStatus(.stun, duration: 2) }
         }
+        dismissOverlay()
         burst("shockwave", at: player.position, radius: 280, color: SKColor(red: 0.6, green: 0.9, blue: 1, alpha: 1))
-        state = .playing
-        setWorldFrozen(false)
-        hud.showBanner(L("SECOND CHANCE!"), color: DialogOverlay.gold, duration: 1.5)
-        saveRun()
-        Haptics.success()
     }
 
     private func watchDoubleCoins() {
