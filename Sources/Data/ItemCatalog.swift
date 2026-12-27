@@ -36,6 +36,17 @@ enum ItemRarity: String, Codable, CaseIterable {
         }
     }
 
+    /// Обещание награды, посреди фразы: «на дне: легендарная вещь»
+    var promise: String {
+        switch self {
+        case .common: return L("common item")
+        case .magic: return L("magic item")
+        case .rare: return L("rare item")
+        case .legendary: return L("legendary item")
+        case .set: return L("set item")
+        }
+    }
+
     /// Цвет редкости для UI, 0…1. Взят из TS ItemDetails.tsx (getRarityColor):
     /// common #9ca3af, magic #60a5fa, rare #fbbf24, legendary #f97316, set #22c55e.
     var color: (r: CGFloat, g: CGFloat, b: CGFloat) {

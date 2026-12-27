@@ -17,6 +17,10 @@ final class EncounterNode: SKNode, DamageableTarget {
     private var ring: SKShapeNode?
     private var arc: SKShapeNode?
     let ringRadius: CGFloat
+    /// Подпись над предметом: что там и зачем туда идти (`setSign`)
+    private(set) var sign: WorldSign?
+    /// Где низ подписи, когда места хватает. От заданного роста: у вырастающей картинки `size` поначалу впятеро меньше
+    private let signHome: CGFloat
 
     /// `maxHP` 0 — не ломается; `solid` — стоит на дороге; `ring` — радиус круга у предмета
     init(sprite name: String, height: CGFloat, maxHP: Int = 0, solid: Bool = true, ring: CGFloat? = nil) {
@@ -26,6 +30,7 @@ final class EncounterNode: SKNode, DamageableTarget {
         self.maxHP = maxHP
         hp = maxHP
         ringRadius = ring ?? 0
+        signHome = height / 2 + 13
         super.init()
         zPosition = GameConfig.Z.obstacles + 1
         addChild(sprite)
@@ -76,6 +81,30 @@ final class EncounterNode: SKNode, DamageableTarget {
             path.addArc(center: .zero, radius: ringRadius, startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi * min(1, progress), clockwise: true)
         }
         arc.path = path
+    }
+
+    /// Подпись над предметом, поверх темноты; пустой список — убрать
+    func setSign(_ lines: [WorldSign.Line], width: CGFloat) {
+        guard !lines.isEmpty else {
+            sign?.removeFromParent()
+            sign = nil
+            return
+        }
+        if sign == nil {
+            let new = WorldSign()
+            new.position = CGPoint(x: 0, y: signHome)
+            new.zPosition = WorldSign.layer - zPosition
+            addChild(new)
+            sign = new
+        }
+        sign?.show(lines, width: width)
+    }
+
+    /// Предмет у верхнего края экрана — подпись не прячется под плашки, а сползает вниз, хоть под сам предмет: верх её не выше
+    /// `ceiling`, низ не ниже `floor` — там герой. Высоты — в мире
+    func placeSign(above floor: CGFloat, below ceiling: CGFloat) {
+        guard let sign else { return }
+        sign.position.y = max(-signHome - sign.height, min(signHome, max(ceiling - sign.height, floor) - position.y))
     }
 
     func removeRing() {

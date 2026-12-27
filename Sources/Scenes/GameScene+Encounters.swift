@@ -30,6 +30,8 @@ final class Encounter {
     /// Сколько герой простоял в круге. Закрыл окно гостя — сначала выйти из круга, иначе оно открылось бы снова
     var dwell: TimeInterval = 0
     var armed = true
+    /// Когда освежить подпись хода в мини-карту
+    var signTimer: TimeInterval = 0
 
     init(def: EncounterDef, stage: Stage) {
         self.def = def
@@ -262,6 +264,12 @@ extension GameScene {
 
     private func wait(_ e: Encounter, _ dt: TimeInterval) {
         guard let node = e.node else { return }
+        e.signTimer -= dt
+        if e.def.kind == .portal, e.signTimer <= 0 {
+            e.signTimer = 0.25
+            node.setSign(entranceLines(e.def.dungeon).enumerated().map { .init(text: $1, color: $0 == 0 ? DialogOverlay.gold : Skin.ink(1)) }, width: signWidth)
+        }
+        settleSign(node)
         let inside = hypot(player.position.x - node.position.x, player.position.y - node.position.y) <= node.ringRadius
         guard inside else {
             e.dwell = 0
@@ -447,8 +455,9 @@ extension GameScene {
     var taskLine: (text: String, icon: String, urgent: Bool)? {
         guard let e = encounter, e.stage == .running else { return nil }
         if let dungeon {
-            let depth = dungeon.def.deeper == nil ? "\(dungeon.floor)/\(dungeon.def.floors.count)" : "\(dungeon.floor)"
-            return (L(e.def.title) + "  " + depth, e.def.icon, false)
+            // Который этаж — на плашке выше; здесь — за что бой. Награда выдана — просто где герой
+            let reward = dungeon.isCleared ? nil : dungeon.reward.map { L("Floor reward: %@", $0) }
+            return (reward ?? L(e.def.title), e.def.icon, false)
         }
         var parts = [L(e.def.title), DailyChallenge.Goal.clock(max(0, e.timeLeft))]
         var urgent = e.def.kind != .defend && e.timeLeft < 8
@@ -469,8 +478,10 @@ extension GameScene {
     /// Строка вкладки «Герой и баффы»: не успел прочитать задание — оно здесь
     var encounterNotes: [RunNote] {
         guard let e = encounter, e.isKnown else { return [] }
-        return [RunNote(texture: UIIcon.texture(e.def.icon), title: L(e.def.title), details: L(e.def.details),
-                        badge: dungeon.map { L("Floor %d", $0.floor) } ?? DailyChallenge.Goal.clock(max(0, e.timeLeft)), now: true)]
+        var details = [L(e.def.details)] + (e.stage == .waiting ? entranceLines(e.def.dungeon) : [])
+        if let dungeon, !dungeon.isCleared, let reward = dungeon.reward { details = [L("Floor reward: %@", reward)] }
+        return [RunNote(texture: UIIcon.texture(e.def.icon), title: L(e.def.title), details: details.joined(separator: " · "),
+                        badge: dungeon.map { $0.def.floorTitle($0.floor) } ?? DailyChallenge.Goal.clock(max(0, e.timeLeft)), now: true)]
     }
 }
 

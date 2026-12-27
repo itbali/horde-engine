@@ -443,6 +443,9 @@ final class HUDNode: SKNode {
     }
 
     private let taskNode = SKNode()
+    private var infoDepth: CGFloat = 0
+    private var taskText: String?
+    private var taskRows = 1
     private let taskLabel = HUDNode.makeLabel(size: 12.5)
     private var taskIcon = "target"
     private let goalNode = SKNode()
@@ -459,12 +462,27 @@ final class HUDNode: SKNode {
             bossBar.position.y = top(y + 23)  // имя босса — на 10 pt выше полосы
             y += 29
         }
-        for node in [taskNode, goalNode, comboNode] where !node.isHidden {
-            node.position.y = top(y + 12)
-            y += 19
+        for node in [taskNode, goalNode, comboNode] where !node.isHidden && !isChoosing {
+            // Вторая строка задачи (`setTask`) — ещё 13 pt
+            let extra = node === taskNode ? CGFloat(taskRows - 1) * 13 : 0
+            node.position.y = top(y + 12 + extra / 2)
+            y += 19 + extra
         }
         statusRow.position.y = top(y + 13)
+        infoDepth = y
     }
+
+    /// Этаж мини-карты зачищен, герой выбирает ход: задача, цель забега и серия уступают место подписям ходов (`WorldSign`)
+    var isChoosing = false {
+        didSet {
+            guard isChoosing != oldValue else { return }
+            for node in [taskNode, goalNode, comboNode] { node.alpha = isChoosing ? 0 : 1 }
+            layoutInfoRows()
+        }
+    }
+
+    /// Докуда сверху по центру экрана заняли плашка волны, строки под ней и значки состояний, точек
+    var topDepth: CGFloat { sceneSize.height / 2 - top(infoDepth + (statusRow.children.isEmpty ? 0 : 24)) }
 
     /// Задача волны: «Удержать колодец  0:18»; `urgent` — время или прочность на исходе; nil — скрыть
     func setTask(_ text: String?, icon: String? = nil, urgent: Bool = false) {
@@ -477,16 +495,31 @@ final class HUDNode: SKNode {
             taskIcon = icon
             (taskNode.childNode(withName: "icon") as? SKSpriteNode)?.texture = texture
         }
-        if taskLabel.text != text {
+        if taskText != text {
+            taskText = text
+            // Справа от строки — кнопка рюкзака: длинное название на узком экране сжимается, а не лезет под неё.
+            // Мельче 9 pt не прочесть — тогда второй строкой
+            taskLabel.numberOfLines = 1
             taskLabel.text = text
-            // Справа от строки — кнопка рюкзака: длинное название на узком экране сжимается, а не лезет под неё
             taskLabel.fontSize = 12.5
-            let room = 2 * (sceneSize.width / 2 - Layout.backpackFromRight - Layout.squareButton / 2 - taskNode.position.x) - 12
-            taskLabel.fit(width: room - 19)
-            let shadow = taskLabel.children.first as? SKLabelNode
-            shadow?.text = text
-            shadow?.fontSize = taskLabel.fontSize
+            let room = 2 * (sceneSize.width / 2 - Layout.backpackFromRight - Layout.squareButton / 2 - taskNode.position.x) - 12 - 19
+            taskLabel.fit(width: room, minScale: 0.72)
+            var rows = 1
+            if taskLabel.frame.width > room {
+                let lines = ChoiceCard.wrap([text], font: Skin.boldFont, size: 10.5, width: room)
+                rows = lines.count
+                taskLabel.numberOfLines = 0
+                taskLabel.fontSize = 10.5
+                taskLabel.text = lines.joined(separator: "\n")
+            }
+            if let shadow = taskLabel.children.first as? SKLabelNode {
+                (shadow.numberOfLines, shadow.fontSize, shadow.text) = (taskLabel.numberOfLines, taskLabel.fontSize, taskLabel.text)
+            }
             Self.center(taskNode, taskLabel)
+            if rows != taskRows {
+                taskRows = rows
+                layoutInfoRows()
+            }
         }
         taskLabel.setColor(urgent ? SKColor(red: 1, green: 0.45, blue: 0.35, alpha: 1) : HUDNode.gold)
     }

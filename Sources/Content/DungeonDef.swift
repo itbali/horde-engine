@@ -65,6 +65,15 @@ struct DungeonDef: Decodable {
     }
 
     var area: CGSize { CGSize(width: size?.first ?? 1700, height: size?.last ?? 1200) }
+
+    /// Из скольких этажей этот: nil — этаж один или уже ниже дна (`deeper`), там «из скольких» было бы неправдой
+    func total(at number: Int) -> Int? { floors.count > 1 && number <= floors.count ? floors.count : nil }
+
+    /// «Этаж 1/3» — на плашке счётчика и в подписи хода
+    func floorTitle(_ number: Int) -> String { total(at: number).map { L("Floor %d/%d", number, $0) } ?? L("Floor %d", number) }
+
+    /// «Этаж 1 из 3» — баннер при спуске
+    func floorBanner(_ number: Int) -> String { total(at: number).map { L("Floor %d of %d", number, $0) } ?? L("Floor %d", number) }
 }
 
 extension DungeonDef {

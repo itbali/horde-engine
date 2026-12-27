@@ -31,6 +31,9 @@ final class Dungeon {
     /// Ходы зачищенного этажа: глубже и наверх
     var exits: [(node: EncounterNode, deeper: Bool)] = []
     var dwell: TimeInterval = 0
+    /// Что дадут за этот этаж — для строки задачи; освежается вместе с подписями ходов
+    var reward: String?
+    var signTimer: TimeInterval = 0
 
     init(def: DungeonDef, plan: DungeonDef.Plan, surface: Surface) {
         self.def = def
@@ -98,7 +101,8 @@ extension GameScene {
         d.frame = frame
         moveHero(to: center)
         if refreshField() { runChanged(healing: false) }
-        hud.showBanner(L("Floor %d", floor), color: DialogOverlay.gold, duration: 1.8)
+        refreshSigns(d)
+        hud.showBanner(d.def.floorBanner(floor), color: DialogOverlay.gold, duration: 1.8)
         if floor == 1, let details = d.def.field?.details {
             hud.showToast(texture: d.def.field?.icon.flatMap(UIIcon.texture), text: L(details), seconds: 3.5)
         }
@@ -220,7 +224,13 @@ extension GameScene {
 
     func updateDungeon(_ dt: TimeInterval) {
         guard let d = dungeon else { return }
-        guard !d.isCleared else { checkExits(d, dt); return }
+        d.signTimer -= dt
+        if d.signTimer <= 0 { refreshSigns(d) }
+        guard !d.isCleared else {
+            d.exits.forEach { settleSign($0.node) }
+            checkExits(d, dt)
+            return
+        }
         d.spawnTimer -= dt
         if d.spawned < d.plan.enemies, d.spawnTimer <= 0, enemies.count < min(d.plan.maxAlive, waves.maxAlive) {
             d.spawnTimer = d.plan.every
@@ -266,13 +276,14 @@ extension GameScene {
         if tracksTelemetry, let e = encounter { Telemetry.encounter(e.def.id, result: "floor", wave: waves.wave, floor: d.floor) }
         // Ходы по обе стороны от героя, но не под ним: выбор — шаг, а не случайность
         let goesDeeper = d.def.plan(d.floor + 1) != nil
-        addExit(d, sprite: d.def.exit, title: L("LEAVE"), side: -1, deeper: false)
-        if goesDeeper, let down = d.def.down { addExit(d, sprite: down, title: L("DEEPER"), side: 1, deeper: true) }
+        addExit(d, sprite: d.def.exit, side: -1, deeper: false)
+        if goesDeeper, let down = d.def.down { addExit(d, sprite: down, side: 1, deeper: true) }
+        refreshSigns(d)
         hud.showToast(texture: nil, text: goesDeeper ? L("Go deeper or leave with the loot") : L("This is the bottom: leave with the loot"), seconds: 3.5)
         saveRun()
     }
 
-    private func addExit(_ d: Dungeon, sprite: String, title: String, side: CGFloat, deeper: Bool) {
+    private func addExit(_ d: Dungeon, sprite: String, side: CGFloat, deeper: Bool) {
         let node = EncounterNode(sprite: sprite, height: 110, solid: false, ring: Self.exitRadius)
         let base = d.arena
         let wish = CGPoint(x: base.midX + side * 220, y: base.midY)
@@ -283,19 +294,60 @@ extension GameScene {
             spots.append(CGPoint(x: wish.x + cos(a) * r, y: wish.y + sin(a) * r))
         } }
         let taken = [player.position] + d.exits.map(\.node.position)
-        node.position = spots.first { p in
+        spots = spots.filter { p in
             base.insetBy(dx: 90, dy: 90).contains(p) && !props.isBlocked(p, radius: 60) && !taken.contains { hypot($0.x - p.x, $0.y - p.y) < 2 * Self.exitRadius }
-        } ?? d.hold(wish, inset: 90)
-        let label = SKLabelNode(fontNamed: Skin.boldFont)
-        label.text = title
-        label.fontSize = 24 * MetaStore.textScale
-        label.fontColor = deeper ? DialogOverlay.red : DialogOverlay.green
-        label.position = CGPoint(x: 0, y: 68)
-        label.zPosition = 3
-        TextPlate.addShadow(to: label)
-        node.addChild(label)
+        }
+        // Лучше там, где подписи двух ходов не налезут друг на друга: бок о бок или один выше другого
+        let apart = signWidth + 30
+        node.position = spots.first { p in d.exits.allSatisfy { abs($0.node.position.x - p.x) >= apart || abs($0.node.position.y - p.y) >= 460 } }
+            ?? spots.first ?? d.hold(wish, inset: 90)
         worldNode.addChild(node)
         d.exits.append((node, deeper))
+    }
+
+    // MARK: Что обещано
+
+    /// Подписи ходов: оба видны целиком, когда герой между ними, даже на узком экране
+    var signWidth: CGFloat { min(400, max(260, size.width * cameraZoom - 2 * 220 - 20)) }
+
+    /// Ход у верхнего края экрана: подпись — ниже плашек HUD, но не на герое
+    func settleSign(_ node: EncounterNode) {
+        let middle = cameraNode.position.y
+        node.placeSign(above: middle + 75, below: middle + (size.height / 2 - hud.topDepth - 4) * cameraZoom)
+    }
+
+    /// Обещания пересчитываются на ходу: взял посреди этажа усиление на монеты — выросли и они
+    private func refreshSigns(_ d: Dungeon) {
+        d.signTimer = 0.25
+        d.reward = promise(d.def.floor(d.floor)?.reward)
+        for exit in d.exits { exit.node.setSign(exit.deeper ? downSign(d) : upSign, width: signWidth) }
+    }
+
+    private var upSign: [WorldSign.Line] {
+        [.init(text: L("LEAVE"), color: DialogOverlay.green, isTitle: true), .init(text: L("The wave will go on"))]
+    }
+
+    /// Ход вниз: который этаж, что за него дадут и кто там. Ниже дна — честно, что нового не будет
+    private func downSign(_ d: Dungeon) -> [WorldSign.Line] {
+        let next = d.floor + 1, look = d.def.floor(next)
+        var lines: [WorldSign.Line] = [.init(text: L("DEEPER"), color: DialogOverlay.red, isTitle: true)]
+        if next > d.def.floors.count, look?.reward != nil {
+            lines.append(.init(text: L("Bottom passed: enemies get stronger, same reward")))
+        } else {
+            lines.append(.init(text: ([d.def.floorTitle(next)] + [promise(look?.reward)].compactMap { $0 }).joined(separator: ": ")))
+        }
+        if let boss = look?.boss.flatMap(BossType.init(rawValue:)) {
+            lines.append(.init(text: L("MINI-BOSS: %@", boss.title), color: SKColor(red: 1, green: 0.65, blue: 0.3, alpha: 1)))
+        }
+        return lines
+    }
+
+    /// Вход на поверхности: сколько этажей и что на дне — пока герой решает, спускаться ли
+    func entranceLines(_ id: String?) -> [String] {
+        guard let def = GameContent.current.encounters?.dungeons?.first(where: { $0.id == id }) else { return [] }
+        let count = def.floors.count
+        return [count > 1 ? L("Floors: %d", count) : L("One floor")]
+            + [promise(def.floors.last?.reward)].compactMap { $0 }.map { L("At the bottom: %@", $0) }
     }
 
     private func checkExits(_ d: Dungeon, _ dt: TimeInterval) {

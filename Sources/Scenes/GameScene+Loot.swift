@@ -5,13 +5,18 @@ extension GameScene {
     /// Монеты: Greed × серия убийств × «Золотая лихорадка» × престиж, общий множитель с потолком (`CoinMath`)
     @discardableResult
     func addCoins(_ amount: Int, combo: Double = 1) -> Int {
-        let value = CoinMath.coins(amount, greedLevel: hero.upgradeLevels["greed"] ?? 0,
-                                   combo: combo, perk: Double(player.stats.coinPerkMult),
-                                   prestige: hero.prestige)
+        let value = credit(for: amount, combo: combo)
         runCoins += value
         pendingCoins += value
         ProgressionStore.data.coins += value
         return value
+    }
+
+    /// Сколько монет выйдет из `amount` прямо сейчас — и обещанию награды, и самой выдаче
+    func credit(for amount: Int, combo: Double = 1) -> Int {
+        CoinMath.coins(amount, greedLevel: hero.upgradeLevels["greed"] ?? 0,
+                       combo: combo, perk: Double(player.stats.coinPerkMult),
+                       prestige: hero.prestige)
     }
 
     // MARK: Дропы

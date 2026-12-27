@@ -437,13 +437,42 @@ extension GameScene {
         return lines
     }
 
+    /// Из чего выбирать усиления: всё, кроме убранного игроком из забега
+    private var openPerks: [RunPerk] { RunPerk.allCases.filter { !run.tools.banned.contains($0.rawValue) } }
+
+    /// Что даст награда, ещё до выдачи: «легендарная вещь, +150 монет». Монеты — с нынешним множителем, как начислит `grant`;
+    /// лечение долей — в процентах: здоровья в очках может прибавиться от усиления из той же награды. nil — обещать нечего
+    func promise(_ reward: RunEventDef.Reward?) -> String? {
+        guard let reward else { return nil }
+        var parts: [String] = []
+        if let rarity = reward.item { parts.append(isOwnRun ? rarity.promise : L("coins for an item")) }
+        if let id = reward.perk {
+            let (from, isExact) = RunEvents.perks(id, taken: run.perks, loadout: weaponLoadout, from: openPerks)
+            if isExact, PerkRarity(rawValue: id) == nil {
+                parts += from.prefix(1).map(\.title)
+            } else if !from.isEmpty {
+                parts.append((isExact ? PerkRarity(rawValue: id) ?? .common : .common).promise)
+            }
+        }
+        if let ability = reward.ability { parts.append(Self.abilityTitle(ability)) }
+        if let buff = reward.buff.flatMap(PlayerBuff.init(rawValue:)) { parts.append(buff.shortTitle) }
+        if let coins = reward.coins, coins > 0 { parts.append(L("+%d coins", credit(for: coins))) }
+        if let heal = reward.heal, heal > 0 {
+            parts.append(heal <= 1 ? L("+%d%% health", Int((heal * 100).rounded())) : L("+%d health", Int(heal)))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    private static func abilityTitle(_ ability: RunEventDef.Reward.Ability) -> String {
+        "\(SkillDef.named(ability.id).map { L($0.name) } ?? ability.id) ×\(ability.count)"
+    }
+
     /// Выдать награду и описать её строками — для окна или тостов. `source` — откуда усиление (аналитика); `price` — что
     /// случается сразу после усиления, до лечения (проклятие события)
     func grant(_ reward: RunEventDef.Reward?, source: String, using rng: inout some RandomNumberGenerator,
                price: () -> EventOverlay.Line? = { nil }) -> [EventOverlay.Line] {
         var lines: [EventOverlay.Line] = []
-        let pool = RunPerk.allCases.filter { !run.tools.banned.contains($0.rawValue) }
-        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, from: pool, using: &rng) {
+        if let id = reward?.perk, let perk = RunEvents.perk(id, taken: run.perks, loadout: weaponLoadout, from: openPerks, using: &rng) {
             gainPerk(perk, source: source)
             lines.append(.init(text: "\(perk.title): \(perk.details)", icon: UIIcon.texture(perk.icon), color: perk.rarity.accent ?? DialogOverlay.green))
         }
@@ -475,7 +504,7 @@ extension GameScene {
         }
         if let ability = reward?.ability {
             gainSkill(ability.id, count: ability.count)
-            lines.append(.init(text: "\(SkillDef.named(ability.id).map { L($0.name) } ?? ability.id) ×\(ability.count)", color: DialogOverlay.green))
+            lines.append(.init(text: Self.abilityTitle(ability), color: DialogOverlay.green))
         }
         return lines
     }

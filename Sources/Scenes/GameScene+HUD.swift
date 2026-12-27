@@ -74,7 +74,7 @@ extension GameScene {
         hud.update(hp: player.hp, maxHP: player.maxHP, elapsed: elapsed, kills: kills,
                    coins: purse)
         if let d = dungeon {
-            hud.setCounter(L("Floor %d", d.floor), killed: max(0, d.spawned - enemies.count), total: d.plan.enemies)
+            hud.setCounter(d.def.floorTitle(d.floor), killed: max(0, d.spawned - enemies.count), total: d.plan.enemies)
         } else {
             hud.setWave(waves.wave, killed: waves.hostilesKilled, total: waves.total)
         }
@@ -102,7 +102,9 @@ extension GameScene {
         let marked = encounterMarkers
         hud.updateLootArrows((marked + (MetaStore.isOn(.lootArrows) ? lootMarkers() : [])).map { (offset($0.position), $0.color, $0.mark) },
                              pinned: marked.count)
-        hud.setTask(taskLine?.text, icon: taskLine?.icon, urgent: taskLine?.urgent ?? false)
+        hud.isChoosing = dungeon?.isCleared == true
+        let task = taskLine
+        hud.setTask(task?.text, icon: task?.icon, urgent: task?.urgent ?? false)
 
         let statusKinds = player.statuses.active.keys.sorted { $0.rawValue < $1.rawValue }
         var buffs: [String] = []

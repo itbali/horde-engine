@@ -205,6 +205,15 @@ enum PerkRarity: String, Decodable, CaseIterable {
         case .epic: return 12
         }
     }
+
+    /// Обещание награды, посреди фразы: «за этаж: редкое усиление на забег»
+    var promise: String {
+        switch self {
+        case .common: return L("a boost for the run")
+        case .rare: return L("a rare boost for the run")
+        case .epic: return L("an epic boost for the run")
+        }
+    }
 }
 
 enum PerkTag: String, Decodable, CaseIterable {

@@ -156,9 +156,9 @@ enum RunEvents {
 }
 
 extension RunEvents {
-    /// Усиление-награда: `id` — редкость (случайное такое) или само усиление. Такого уже не взять — любое доступное
-    static func perk(_ id: String, taken: [RunPerk], loadout: [WeaponType], from pool: [RunPerk] = RunPerk.allCases,
-                     using rng: inout some RandomNumberGenerator) -> RunPerk? {
+    /// Из чего выпадет усиление-награда: `id` — редкость (случайное такое) или само усиление. Такого уже не взять — любое
+    /// доступное, `isExact` тогда false. Пусто — брать больше нечего
+    static func perks(_ id: String, taken: [RunPerk], loadout: [WeaponType], from pool: [RunPerk] = RunPerk.allCases) -> (from: [RunPerk], isExact: Bool) {
         let open = RunPerk.eligible(taken: taken, loadout: loadout, from: pool)
         let exact: [RunPerk]
         if let rarity = PerkRarity(rawValue: id) {
@@ -166,7 +166,12 @@ extension RunEvents {
         } else {
             exact = pool.filter { p in p.rawValue == id && taken.filter { $0 == p }.count < p.maxStacks }
         }
-        let from = exact.isEmpty ? open : exact
+        return exact.isEmpty ? (open, false) : (exact, true)
+    }
+
+    static func perk(_ id: String, taken: [RunPerk], loadout: [WeaponType], from pool: [RunPerk] = RunPerk.allCases,
+                     using rng: inout some RandomNumberGenerator) -> RunPerk? {
+        let from = perks(id, taken: taken, loadout: loadout, from: pool).from
         return Weighted.pick(from.map(\.def.offerWeight), using: &rng).map { from[$0] }
     }
 }
