@@ -39,11 +39,12 @@ extension GameScene {
     }
 
     /// `-demoZoo walker,runner,swarm` — проверка анимаций врагов: волны не идут, герой не
-    /// стреляет (бессмертен), вокруг кольцо врагов этих видов; первые четыре — под статусами
+    /// стреляет (бессмертен), вокруг кольцо врагов этих видов; первые четыре — под статусами.
+    /// `-demoZoo all` — все виды пакета; с `-demoStatuses burn,poison` (`none` — без статусов) — рядами, см. `lineUp`
     func startZooIfRequested() {
         let args = ProcessInfo.processInfo.arguments
         guard let index = args.firstIndex(of: "-demoZoo"), index + 1 < args.count else { return }
-        let names = args[index + 1].split(separator: ",").map(String.init)
+        let names = args[index + 1] == "all" ? EnemyType.allCases.map(\.rawValue) : args[index + 1].split(separator: ",").map(String.init)
         // `elite_<тип>` — элитный враг (аура под ногами)
         let types = names.compactMap { EnemyType(rawValue: $0.hasPrefix("elite_") ? String($0.dropFirst(6)) : $0) }
         let elites = Set(names.filter { $0.hasPrefix("elite_") }.compactMap { EnemyType(rawValue: String($0.dropFirst(6))) })
@@ -100,6 +101,7 @@ extension GameScene {
             bosses.last?.position = CGPoint(x: player.position.x + CGFloat(i * 2 - bossTypes.count + 1) * 260,
                                             y: player.position.y + 280)
         }
+        if Self.demoStatuses != nil { return lineUp(names) }
         let count = types.count * 2
         for i in 0..<count {
             let angle = CGFloat(i) / CGFloat(count) * .pi * 2
@@ -111,6 +113,42 @@ extension GameScene {
             // статусов и статичная заморозка); статусы держатся 6 с, потом обычный вид
             let demoStatuses: [StatusKind] = [.burn, .slow, .poison, .frozen]
             if i < demoStatuses.count { enemy.statuses.apply(demoStatuses[i], duration: 6) }
+        }
+    }
+
+    /// `-demoStatuses burn,poison`: с `-demoZoo` — на всех в рядах, в обычном забеге — на каждом, кто вышел
+    static let demoStatuses: [StatusKind]? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-demoStatuses"), i + 1 < args.count else { return nil }
+        return args[i + 1].split(separator: ",").compactMap { StatusKind(rawValue: String($0)) }
+    }()
+
+    /// Статусы на весь забег и без урона от них — орда живёт
+    func applyDemoStatuses(to enemy: EnemyEntity) {
+        guard let statuses = Self.demoStatuses, !statuses.isEmpty else { return }
+        enemy.statuses.dotMultiplier = 0
+        for kind in statuses { enemy.receiveStatus(kind, duration: 3600) }
+    }
+
+    /// Виды рядами по одному, стоят и не нападают, статусы держатся всё время, урона от них нет; героя и кнопок не видно.
+    /// Левая половина смотрит вправо, правая — влево. Имя можно повторить: `wolf,wolf,wolf` — толпа для замера
+    private func lineUp(_ names: [String]) {
+        for node in [player, hud, joystick] as [SKNode] { node.isHidden = true }
+        player.weapon.targetProvider = { [] }
+        player.weapon.fallbackTargetProvider = { [] }
+        let area = cameraVisibleRect().insetBy(dx: 60, dy: 40)
+        let known = names.compactMap { name in
+            EnemyType(rawValue: name.replacingOccurrences(of: "elite_", with: "")).map { (type: $0, isElite: name.hasPrefix("elite_")) }
+        }
+        let columns = max(1, Int((CGFloat(known.count) * area.width / area.height).squareRoot().rounded(.up)))
+        let rows = (known.count + columns - 1) / columns
+        for (i, one) in known.enumerated() {
+            let enemy = EnemyEntity(type: one.type, wave: 1, target: player, isElite: one.isElite)
+            enemy.position = CGPoint(x: area.minX + area.width * (CGFloat(i % columns) + 0.5) / CGFloat(columns),
+                                     y: area.maxY - area.height * (CGFloat(i / columns) + 0.5) / CGFloat(rows))
+            enemy.isPosing = true
+            enemy.component(ofType: ChaseComponent.self)?.speed = 0
+            register(enemy)
         }
     }
 

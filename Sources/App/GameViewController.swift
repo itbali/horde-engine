@@ -34,6 +34,10 @@ final class GameViewController: UIViewController {
         #endif
         view?.showsFPS = on
         view?.showsNodeCount = on
+        #if DEBUG
+        // `-demoDraws` — сколько отрисовок в кадре (пачки одинаковых текстур)
+        view?.showsDrawCount = ProcessInfo.processInfo.arguments.contains("-demoDraws")
+        #endif
         // Режим слабого телефона — 30 кадров в секунду (логика и физика считают по реальному времени кадра)
         view?.preferredFramesPerSecond = MetaStore.lowEndMode ? 30 : 120
     }

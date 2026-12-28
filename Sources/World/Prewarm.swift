@@ -13,9 +13,11 @@ final class Prewarm {
     private let queue = DispatchQueue(label: "prewarm", qos: .utility)
     /// Наборы, уже поставленные в очередь (папки внутри assets/)
     private var scheduledDirs = Set<String>()
+    private var bodiesScheduled = false
 
     /// Поставить в очередь всё нужное на волнах до `wave + lookahead`; `hero` — наборы героя, они первыми
     func schedule(wave: Int, hero: [String] = []) {
+        scheduleBodies()
         var dirs = hero
         if scheduledDirs.isEmpty {
             dirs += Self.effectNames().map { "effects/" + $0 }
@@ -76,8 +78,23 @@ final class Prewarm {
         }
     }
 
+    /// Рамки тел (`EnemyBody`) под эффекты статусов: все виды сразу, раз за забег — призванный и зверь подземелья приходят
+    /// раньше своей волны. Своя очередь: не ждать, пока прочитаются кадры. Пакету без таких эффектов не нужны
+    private func scheduleBodies() {
+        guard !bodiesScheduled, StatusOverlay.isAvailable else { return }
+        bodiesScheduled = true
+        let names = EnemyType.allCases.map(\.art).filter { !EnemyBody.isKnown($0) }
+        guard !names.isEmpty else { return }
+        DispatchQueue(label: "prewarm.bodies", qos: .utility).async {
+            for name in names {
+                guard let box = EnemyBody.measure(name) else { continue }
+                DispatchQueue.main.async { EnemyBody.store(name, box) }
+            }
+        }
+    }
+
     /// Имена кадров набора по его meta.json: «anim_01»…
-    private static func frameNames(in dir: String) -> [String] {
+    static func frameNames(in dir: String) -> [String] {
         struct Meta: Decodable { let animations: [String: Int] }
         guard let data = AssetStore.data(subdirectory: dir, "meta", ext: "json"),
               let meta = try? JSONDecoder().decode(Meta.self, from: data) else { return [] }

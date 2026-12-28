@@ -55,6 +55,9 @@ extension GameScene {
         }
         worldNode.addChild(enemy)
         enemies.append(enemy)
+        #if DEBUG
+        applyDemoStatuses(to: enemy)
+        #endif
         if enemy.wantsEmerge {
             playScript(enemy.emerge(), on: enemy, height: enemy.sprite.size.height)
         }

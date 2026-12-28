@@ -158,7 +158,7 @@ final class EnemyEntity: Entity {
     static let shieldTurnRate: CGFloat = 1.0
     static let shieldHalfAngle: CGFloat = .pi * 0.36
     static let shieldBlock: CGFloat = 0.8
-    private var shieldArc: SKShapeNode?
+    private(set) var shieldArc: SKShapeNode?
 
     // MARK: Землерой
 
@@ -169,6 +169,13 @@ final class EnemyEntity: Entity {
     private var surfacing = false
     private var mound: SKNode?
     private var burrowSpeed: CGFloat?
+
+    #if DEBUG
+    /// Стоит для снимка (`-demoStatuses`): без особых атак
+    var isPosing = false
+    /// Вылезти сейчас, не дожидаясь SKAction (тесты)
+    func debugSurface() { surface() }
+    #endif
 
     /// Замах особой атаки: стоит на месте, скорость погони вернётся по истечении
     private var holdTimer: TimeInterval = 0
@@ -219,6 +226,7 @@ final class EnemyEntity: Entity {
         exposure.tick(dt)
         refreshStatusSprite()
         applyStatusTint()
+        updateStatusOverlay(dt)
         if holdTimer > 0 {
             holdTimer -= dt
             if holdTimer <= 0, let speed = heldSpeed {
@@ -230,6 +238,9 @@ final class EnemyEntity: Entity {
         if shield != nil { turnShield(toward: target.position, dt: dt) }
         if isBurrowed { updateBurrow(dt: dt, target: target); return }
         guard statuses.canAct else { return }
+        #if DEBUG
+        guard !isPosing else { return }
+        #endif
         specialCooldown -= dt
         guard specialCooldown <= 0 else { return }
         let distance = hypot(target.position.x - position.x, target.position.y - position.y)
@@ -283,6 +294,9 @@ final class EnemyEntity: Entity {
         }
         statusSuffix = suffix
         statusTint = nil
+        let hasOwnArt = !suffix.isEmpty && (EnemyAnimatorComponent.frameSet(enemy: type.art + suffix) != nil
+            || AssetStore.optionalTexture(subdirectory: "enemies", type.art + suffix) != nil)
+        showsStatusOver = !suffix.isEmpty && !hasOwnArt
         sprite.colorBlendFactor = 0
         if let animator, let baseFrames {
             // Без статуса — базовые кадры; со статусом — анимированный статусный набор,
@@ -294,8 +308,7 @@ final class EnemyEntity: Entity {
             }
             // Новые враги (18.12.2026) без статусных кадров и спрайтов 2.0.1: те же кадры с подкраской,
             // заморозка — стоп-кадр (иначе под статусом вставал бы неподвижный спрайт без огня и льда)
-            if EnemyAnimatorComponent.frameSet(enemy: type.art + suffix) == nil,
-               AssetStore.optionalTexture(subdirectory: "enemies", type.art + suffix) == nil {
+            if !hasOwnArt {
                 animator.use(baseFrames.set, visualHeight: baseFrames.height)
                 animator.isActive = suffix != "_frozen"
                 statusTint = Self.tint(for: suffix)
@@ -359,6 +372,7 @@ final class EnemyEntity: Entity {
         chase.speed *= 1.7
         physicsBody?.collisionBitMask = 0
         statuses.hideIcons()
+        clearStatusOverlay()
         onBurrowEvent?(self, .down)
         sprite.run(.group([.scaleY(to: 0.05, duration: 0.3), .fadeOut(withDuration: 0.3)]), withKey: "burrow")
         let heap = SKNode()
@@ -416,6 +430,46 @@ final class EnemyEntity: Entity {
         case "_frozen": return (SKColor(red: 0.7, green: 0.9, blue: 1, alpha: 1), 0.65)
         default: return nil
         }
+    }
+
+    // MARK: Статус поверх тела
+
+    /// Статус показывают не свои кадры вида, а подкраска — значит, и эффект поверх (`StatusOverlay`)
+    private var showsStatusOver = false
+    private(set) var statusOverlay: StatusOverlay?
+
+    /// Огонь, яд, иней и глыба льда на звере. Под землёй и на трупе их нет; тик огня мог убить зверя в этом же кадре
+    private func updateStatusOverlay(_ dt: TimeInterval) {
+        guard !isDead else { return clearStatusOverlay() }
+        if StatusOverlay.isAvailable {
+            zPosition = GameConfig.Z.enemies + StatusOverlay.depth(feet: position.y - (baseFrames?.height ?? staticSize.height) / 2)
+        }
+        guard !isBurrowed else { return clearStatusOverlay() }
+        if statusOverlay == nil {
+            guard showsStatusOver, StatusOverlay.isAvailable else { return }
+            statusOverlay = StatusOverlay(sprite: sprite, body: visibleBody)
+        }
+        statusOverlay?.update(statuses.active, isOver: showsStatusOver, at: position, dt: dt)
+        liftShield()
+    }
+
+    private func clearStatusOverlay() {
+        statusOverlay?.clear()
+        liftShield()
+    }
+
+    /// Сектор щита лежит под ногами — под огнём и льдом его не было бы видно: пока они есть, он поверх
+    private func liftShield() {
+        shieldArc?.zPosition = statusOverlay?.isEmpty == false ? StatusOverlay.top : -1
+    }
+
+    /// Видимое тело в координатах спрайта: рамка вида (`EnemyBody`) в росте этого врага
+    private var visibleBody: CGRect {
+        let box = EnemyBody.box(element.map { "\(type.art)_\($0.rawValue)" } ?? type.art)
+        let anchor = baseFrames?.set.anchor ?? CGPoint(x: 0.5, y: 0.5)
+        let size = baseFrames.map { $0.set.spriteSize(characterHeight: $0.height) } ?? staticSize
+        return CGRect(x: (box.minX - anchor.x) * size.width, y: (box.minY - anchor.y) * size.height,
+                      width: box.width * size.width, height: box.height * size.height)
     }
 
     /// Подкраска держится между вспышками попаданий (они сами гасят цвет в конце)
@@ -487,6 +541,7 @@ final class EnemyEntity: Entity {
         guard !isDead else { return }
         isDead = true
         physicsBody = nil
+        clearStatusOverlay()
         run(.sequence([.fadeOut(withDuration: 0.4), .removeFromParent()]))
     }
 
@@ -513,8 +568,9 @@ final class EnemyEntity: Entity {
             sprite.alpha = 1
         }
         onDeath?(self, killedByPlayer)
-        // Иконки статусов не должны висеть над трупом
+        // Иконки и эффекты статусов не должны висеть над трупом
         statuses.hideIcons()
+        clearStatusOverlay()
 
         // Анимация смерти базового типа (падает и лежит), затем тело тает; без кадров — прежнее таяние.
         // Взрывающийся (подрывник) не падает: трупу на месте взрыва не место

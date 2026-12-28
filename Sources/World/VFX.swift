@@ -13,6 +13,8 @@ enum VFX {
         let loop: Bool
         /// Холст кадра, px
         let size: CGSize
+        /// Статус поверх врага (`StatusOverlay`): ширина и высота в размерах видимого тела; nil — обычные
+        var cover: CGSize?
 
         func textures(_ name: String) -> [SKTexture] {
             animations[name] ?? animations["play"] ?? animations.values.first ?? []
@@ -24,6 +26,7 @@ enum VFX {
         let loop: Bool
         let size: [CGFloat]
         let animations: [String: Int]
+        let cover: [CGFloat]?
     }
 
     private static var cache: [String: Frames?] = [:]
@@ -43,7 +46,8 @@ enum VFX {
             }
             if !animations.isEmpty {
                 result = Frames(animations: animations, fps: meta.fps, loop: meta.loop,
-                                size: CGSize(width: meta.size[0], height: meta.size[1]))
+                                size: CGSize(width: meta.size[0], height: meta.size[1]),
+                                cover: meta.cover.flatMap { $0.count == 2 ? CGSize(width: $0[0], height: $0[1]) : nil })
             }
         }
         cache[name] = result

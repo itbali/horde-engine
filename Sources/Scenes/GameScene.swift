@@ -699,6 +699,7 @@ final class GameScene: SKScene {
     #endif
 
     private func updateEnemies(_ dt: TimeInterval) {
+        StatusOverlay.beginFrame(area: cameraVisibleRect().insetBy(dx: -90, dy: -90))
         for enemy in enemies { enemy.updateComponents(deltaTime: dt) }
         for boss in bosses { boss.updateComponents(deltaTime: dt) }
 

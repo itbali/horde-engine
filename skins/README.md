@@ -156,9 +156,35 @@ xcodebuild test -scheme HordeEngine -only-testing:HordeEngineTests GAME_SKIN=nig
 11. **Службы платформы** — раздел «Службы платформы» ниже: оценка, «Поделиться», Game Center, напоминание, iCloud —
    поля `skin.json`, entitlements в `project.yml` и записи в App Store Connect.
 12. **Проверка глазами**: `-demoMenu`, `-demoArmory weapons|upgrades|skills|class|companions`, `-demoCollection`,
-   `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo`, `-demoChop`,
+   `-demoRun hero <волна> -demoGod`, `-demoScreen inventory|inventory_hero|inventory_sets|perks|event|evolution|spec|victory`, `-demoZoo <виды>|all` (с `-demoStatuses` — под статусами), `-demoChop`,
    `-demoDaily`, `-demoLang <язык>`; `-demoSettings -demoSettingsPage 0…4` — вкладка настроек; `-demoField night,rain` — погода и время суток; `-demoEncounter <id>` — задача, гость или тайник на первой волне; `-demoDungeon <id>` — сразу в мини-карту; `-demoCompanion <id>:<уровень>` — спутник с героем; `-demoComfort colorMarks,bigText,leftHand` —
    крупный текст, знаки у цвета, левая рука; `-demoKeys 3:81,3.4:40` — нажатия клавиш по секундам (коды HID).
+
+## Огонь, яд и лёд на врагах
+
+Врага под статусом показывают его собственные кадры (`characters/enemy_<sprite>_fire|_poison|_ice|_frozen` или картинка
+`enemies/<sprite>_fire`…). Рисовать их на каждый вид не обязательно: без них движок подкрашивает врага, а если в пакете есть
+эффекты статусов — кладёт их поверх. Один набор на всех:
+
+| папка | когда |
+|---|---|
+| `effects/status_burn/` | горит |
+| `effects/status_poison/` | отравлен |
+| `effects/status_slow/` | замедлен |
+| `effects/status_frozen/` | заморожен; остальные на это время гаснут |
+
+- Обычный эффект: кадры `play_NN.webp` и `meta.json`, петля. Рисунок занимает кадр по ширине и стоит на его нижнем крае — это
+  линия ног. Кадр растягивается по телу вида: 1,12 его видимой ширины и 1,15 высоты; другой размер — `"cover": [1.2, 1.3]` в
+  `meta.json`. Насколько сквозь глыбу льда виден враг, решает прозрачность самой картинки.
+- Папки нет — для этого статуса остаётся подкраска. Вид со своими кадрами статуса эффекта поверх не получает. Боссы и мини-боссы
+  к статусам невосприимчивы.
+- Порядок снизу вверх: иней, огонь, яд, глыба. Разом рисуется до 160 эффектов (в режиме слабого телефона — 40).
+- С такими эффектами враги рисуются по глубине: кто ниже на экране, тот ближе — вместе со своим огнём. Так в горящей толпе видно,
+  кто есть кто.
+- Посмотреть на всех: `-demoZoo all -demoStatuses burn,poison` (`slow`, `frozen`; `none` — без статусов, для сравнения) — виды
+  стоят рядами, левая половина смотрит вправо, правая влево. `-demoZoo wolf,elite_wolf` — только эти. `-demoRun hero 20
+  -demoGod -demoStatuses burn` — под статусом каждый, кто выходит в забеге. Своих картинок ещё нет — `-demoStatusArt
+  burn=flame,poison=poison_cloud` подставит любой эффект. `-demoDraws` — сколько отрисовок в кадре.
 
 ## Музыка по накалу боя
 
